@@ -111,7 +111,7 @@ if ($op === 'poll') {                       // přehrávač i admin: jen rev + s
         } catch (Throwable $e) {}
     }
     $res = ['rev' => $cur['rev'], 'now' => time()];
-    if ($s !== '') { try { $mm = json_decode((string)kv_get('screen_maint'), true); $res['maint'] = (!empty($mm[$s]) || in_array($s,$central['targets'],true)) ? 1 : 0; } catch (Throwable $e) {} }   // servisní menu: režim údržby obrazovky
+    if ($s !== '') { $res['central_maint'] = in_array($s,$central['targets'],true) ? 1 : 0; try { $mm = json_decode((string)kv_get('screen_maint'), true); $res['maint'] = (!empty($mm[$s]) || in_array($s,$central['targets'],true)) ? 1 : 0; } catch (Throwable $e) {} }   // servisní menu: režim údržby obrazovky
     if ($adminView) $res['status'] = json_decode((string)kv_get('screens_status'), true) ?: new stdClass();
     if ($since !== $cur['rev'] && $cur['state']) {
         $S = $cur['state'];

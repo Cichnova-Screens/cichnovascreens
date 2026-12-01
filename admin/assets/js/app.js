@@ -1410,7 +1410,7 @@
       '<div class="field" style="margin-top:12px"><label for="ue-role">Role</label><select class="select" id="ue-role"><option value="admin">Správce (jen vybrané obrazovky)</option><option value="superadmin">SuperAdmin (vše)</option><option value="superadmin_developer">SuperAdmin – Developer</option></select></div>' +
       '<div class="field" id="ue-devs-wrap" style="margin-top:12px"><label>Smí spravovat</label><div class="days" id="ue-devs" style="gap:10px"></div></div>' +
       '<div class="row" style="justify-content:space-between;gap:8px;margin-top:18px"><div>' +
-      (isNew || self ? "" : '<button class="btn is-ghost" type="button" id="ue-rm" style="color:#dc2626">Smazat účet</button>') +
+      (isNew || self || (u.developer && !me.main) ? "" : '<button class="btn is-ghost" type="button" id="ue-rm" style="color:#dc2626">Smazat účet</button>') +
       '</div><div class="row" style="gap:8px"><button class="btn" type="button" id="ue-x">Zavřít</button><button class="btn is-primary" type="button" id="ue-ok">' + (isNew ? "Vytvořit" : "Uložit") + "</button></div></div></div>";
     document.body.appendChild(m);
     var $m = function (s) { return m.querySelector(s); };
