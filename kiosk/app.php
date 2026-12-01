@@ -22,6 +22,8 @@ function kiosk_is_local_url(string $u): bool {
 if (extension_loaded('zlib') && !ini_get('zlib.output_compression')) ob_start('ob_gzhandler'); // menší přenos HTML
 require_once __DIR__ . '/db.php';
 $pdo = db();
+require_once __DIR__ . '/../shared/central-maintenance.php';
+if(cs_central_on($pdo,'inavi')){header('Cache-Control: no-store');echo '<!doctype html><html lang="cs"><meta charset="utf-8"><title>Údržba</title><body style="background:#101828;color:white;font:20px system-ui"><script src="/shared/central-guard.js" data-target="inavi" data-reload="1"></script></body></html>';exit;}
 
 $settingsRows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll();
 $settings = [];
@@ -2163,5 +2165,5 @@ document.getElementById('kiosk-logo').addEventListener('click', ()=>{
 })();
 </script>
 <script src="vkeyboard.js?v=4"></script>
-</body>
+<script src="/shared/central-guard.js" data-target="inavi"></script></body>
 </html>

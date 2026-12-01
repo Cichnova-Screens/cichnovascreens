@@ -1604,6 +1604,8 @@
      Start
      ------------------------------------------------------------------------ */
   function boot() {
+    if(!document.querySelector('script[data-target="admin"]')){var guard=document.createElement("script");guard.src="/shared/central-guard.js";guard.dataset.target="admin";document.body.appendChild(guard);}
+
     renderCommon(getModel());
     initUserSearch();
     wireFilters();
