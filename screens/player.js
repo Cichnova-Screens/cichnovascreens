@@ -26,7 +26,7 @@ function tick(){var n=new Date();root.querySelectorAll("[data-clk]").forEach(fun
 function fallback(){var paths={infocentrum:"/tv-infocentrum/",vratnice:"/tv-vratnice/",domovmladeze:"/tv-domovmladeze/",acko:"/screens/dash/acko.html",extratouch:"/screens/dash/extratouch.html",inavi:"/kiosk/"};return paths[id]}
 function paint(){clearTimeout(timer);var p=model&&model.playlist,sc=model&&model.screen,em=model&&model.em;root.innerHTML="";
 if(model&&model.maint){root.innerHTML='<iframe title="Údržba" src="/udrzba.html" style="border:0;width:100%;height:100%"></iframe>';return}
-if(em&&em.on){root.innerHTML='<div class="em"><b>'+esc(em.title||"Důležité upozornění")+'</b><p>'+esc(em.body||em.text||"")+'</p></div>';return}
+if(em&&em.on){root.innerHTML='<div class="em"><b>'+esc(em.title||"Důležité upozornění")+'</b><p>'+esc(em.msg||em.body||em.text||"")+'</p>'+(em.num?'<strong>'+esc(em.num)+'</strong>':'')+(em.contact?'<small>'+esc(em.contact)+'</small>':'')+'</div>';return}
 if(sc&&sc.url){var u=url(sc.url,"embed");if(u){root.innerHTML='<iframe title="Vlastní obrazovka" src="'+esc(u)+'" style="border:0;width:100%;height:100%"></iframe>';return}}
 var slides=p&&Array.isArray(p.slides)?p.slides:[];if(!slides.length){var f=fallback();root.innerHTML=f?'<iframe title="Záložní obrazovka" src="'+esc(url(f,"embed"))+'" style="border:0;width:100%;height:100%"></iframe>':'<div class="note">Žádná smyčka – čekám na přiřazení</div>';return}
 idx=idx%slides.length;var s=slides[idx],set=p.set||{}, cv=document.createElement("div");cv.id="cv";cv.className="canvas";root.classList.toggle("port",p.ori==="port");root.style.setProperty("--pr",set.main||"#ed6b06");root.style.backgroundColor=set.bg||"#26262c";root.style.color=set.tx||"#fff";
