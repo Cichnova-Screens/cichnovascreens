@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a2a">
+<meta name="description" content="Portál Čichnova Brno: rozvrh, jídelníček, HitParáda, hry a úkoly v jedné aplikaci. Nainstaluj si ji na plochu telefonu.">
+<meta property="og:title" content="Čichnova Brno – portál">
+<meta property="og:description" content="Rozvrh, jídelníček, HitParáda, hry a úkoly v jedné aplikaci.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Čichnova">
+<script>/* počítač (myš + hover) dostane manifest, který se po instalaci otevírá v app-pc.html; telefony a tablety zůstávají na app.html */
+(function(){var ua=navigator.userAgent||'',mob=/iPad|iPhone|iPod|Android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||!matchMedia('(hover:hover) and (pointer:fine)').matches;
+window.__pc=!mob;var l=document.createElement('link');l.rel='manifest';l.href=mob?'manifest.webmanifest':'manifest-pc.webmanifest';document.head.appendChild(l)})();</script>
+<noscript><link rel="manifest" href="manifest.webmanifest"></noscript>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Portál – Čichnova Brno</title>
+<link rel="stylesheet" href="shared/vendor/fa/css/fontawesome.min.css">
+<link rel="stylesheet" href="shared/vendor/fa/css/solid.min.css">
+<link rel="stylesheet" href="shared/vendor/inter.css">
+<style>
+:root{--o:#ED6B06;--o2:#ff8c3d;--b:#00A0DD;--c:#00C8D2;--t:#e2e8f0;--m:#94a3b8;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0a0a2a;scroll-behavior:smooth}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--t);background:#0a0a2a;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 15% 10%,rgba(237,107,6,.28),transparent 50%),radial-gradient(ellipse at 85% 55%,rgba(0,160,221,.26),transparent 50%),linear-gradient(135deg,#0a0a2a,#1a1a3a)}
+.w{max-width:860px;margin:0 auto;padding:0 18px}
+.hero{text-align:center;padding:48px 0 28px}
+.hero img{width:92px;height:92px;border-radius:24px;background:#fff;padding:6px;object-fit:contain;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+h1{margin:20px 0 8px;font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+h1 span{background:linear-gradient(90deg,var(--o),var(--o2),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 auto;max-width:560px;color:var(--m);font-size:16.5px;line-height:1.55;font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:14px;padding:14px 22px;background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;font:800 15px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 8px 24px rgba(237,107,6,.35)}
+.btn.s{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+.btn:active{transform:scale(.97)}
+#installBtn{display:none}
+h2{margin:44px 0 6px;font-size:26px;font-weight:900;letter-spacing:-.01em}
+.sub{margin:0 0 18px;color:var(--m);font-size:14.5px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.g{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.f i{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;margin-bottom:12px;background:var(--gr)}
+.f b{display:block;font-size:16px;color:#fff;margin-bottom:4px}.f p{margin:0;font-size:13.5px;line-height:1.5;color:var(--m);font-weight:500}
+.bl{--gr:linear-gradient(135deg,var(--b),var(--c))}.or{--gr:linear-gradient(135deg,var(--o),var(--o2))}.vi{--gr:linear-gradient(135deg,#7c3aed,#ec4899)}.gr{--gr:linear-gradient(135deg,#16a34a,#84cc16)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:10px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:var(--t);font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,var(--o),var(--o2));border-color:transparent;color:#fff}
+.pane{display:none}.pane.on{display:block}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.5;font-weight:600;color:#fff}
+ol.st li:first-child{border:0;padding-top:2px}
+ol.st li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--o2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+ol.st li span{color:var(--m);font-weight:500;display:block;font-size:13.5px;margin-top:2px}
+ol.st i{color:var(--o2);margin:0 2px}
+.note{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(0,160,221,.12);border:1px solid rgba(0,160,221,.3);color:#bae6fd;font-size:13.5px;font-weight:600;line-height:1.5}
+.ok{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);color:#86efac;font-size:14px;font-weight:700;text-align:center}
+.priv{font-size:13.5px;line-height:1.6;color:var(--m);font-weight:500}.priv b{color:#fff}
+footer{text-align:center;color:var(--m);font-size:12.5px;padding:40px 0 32px;font-weight:500}
+footer a{color:var(--o2)}
+</style>
+</head>
+<body>
+<div class="w">
+
+<section class="hero">
+  <img src="icon-512.png" alt="Logo Čichnova Brno">
+  <h1>Čichnova Brno<br><span id="heroSpan">v tvém telefonu</span></h1>
+  <p class="lead" id="lead">Rozvrh, jídelníček, školní HitParáda, hry a úkoly v jedné aplikaci. Bez stahování z obchodu, bez registrace, zdarma.</p>
+  <div class="cta">
+    <a class="btn openApp" href="app.html"><i class="fas fa-play"></i> Otevřít aplikaci</a>
+    <button class="btn s" id="installBtn" type="button"><i class="fas fa-download"></i> Nainstalovat</button>
+    <a class="btn s" href="#instalace"><i class="fas fa-mobile-screen"></i> Jak na to</a>
+  </div>
+  <div class="ok" id="alreadyOk"><i class="fas fa-circle-check"></i> Aplikace je nainstalovaná a běží na tomto zařízení.</div>
+</section>
+
+<section>
+  <h2>Co v aplikaci najdeš</h2>
+  <p class="sub">Všechno, co ve škole potřebuješ každý den, po ruce.</p>
+  <div class="grid">
+    <div class="g f bl"><i class="fas fa-table-cells"></i><b>Rozvrh</b><p>Rozvrh tvé třídy nebo učitele, změny a odpadlé hodiny hned vidět. Funguje i offline.</p></div>
+    <div class="g f gr"><i class="fas fa-utensils"></i><b>Jídelníček</b><p>Co je dnes a další dny k obědu, přehledně a bez hledání na webu.</p></div>
+    <div class="g f or"><i class="fas fa-music"></i><b>HitParáda</b><p>Navrhni písničku, dej srdíčko své oblíbené a sleduj, co se pustí o přestávkách.</p></div>
+    <div class="g f vi"><i class="fas fa-gamepad"></i><b>Hry a žebříček</b><p>Flappy s týdenním žebříčkem. Každý pátek se skóre maže a soutěží se znovu.</p></div>
+    <div class="g f bl"><i class="fas fa-list-check"></i><b>Úkoly a termíny</b><p>Zapisuj si úkoly, dostávej upozornění na termíny a nic nezapomeň.</p></div>
+    <div class="g f gr"><i class="fas fa-calculator"></i><b>Kalkulačka průměru</b><p>Spočítej si vážený průměr známek a zjisti, co potřebuješ na vyznamenání.</p></div>
+  </div>
+</section>
+
+<section id="instalace">
+  <h2>Jak si aplikaci nainstalovat</h2>
+  <p class="sub">Trvá to půl minuty. Aplikace se pak otevírá z plochy jako každá jiná.</p>
+  <div class="g">
+    <div class="tabs" id="tabs">
+      <button class="tab" data-p="ios" type="button"><i class="fas fa-apple-whole"></i> iPhone / iPad</button>
+      <button class="tab" data-p="and" type="button"><i class="fas fa-robot"></i> Android</button>
+      <button class="tab" data-p="pc" type="button"><i class="fas fa-desktop"></i> Počítač</button>
+    </div>
+
+    <div class="pane" id="p-ios">
+      <ol class="st">
+        <li><div>Otevři tuto stránku v Safari<span>Na iPhonu se instalace povede jen ze Safari, ne z Chromu nebo z aplikace Instagram.</span></div></li>
+        <li><div>Klepni na tlačítko Sdílet <i class="fas fa-arrow-up-from-bracket"></i><span>Je dole uprostřed lišty (na iPadu nahoře vpravo).</span></div></li>
+        <li><div>Vyber „Přidat na plochu“ <i class="fas fa-square-plus"></i><span>Možná budeš muset v nabídce posunout dolů.</span></div></li>
+        <li><div>Potvrď tlačítkem „Přidat“<span>Ikona Čichnova se objeví na ploše. Otevírej ji odtud.</span></div></li>
+      </ol>
+    </div>
+
+    <div class="pane" id="p-and">
+      <ol class="st">
+        <li><div>Otevři tuto stránku v Chromu<span>Funguje i Samsung Internet nebo Edge.</span></div></li>
+        <li><div>Klepni na tlačítko „Nainstalovat“ nahoře<span>Pokud se nezobrazuje, pokračuj dalším krokem.</span></div></li>
+        <li><div>Otevři menu <i class="fas fa-ellipsis-vertical"></i> vpravo nahoře<span>Tři tečky v rohu prohlížeče.</span></div></li>
+        <li><div>Vyber „Nainstalovat aplikaci“ nebo „Přidat na plochu“<span>Potvrď a ikona se objeví na ploše i v seznamu aplikací.</span></div></li>
+      </ol>
+    </div>
+
+    <div class="pane" id="p-pc">
+      <ol class="st">
+        <li><div>Otevři stránku v Chromu nebo Edge</div></li>
+        <li><div>V adresním řádku klikni na ikonu instalace <i class="fas fa-download"></i><span>Je úplně vpravo v adresním řádku. Případně menu <i class="fas fa-ellipsis-vertical"></i> a „Nainstalovat“.</span></div></li>
+        <li><div>Potvrď „Nainstalovat“<span>Aplikace se otevře v samostatném okně a najdeš ji i v nabídce Start.</span></div></li>
+      </ol>
+      <div class="note">Safari na Macu: Soubor → Přidat do Docku.</div>
+    </div>
+    <div class="note" id="hint" style="display:none"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Co o tobě aplikace ví</h2>
+  <div class="g priv">
+    <p style="margin:0 0 10px"><b>Skoro nic.</b> Rozvrh a jídelníček se načítají z veřejných dat školy. Aplikace nemá přihlášení do Bakalářů ani do Stravy, takže nevidí tvoje hesla, známky ani objednávky.</p>
+    <p style="margin:0 0 10px">Úkoly, známky v kalkulačce a nastavení zůstávají jen v tvém zařízení. Volitelně si můžeš založit účet pouze s přezdívkou a heslem, aby se ti data přenášela mezi zařízeními. Bez e-mailu a bez skutečného jména. Účet jde kdykoli smazat v Nastavení.</p>
+    <p style="margin:0">V HitParádě stačí jméno a příjmení bez hesla. Podrobnosti najdeš v aplikaci v Nastavení → Soukromí.</p>
+  </div>
+</section>
+
+<footer>
+  <a class="btn openApp" href="app.html" style="margin-bottom:18px"><i class="fas fa-play"></i> Otevřít aplikaci</a><br>
+  <a id="altLink" href="app.html?m=1" style="display:none;margin-bottom:14px">Mobilní verze (náhled na počítači)</a><br id="altBr" style="display:none">
+  Čichnova Brno · Střední škola a vyšší odborná škola informatiky a financí Brno
+</footer>
+</div>
+
+<script>
+(function(){
+  var ua=navigator.userAgent||'',
+      ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+      and=/Android/i.test(ua),
+      standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+      $=function(id){return document.getElementById(id)};
+  function show(p){
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.p===p)});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p)});
+  }
+  show(ios?'ios':and?'and':'pc');
+  if(window.__pc){
+    document.querySelectorAll('a.openApp').forEach(function(a){a.setAttribute('href','app-pc.html')});
+    $('heroSpan').textContent='na tvém počítači';
+    $('lead').textContent='Rozvrh, jídelníček, školní HitParáda, hry a úkoly v jedné aplikaci pro počítač. Bez stahování z obchodu, bez registrace, zdarma.';
+    $('altLink').style.display='inline';$('altBr').style.display='inline';
+  }
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b)show(b.dataset.p)});
+  if(standalone){$('alreadyOk').style.display='block'}
+  if(ios){
+    var inSafari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV/.test(ua);
+    if(!inSafari){var h=$('hint');h.style.display='block';h.textContent='Tenhle prohlížeč na iPhonu instalaci nepodporuje. Otevři tuto stránku v Safari (v menu hledej „Otevřít v Safari“ nebo zkopíruj odkaz).'}
+  }
+  var dip=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;if(!standalone)$('installBtn').style.display='inline-flex'});
+  $('installBtn').addEventListener('click',function(){
+    if(!dip)return;dip.prompt();
+    dip.userChoice.then(function(){dip=null;$('installBtn').style.display='none'});
+  });
+  window.addEventListener('appinstalled',function(){$('installBtn').style.display='none';$('alreadyOk').style.display='block'});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

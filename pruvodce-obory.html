@@ -1,0 +1,4594 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Průvodce obory | Střední škola a vyšší odborná škola informatiky a financí Brno, příspěvková organizace</title>
+    <script>
+        /* PANEL MODE – stránka vložená do playlistu (iframe) na panelu na výšku.
+           ?panel=1 vynutí, ?panel=0 vypne. Bez parametru se zapne sám v iframe na výšku.
+           Rozvržení se počítá na virtuální šířku 680 px a zvětší se na šířku panelu. */
+        (function () {
+            var q = new URLSearchParams(location.search), on;
+            if (q.get('panel') === '0') on = false;
+            else if (q.has('panel')) on = true;
+            else {
+                var framed = false;
+                try { framed = window.self !== window.top; } catch (e) { framed = true; }
+                on = framed && window.innerHeight > window.innerWidth;
+            }
+            window.PANEL = on;
+            if (!on) return;
+            var W = 680, root = document.documentElement;
+            root.classList.add('panel');
+            function fit() {
+                var k = window.innerWidth / W, H = window.innerHeight / k;
+                root.style.setProperty('--pw', W + 'px');
+                root.style.setProperty('--ph', H + 'px');
+                root.style.setProperty('--ps', k);
+                root.style.setProperty('--vw', (W / 100) + 'px');
+                root.style.setProperty('--vh', (H / 100) + 'px');
+            }
+            fit();
+            window.addEventListener('resize', fit);
+        })();
+    </script>
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS & ŠKOLNÍ BARVY (#ea6c05 a #009fe0)
+           Plně offline CSS bez jakýchkoli externích CDN
+           ========================================================================== */
+        :root {
+            --vw: 1vw;
+            --vh: 1vh;
+            --brand-orange: #ea6c05;
+            --brand-orange-dark: #cf5d00;
+            --brand-orange-soft: rgba(234, 108, 5, 0.10);
+            --brand-orange-border: rgba(234, 108, 5, 0.35);
+
+            --brand-blue: #009fe0;
+            --brand-blue-dark: #0084bc;
+            --brand-blue-soft: rgba(0, 159, 224, 0.10);
+            --brand-blue-border: rgba(0, 159, 224, 0.35);
+
+            --bg-page: #f4f8fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #edf4f9;
+
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+
+            --border-subtle: #dce6ef;
+            --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 26px;
+        }
+
+        /* Reset & Dotyková optimalizace pro kiosk panely */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(circle at 8% 8%, rgba(0, 159, 224, 0.09) 0%, transparent 42%),
+                radial-gradient(circle at 92% 90%, rgba(234, 108, 5, 0.09) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100 * var(--vh));
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        /* ==========================================================================
+           HORNÍ TENKÁ LIŠTA (TOP BAR)
+           ========================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+        }
+
+        .topbar-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 4px 6px;
+            border-radius: 12px;
+            transition: transform 0.15s ease;
+        }
+
+        .brand-btn:active {
+            transform: scale(0.98);
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-orange) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 159, 224, 0.22);
+        }
+
+        .brand-text-sub {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--brand-orange);
+            line-height: 1.1;
+        }
+
+        .brand-text-main {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            transition: all 0.15s ease;
+            min-height: 44px;
+        }
+
+        .nav-btn:hover {
+            background: #e2edf5;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        .nav-btn-icon {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           HLAVNÍ OBSAHOVÝ KONTEJNER
+           ========================================================================== */
+        .app-main {
+            flex: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px 20px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes screenIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen {
+            animation: screenIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           1. ÚVODNÍ OBRAZOVKA (HOME)
+           ========================================================================== */
+        .home-wrap {
+            max-width: 880px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 16px 0;
+        }
+
+        .school-official-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 2px solid var(--brand-blue-border);
+            box-shadow: var(--shadow-sm);
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 28px;
+            line-height: 1.35;
+        }
+
+        .school-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-blue), var(--brand-orange));
+            flex-shrink: 0;
+        }
+
+        .home-title {
+            font-size: clamp(36px, calc(6 * var(--vw)), 64px);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            color: var(--text-main);
+            margin-bottom: 42px;
+        }
+
+        .home-title span {
+            background: linear-gradient(90deg, var(--brand-blue), var(--brand-orange));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .home-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .cta-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 34px 28px;
+            border-radius: var(--radius-xl);
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+            min-height: 170px;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cta-btn:active {
+            transform: scale(0.97);
+        }
+
+        .cta-orange {
+            background: linear-gradient(135deg, var(--brand-orange) 0%, #f5821f 100%);
+            box-shadow: 0 14px 32px rgba(234, 108, 5, 0.28);
+        }
+
+        .cta-blue {
+            background: linear-gradient(135deg, var(--brand-blue) 0%, #19b2f0 100%);
+            box-shadow: 0 14px 32px rgba(0, 159, 224, 0.26);
+        }
+
+        .cta-icon-circle {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           2. PRŮVODCE (OTÁZKY & AUTO-ADVANCE)
+           ========================================================================== */
+        .quiz-wrap {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--brand-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .branch-pill {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-orange);
+            background: var(--brand-orange-soft);
+            padding: 7px 14px;
+            border-radius: 999px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #dde8f0;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand-blue) 0%, var(--brand-orange) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-question {
+            font-size: clamp(26px, calc(4 * var(--vw)), 40px);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            text-align: center;
+            color: var(--text-main);
+            margin-bottom: 28px;
+            line-height: 1.15;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .options-grid.cols-1 {
+            grid-template-columns: 1fr;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .option-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+            min-height: 92px;
+        }
+
+        .option-card:hover {
+            border-color: var(--brand-blue);
+            box-shadow: var(--shadow-md);
+        }
+
+        .option-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Zvýraznění vybrané karty během 220ms auto-advance */
+        .option-card.is-selected {
+            border-color: var(--brand-orange);
+            background: linear-gradient(135deg, rgba(234, 108, 5, 0.10), rgba(0, 159, 224, 0.06));
+            box-shadow: 0 10px 26px rgba(234, 108, 5, 0.22);
+            transform: scale(0.99);
+        }
+
+        .option-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .option-title {
+            font-size: clamp(17px, calc(2.1 * var(--vw)), 20px);
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .option-sub {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brand-blue);
+        }
+
+        .option-arrow {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            color: var(--brand-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.14s ease;
+        }
+
+        .option-card.is-selected .option-arrow {
+            background: var(--brand-orange);
+            color: #ffffff;
+        }
+
+        .quiz-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 8px;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 22px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.15s ease;
+            min-height: 52px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--brand-blue);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary-orange {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            background: var(--brand-orange);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(234, 108, 5, 0.25);
+            transition: all 0.15s ease;
+            min-height: 52px;
+        }
+
+        .btn-primary-orange:hover {
+            background: var(--brand-orange-dark);
+        }
+
+        .btn-primary-orange:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary-blue {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            background: var(--brand-blue);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(0, 159, 224, 0.24);
+            transition: all 0.15s ease;
+            min-height: 52px;
+        }
+
+        .btn-primary-blue:hover {
+            background: var(--brand-blue-dark);
+        }
+
+        .btn-primary-blue:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           3. VÝSLEDKOVÁ OBRAZOVKA (TOP 1 + DALŠÍ SHODY)
+           ========================================================================== */
+        .result-wrap {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .result-hero {
+            background: var(--bg-card);
+            border: 2px solid var(--brand-blue-border);
+            border-radius: var(--radius-xl);
+            padding: 28px 32px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--brand-blue), var(--brand-orange));
+        }
+
+        .result-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand-orange), #f5821f);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .meta-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .meta-tag {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .meta-tag.blue {
+            background: var(--brand-blue-soft);
+            color: var(--brand-blue-dark);
+            border-color: var(--brand-blue-border);
+        }
+
+        .meta-tag.orange {
+            background: var(--brand-orange-soft);
+            color: var(--brand-orange-dark);
+            border-color: var(--brand-orange-border);
+        }
+
+        .result-title {
+            font-size: clamp(28px, calc(4.2 * var(--vw)), 42px);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            line-height: 1.12;
+        }
+
+        .program-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: var(--bg-page);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .info-box-title {
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box-title.blue { color: var(--brand-blue); }
+        .info-box-title.orange { color: var(--brand-orange); }
+
+        .q-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .q-item {
+            background: var(--bg-card);
+            border-left: 4px solid var(--brand-blue);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bullet-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .bullet-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--brand-orange-soft);
+            color: var(--brand-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .career-strip {
+            background: var(--brand-blue-soft);
+            border: 1px solid var(--brand-blue-border);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 15px;
+            color: var(--text-main);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .career-strip strong {
+            color: var(--brand-blue-dark);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.05em;
+        }
+
+        .result-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .result-actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Další nejlepší shody pod výsledkem */
+        .other-matches-section {
+            margin-top: 8px;
+        }
+
+        .section-heading-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .other-matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .mini-match-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.15s ease;
+        }
+
+        .mini-match-card:hover {
+            border-color: var(--brand-blue);
+            transform: translateY(-2px);
+        }
+
+        .mini-match-card.active-card {
+            border-color: var(--brand-orange);
+            background: #fffaf5;
+        }
+
+        .mini-match-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mini-rank {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-light);
+        }
+
+        .mini-pct {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--brand-blue);
+        }
+
+        .mini-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .mini-meta {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           4. KATALOG OBORŮ (12 OBORŮ)
+           ========================================================================== */
+        .catalog-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .catalog-title {
+            font-size: clamp(26px, calc(3.8 * var(--vw)), 36px);
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .filter-btn {
+            padding: 11px 18px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            min-height: 46px;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--brand-blue);
+        }
+
+        .filter-btn.is-active {
+            background: var(--brand-blue);
+            border-color: var(--brand-blue);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(0, 159, 224, 0.24);
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+        }
+
+        .catalog-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.15s ease;
+        }
+
+        .catalog-card:hover {
+            border-color: var(--brand-blue);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .catalog-card:active {
+            transform: scale(0.98);
+        }
+
+        .catalog-card-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.22;
+            margin: 10px 0 8px;
+        }
+
+        .catalog-card-q {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            padding: 10px 12px;
+            border-radius: 10px;
+            border-left: 3px solid var(--brand-orange);
+        }
+
+        .catalog-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--brand-blue);
+        }
+
+        /* ==========================================================================
+           5. MODÁLNÍ OKNA (DETAIL, POROVNÁNÍ TOP 2, KIOSK IDLE)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-dialog {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 960px;
+            max-height: calc(92 * var(--vh));
+            overflow-y: auto;
+            padding: 26px 28px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+            border: 2px solid var(--border-subtle);
+            animation: screenIn 0.2s ease;
+        }
+
+        .modal-dialog-sm {
+            max-width: 440px;
+            text-align: center;
+            padding: 32px 28px;
+            border-color: var(--brand-orange);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 20px;
+        }
+
+        .modal-close-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .modal-close-btn:active {
+            transform: scale(0.94);
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .compare-col {
+            background: var(--bg-page);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .compare-col.first { border-color: var(--brand-orange-border); }
+        .compare-col.second { border-color: var(--brand-blue-border); }
+
+        .idle-circle {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: var(--brand-orange-soft);
+            border: 3px solid var(--brand-orange);
+            color: var(--brand-orange);
+            font-size: 34px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+        }
+
+        .idle-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .idle-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* ==========================================================================
+           RESPONZIVITA (PORTRAIT PANELY, TABLETY, MOBILY)
+           ========================================================================== */
+        @media (max-width: 820px) {
+            .program-grid,
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-hero {
+                padding: 22px 20px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .home-actions,
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-btn {
+                min-height: 124px;
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 24px 22px;
+                font-size: 20px;
+            }
+
+            .brand-text-main {
+                font-size: 13px;
+            }
+
+            .app-main {
+                padding: 18px 14px 28px;
+            }
+
+            .modal-dialog {
+                padding: 20px 18px;
+            }
+        }
+
+        /* ==========================================================================
+           PANEL MODE (iframe v playlistu, na výšku) + QR LIŠTA
+           ========================================================================== */
+        #scaler { display: contents; }
+        .qrbar { display: none; }
+
+        html.panel, html.panel body { height: 100%; min-height: 0; overflow: hidden; display: block; }
+        html.panel #scaler {
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0;
+            width: var(--pw); height: var(--ph);
+            transform: scale(var(--ps)); transform-origin: 0 0;
+            overflow: hidden;
+        }
+        html.panel .topbar { position: relative; flex: none; padding: 10px 16px; }
+        html.panel .brand-text-main, html.panel #fullscreenBtn { display: none; }
+        html.panel .brand-text-sub { font-size: 15px; }
+        html.panel .app-main {
+            flex: 1; min-height: 0; max-width: none;
+            overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px 16px 18px; justify-content: flex-start;
+        }
+        html.panel .screen { margin-block: auto; }
+        html.panel .modal-backdrop { position: absolute; padding: 12px; bottom: 128px; }
+        html.panel .modal-dialog { max-height: 100%; }
+        /* totéž co @media (max-width: 820/680px), protože v panelu je skutečná šířka okna 1080 px */
+        html.panel .program-grid, html.panel .compare-grid { grid-template-columns: 1fr; }
+        html.panel .result-hero { padding: 22px 20px; }
+        html.panel .home-actions, html.panel .options-grid { grid-template-columns: 1fr; }
+        html.panel .cta-btn { min-height: 124px; flex-direction: row; justify-content: flex-start; padding: 24px 22px; font-size: 20px; }
+        html.panel .modal-dialog { padding: 20px 18px; }
+
+        html.panel .qrbar {
+            display: flex; flex: none; align-items: center; gap: 16px; height: 128px;
+            padding: 10px 18px 12px; background: #ffffff;
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.07);
+            position: relative; z-index: 40;
+        }
+        .qrbox {
+            width: 104px; height: 104px; flex: none; padding: 6px; background: #fff;
+            border: 2px solid var(--brand-orange); border-radius: 12px;
+        }
+        .qrbox svg { width: 100%; height: 100%; display: block; }
+        .qrtxt { min-width: 0; }
+        .qrtxt b { display: block; font-size: 20px; font-weight: 900; line-height: 1.15; color: var(--text-main); }
+        .qrtxt span { display: block; font-size: 14.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.3; }
+        .qrtxt em { display: block; margin-top: 5px; font-style: normal; font-weight: 800; font-size: 13px; color: var(--brand-blue-dark); word-break: break-all; }
+    </style>
+</head>
+<body>
+<div id="scaler">
+
+    <!-- HORNÍ TENKÁ LIŠTA -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button type="button" class="brand-btn" onclick="app.goHome()" aria-label="Přejít na úvodní obrazovku">
+                <div class="brand-logo" aria-hidden="true">
+                    <!-- Čistá SVG ikona: štít informatiky a financí -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L4 6v6c0 5.25 3.4 10 8 11 4.6-1 8-5.75 8-11V6l-8-4z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-text-sub">Průvodce obory</div>
+                    <div class="brand-text-main">SŠ a VOŠ informatiky a financí Brno</div>
+                </div>
+            </button>
+
+            <div class="topbar-actions">
+                <button type="button" id="topHomeBtn" class="nav-btn hidden" onclick="app.goHome()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+                    </svg>
+                    <span>Domů</span>
+                </button>
+
+                <button type="button" id="fullscreenBtn" class="nav-btn nav-btn-icon" onclick="app.toggleFullscreen()" title="Celá obrazovka" aria-label="Přepnout celou obrazovku">
+                    <svg id="fsIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ KONTEJNER OBRAZOVEK -->
+    <main id="appMain" class="app-main" aria-live="polite"></main>
+
+    <!-- QR LIŠTA (jen v panelu) – odkaz na stejný průvodce v telefonu -->
+    <footer id="qrBar" class="qrbar" aria-label="QR kód pro otevření v telefonu">
+        <div id="qrBox" class="qrbox" aria-hidden="true"></div>
+        <div class="qrtxt">
+            <b>Pokračuj v mobilu</b>
+            <span id="qrHint">Naskenuj QR kód a průvodce se ti otevře v telefonu.</span>
+            <em id="qrUrl"></em>
+        </div>
+    </footer>
+
+    <!-- MODÁLNÍ OKNO PRO DETAIL OBORU / POROVNÁNÍ TOP 2 -->
+    <div id="infoModal" class="modal-backdrop hidden" onclick="app.handleBackdropClick(event)">
+        <div id="infoModalDialog" class="modal-dialog" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <!-- KIOSK IDLE MODÁL (45s nečinnost + 15s odpočet) -->
+    <div id="idleModal" class="modal-backdrop hidden">
+        <div class="modal-dialog modal-dialog-sm" role="alertdialog" aria-modal="true">
+            <div id="idleCountEl" class="idle-circle">15</div>
+            <h2 class="idle-title">Jsi tu ještě?</h2>
+            <p class="idle-desc">Klepni na tlačítko, jinak se kiosk vrátí na úvod.</p>
+            <button type="button" class="btn-primary-orange" style="width:100%;" onclick="app.continueSession()">
+                Pokračovat
+            </button>
+        </div>
+    </div>
+
+</div><!-- /scaler -->
+
+    <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+    </script>
+
+    <script>
+        /* ==========================================================================
+           DATABÁZE VŠECH 12 OBORŮ (STRUČNÉ OTÁZKY, BODY A UPLATNĚNÍ)
+           ========================================================================== */
+        /* Adresa, kam míří QR kód (a odkud se průvodce otevírá v telefonu). Případně změň. */
+        const SHARE_URL = 'https://cichnovabrno.papousek.eu/pruvodce-obory.html';
+
+        const PROGRAMS = {
+            it: {
+                id: 'it',
+                name: 'Informační technologie',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Trávíš hodiny u počítače a baví tě všechno kolem něj?',
+                    'Chceš sestavovat PC, navrhovat sítě a programovat weby?'
+                ],
+                points: [
+                    'Programování od základu (C#, JavaScript, PHP)',
+                    'Sítě, databáze, OS a kybernetická bezpečnost',
+                    'Unikátní centrum kybernetické bezpečnosti',
+                    'Certifikáty Cisco CCNA a Red Hat',
+                    'Praxe ve firmách ve 3. a 4. ročníku (i brigáda u Czechitas)'
+                ],
+                career: 'Programátor, vývojář, správce sítí, servisní technik, freelancer nebo VŠ.'
+            },
+            kyber: {
+                id: 'kyber',
+                name: 'Kybernetická bezpečnost',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Zajímají tě počítače a virtuální prostředí?',
+                    'Chceš chránit data před hackery a útočníky?'
+                ],
+                points: [
+                    'Obor vyučovaný jen na dvou školách v ČR',
+                    'Nástroje z praxe (Flowmon, SIEM) a kybernetické centrum',
+                    'Základy etického hackingu a spolupráce s NÚKIB',
+                    'Certifikáty Cisco CCNA a CyberOps Associate',
+                    'Praxe ve firmách a Junior SOC už během studia'
+                ],
+                career: 'Bezpečnostní technik IT, technik datových center, operátor kybercenter nebo VŠ.'
+            },
+            lyceum: {
+                id: 'lyceum',
+                name: 'Technické lyceum',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Baví tě matematika, fyzika a všeobecné vzdělání?',
+                    'Zajímá tě umělá inteligence, internet věcí, programování a CAD?'
+                ],
+                points: [
+                    'Cílená příprava na technickou vysokou školu',
+                    'Od 3. ročníku specializace: Internet věcí nebo Umělá inteligence',
+                    'Modelování v AutoCADu / ProgeCADu a základy programování',
+                    'Dva cizí jazyky a program Erasmus'
+                ],
+                career: 'Technické VŠ, průmysl, analýza dat, zdravotnictví, chytré domácnosti.'
+            },
+            izt: {
+                id: 'izt',
+                name: 'Informační a zabezpečovací technika',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Zajímá tě elektronika a moderní technologie?',
+                    'Chceš instalovat kamery a ovládat chytrý dům přes mobil?'
+                ],
+                points: [
+                    'Jedinečný obor v Brně a okolí',
+                    'Zkouška odborné způsobilosti pro práci pod napětím (bývalá vyhláška 50)',
+                    'Chytré domácnosti, IoT, zabezpečovací systémy a základy programování',
+                    'Praxe v dílnách i ve firmách'
+                ],
+                career: 'Technik montáže a servisu IT a zabezpečovací techniky, dispečink, automatizace nebo VŠ.'
+            },
+            bank: {
+                id: 'bank',
+                name: 'Bankovnictví a pojišťovnictví',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Nedělá ti problém komunikace a chceš umět pracovat s penězi?',
+                    'Vidíš se jako obchodník nebo bankovní poradce?'
+                ],
+                points: [
+                    'Školní cvičná banka a praxe v ČSOB nebo Poštovní spořitelně',
+                    'Investování, daně, účetnictví a finanční gramotnost',
+                    'Dva cizí jazyky a komunikační dovednosti',
+                    'Certifikáty EBCL a ECDL'
+                ],
+                career: 'Finanční a investiční poradce, účetní, obchodní zástupce, banky, pojišťovny, podnikání nebo VŠ.'
+            },
+            bezpdat: {
+                id: 'bezpdat',
+                name: 'Bezpečnost dat',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Zajímá tě, jak fungují firmy, a baví tě organizovat a analyzovat?',
+                    'Chceš chránit citlivé informace a data ve firmách?'
+                ],
+                points: [
+                    'Volba ekonomického nebo technického směru',
+                    'GDPR, legislativa, kyberbezpečnost a software CSA (Gordic)',
+                    'Účetnictví, rozpočty, řízení podniku a státnice z psaní',
+                    'Certifikáty Cisco, ECDL, EBCL a praxe ve firmách'
+                ],
+                career: 'Referent GDPR, ekonom, manažer, účetní, státní správa, týmy kyberbezpečnosti nebo VŠ.'
+            },
+            log: {
+                id: 'log',
+                name: 'Logistika',
+                category: 'maturita',
+                categoryLabel: 'Maturita',
+                length: '4 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška a hodnocení',
+                questions: [
+                    'Baví tě rozhodovat a plánovat tok zboží, peněz a informací?',
+                    'Láká tě svět podnikání nebo vysoká škola?'
+                ],
+                points: [
+                    'Vlastní fiktivní firma a účast na veletrhu fiktivních firem',
+                    'Software Doprava 3K pro spedici a skladování',
+                    'Ekonomika, management, odpadové hospodářství a státnice z psaní',
+                    'Certifikát ECDL a praxe ve firmách ve 3. a 4. ročníku'
+                ],
+                career: 'Manažer provozu, referent dopravy, logistické firmy, dopravní infrastruktura nebo VŠ.'
+            },
+            isaz: {
+                id: 'isaz',
+                name: 'Inteligentní sítě a zařízení',
+                category: 'vyucni',
+                categoryLabel: 'Výuční obor',
+                length: '3 roky',
+                ending: 'Výuční list',
+                exam: 'Hodnocení – bez přijímaček',
+                questions: [
+                    'Jsi technický typ, máš šikovné ruce a zajímá tě elektronika?',
+                    'Chceš zapojovat routery, optiku, antény a zabezpečovačky?'
+                ],
+                points: [
+                    'Hlavně praxe v dílnách přímo ve škole a práce v terénu',
+                    'Optické a datové sítě, měření tras a slaboproudé rozvody',
+                    'Instalace systémů Jablotron a kamerových systémů'
+                ],
+                career: 'Technik datových sítí u operátorů, servisní technik, síťování budov, bezpečnostní systémy.'
+            },
+            logp: {
+                id: 'logp',
+                name: 'Logistika a přeprava',
+                category: 'vyucni',
+                categoryLabel: 'Výuční obor',
+                length: '3 roky',
+                ending: 'Výuční list',
+                exam: 'Průměr – bez přijímaček',
+                questions: [
+                    'Jsi komunikativní a pečlivý/á?',
+                    'Chceš místo kanceláře pracovat venku, s balíky a potkávat lidi?'
+                ],
+                points: [
+                    'Praxe v PPL, DHL nebo České poště',
+                    'Školní cvičná pošta a software České pošty',
+                    'Příjem, třídění, doručování zásilek a práce na přepážce',
+                    'Možnost dodělat si maturitu na nástavbě přímo u nás'
+                ],
+                career: 'Doručovatel, kurýr, pracovník depa, přepravní firmy nebo nástavbové studium.'
+            },
+            zst: {
+                id: 'zst',
+                name: 'Zařízení sdělovací techniky',
+                category: 'nastavba',
+                categoryLabel: 'Nástavba',
+                length: '2 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška',
+                questions: [
+                    'Máš výuční list v elektro nebo telekomunikacích a chceš maturitu?',
+                    'Chceš se posunout na lepší pozice, do managementu nebo na VŠ?'
+                ],
+                points: [
+                    'Číslicová technika, elektronika a telekomunikační systémy',
+                    'Opravy počítačů, mobilů i přenosových tras',
+                    'Zprovoznění sítí, Wi-Fi a kabelové televize',
+                    'Praxe v odborných učebnách a firmách'
+                ],
+                career: 'Technik u operátorů, správce OS, dispečer, technický odborník, podnikání nebo VŠ.'
+            },
+            lfs: {
+                id: 'lfs',
+                name: 'Logistické a finanční služby',
+                category: 'nastavba',
+                categoryLabel: 'Nástavba',
+                length: '2 roky',
+                ending: 'Maturita',
+                exam: 'Přijímací zkouška',
+                questions: [
+                    'Máš výuční list z logistiky a přepravy a chceš maturitu?',
+                    'Láká tě práce s penězi, poštovními a finančními službami?'
+                ],
+                points: [
+                    'Trénink v cvičné poště a cvičné bance',
+                    'Praxe v PPL, DHL nebo České poště',
+                    'Ekonomika, účetnictví, marketing, personalistika a skladový software'
+                ],
+                career: 'Vedoucí poštovního provozu, přepážka v bance/pojišťovně/poště, dispečink, logistika nebo VŠ.'
+            },
+            vos_kb: {
+                id: 'vos_kb',
+                name: 'Kybernetická bezpečnost pro kritickou infrastrukturu',
+                category: 'vos',
+                categoryLabel: 'VOŠ',
+                length: '3 roky',
+                ending: 'Absolutorium (DiS.)',
+                exam: 'Bez přijímací zkoušky',
+                questions: [
+                    'Máš maturitu a chceš se kyberbezpečnosti věnovat naplno?',
+                    'Chceš chránit klíčové systémy před kybernetickými hrozbami?'
+                ],
+                points: [
+                    'Mentoring od předních expertů a výuka na reálných projektech',
+                    'Sítě, kryptografie, digitální forenzika, krizové řízení a právo',
+                    'Příprava na profesně uznávané certifikáty',
+                    'Praxe a stáže pod dohledem mentora přímo v organizacích'
+                ],
+                career: 'Bezpečnostní analytik, specialista kyberbezpečnosti či krizového řízení (IZS, zdravotnictví, energetika, finance, doprava, státní správa).'
+            }
+        };
+
+        /* ==========================================================================
+           OTÁZKA 1 + VĚTVENÉ OTÁZKY (SINGLE-CHOICE, AUTO-ADVANCE)
+           ========================================================================== */
+        const ROOT_QUESTION = {
+            title: 'Jaký typ studia hledáš?',
+            options: [
+                { label: 'Chci maturitu', sub: '4leté obory po ZŠ', branch: 'maturita' },
+                { label: 'Nechci maturitu', sub: '3leté výuční obory', branch: 'vyucni' },
+                { label: 'Mám výučňák a chci maturitu', sub: '2letá nástavba', branch: 'nastavba' },
+                { label: 'Mám maturitu a chci výš', sub: '3letá VOŠ – titul DiS.', branch: 'vos' }
+            ]
+        };
+
+        const BRANCH_META = {
+            maturita: { label: '4leté obory s maturitou', programs: ['it', 'kyber', 'lyceum', 'izt', 'bank', 'bezpdat', 'log'] },
+            vyucni:   { label: '3leté výuční obory',      programs: ['isaz', 'logp'] },
+            nastavba: { label: '2letá nástavba',          programs: ['zst', 'lfs'] },
+            vos:      { label: '3letá VOŠ – titul DiS.',  programs: ['vos_kb'] }
+        };
+
+        const BRANCH_QUESTIONS = {
+            maturita: [
+                {
+                    title: 'Co tě baví nejvíc?',
+                    options: [
+                        { label: 'Počítače, programování, sítě a hacking', scores: { it: 3, kyber: 3 } },
+                        { label: 'Elektronika, kamery a chytré technologie', scores: { izt: 3, lyceum: 2 } },
+                        { label: 'Peníze, firmy, organizace a obchod', scores: { bank: 3, bezpdat: 3, log: 3 } },
+                        { label: 'Matika, fyzika, AI a technická VŠ', scores: { lyceum: 4, it: 1 } }
+                    ]
+                },
+                {
+                    title: 'Co ti zní nejlíp?',
+                    options: [
+                        { label: 'Programovat weby, stavět PC a spravovat sítě', scores: { it: 4, kyber: 1 } },
+                        { label: 'Chránit data před hackery a etický hacking', scores: { kyber: 5, bezpdat: 1 } },
+                        { label: 'Zapojovat kamery a ovládat dům mobilem', scores: { izt: 5, lyceum: 1 } },
+                        { label: 'Radit s financemi, investicemi a pojištěním', scores: { bank: 5 } },
+                        { label: 'Plánovat dopravu, zboží a řídit firmu', scores: { log: 5 } },
+                        { label: 'Analyzovat data, řešit GDPR a chod firmy', scores: { bezpdat: 5, bank: 1 } }
+                    ]
+                },
+                {
+                    title: 'Kde se vidíš po škole?',
+                    options: [
+                        { label: 'Programátor, síťař nebo kyber-specialista', scores: { it: 3, kyber: 3 } },
+                        { label: 'Banka, pojišťovna nebo finanční poradenství', scores: { bank: 4, bezpdat: 1 } },
+                        { label: 'Zabezpečovací technika a chytré budovy', scores: { izt: 4 } },
+                        { label: 'Logistika, doprava nebo vlastní firma', scores: { log: 4, bezpdat: 1 } },
+                        { label: 'Technická vysoká škola', scores: { lyceum: 4, it: 1, kyber: 1 } }
+                    ]
+                },
+                {
+                    title: 'Co si chceš ve škole vyzkoušet?',
+                    options: [
+                        { label: 'Kybercentrum, soutěže a certifikáty Cisco', scores: { kyber: 4, it: 3 } },
+                        { label: 'Dílny, elektro a zkoušku z vyhlášky 50', scores: { izt: 4 } },
+                        { label: 'AutoCAD, projekty s AI, IoT a Erasmus', scores: { lyceum: 4 } },
+                        { label: 'Cvičnou banku, praxi v ČSOB a dva jazyky', scores: { bank: 4 } },
+                        { label: 'Státnice z psaní a firemní či dopravní software', scores: { log: 3, bezpdat: 3 } }
+                    ]
+                },
+                {
+                    title: 'Jaký styl práce ti sedí?',
+                    options: [
+                        { label: 'Kód, servery a virtuální svět', scores: { it: 3, kyber: 3 } },
+                        { label: 'Práce rukama, elektronika a technika', scores: { izt: 4, lyceum: 1 } },
+                        { label: 'Komunikace s lidmi a obchod', scores: { bank: 4, log: 1 } },
+                        { label: 'Systém, analýza, pravidla a organizace', scores: { bezpdat: 4, log: 2, kyber: 1 } },
+                        { label: 'Široký technický a přírodovědný základ', scores: { lyceum: 4 } }
+                    ]
+                }
+            ],
+            vyucni: [
+                {
+                    title: 'Co tě v terénu láká víc?',
+                    options: [
+                        { label: 'Elektronika, optika, kamery a chytré budovy', scores: { isaz: 5 } },
+                        { label: 'Pošta, kurýrní služby, balíky a lidé', scores: { logp: 5 } }
+                    ]
+                },
+                {
+                    title: 'V čem se poznáváš víc?',
+                    options: [
+                        { label: 'Mám šikovné ruce – chci zapojovat routery, antény a Jablotron', scores: { isaz: 5 } },
+                        { label: 'Jsem komunikativní – chci praxi v PPL, DHL nebo na poště', scores: { logp: 5 } }
+                    ]
+                }
+            ],
+            nastavba: [
+                {
+                    title: 'K čemu máš blíž (nebo z čeho máš výučňák)?',
+                    options: [
+                        { label: 'Elektro, telekomunikace nebo elektronika', scores: { zst: 5 } },
+                        { label: 'Poštovní provoz, přeprava nebo logistika', scores: { lfs: 5 } }
+                    ]
+                },
+                {
+                    title: 'Kam se chceš s maturitou posunout?',
+                    options: [
+                        { label: 'Opravy techniky, sítě, Wi-Fi a přenosové systémy', scores: { zst: 5 } },
+                        { label: 'Práce s penězi, vedení provozu, banka a logistika', scores: { lfs: 5 } }
+                    ]
+                }
+            ],
+            vos: [
+                {
+                    title: 'Co tě na ochraně kritické infrastruktury láká nejvíc?',
+                    options: [
+                        { label: 'Obrana sítí, kryptografie a digitální forenzika', scores: { vos_kb: 5 } },
+                        { label: 'Krizové řízení, legislativa a management rizik', scores: { vos_kb: 5 } },
+                        { label: 'Praxe s mentory v energetice, zdravotnictví či státní správě', scores: { vos_kb: 5 } }
+                    ]
+                }
+            ]
+        };
+
+        /* ==========================================================================
+           HLAVNÍ ŘÍDICÍ LOGIKA KIOSK APLIKACE
+           ========================================================================== */
+        const app = {
+            screen: 'home',         // 'home' | 'quiz' | 'results' | 'catalog'
+            branch: null,           // 'maturita' | 'vyucni' | 'nastavba' | 'vos'
+            stepIndex: 0,           // 0 = otázka 1 (výběr větve), 1..N = otázky větve
+            answers: [],            // pole objektů { scores } pro kroky 1..N
+            isAdvancing: false,     // zámek proti dvojkliku během 220ms přechodu
+            rankedResults: [],      // seřazené výsledky aktuálního průvodce
+            activeResultId: null,   // aktuálně zobrazený obor na výsledkové obrazovce
+            catalogFilter: 'all',
+
+            // Kiosk automatický restart (45s nečinnost -> 15s odpočet)
+            IDLE_LIMIT: 45,
+            COUNTDOWN_START: 15,
+            idleSeconds: 0,
+            countdown: 15,
+            idleModalOpen: false,
+            idleTimerId: null,
+
+            init() {
+                this.setupIdleWatcher();
+                this.goHome();
+            },
+
+            /* -------------------- NAVIGACE & STAV LIŠTY -------------------- */
+            updateTopbar() {
+                const homeBtn = document.getElementById('topHomeBtn');
+                if (!homeBtn) return;
+                if (this.screen === 'home') {
+                    homeBtn.classList.add('hidden');
+                } else {
+                    homeBtn.classList.remove('hidden');
+                }
+            },
+
+            goHome() {
+                this.screen = 'home';
+                this.branch = null;
+                this.stepIndex = 0;
+                this.answers = [];
+                this.isAdvancing = false;
+                this.closeModal();
+                this.hideIdleModal();
+                this.idleSeconds = 0;
+                this.updateTopbar();
+
+                const main = document.getElementById('appMain');
+                main.innerHTML = `
+                    <section class="screen home-wrap">
+                        <div class="school-official-badge">
+                            <span class="school-dot" aria-hidden="true"></span>
+                            <span>Střední škola a vyšší odborná škola informatiky a financí Brno, příspěvková organizace</span>
+                        </div>
+
+                        <h1 class="home-title">
+                            Najdi obor, který <span>ti sedne</span>
+                        </h1>
+
+                        <div class="home-actions">
+                            <button type="button" class="cta-btn cta-orange" onclick="app.startQuiz()">
+                                <span class="cta-icon-circle" aria-hidden="true">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                                    </svg>
+                                </span>
+                                <span>Spustit průvodce</span>
+                            </button>
+
+                            <button type="button" class="cta-btn cta-blue" onclick="app.showCatalog('all')">
+                                <span class="cta-icon-circle" aria-hidden="true">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                                    </svg>
+                                </span>
+                                <span>Prohlédnout katalog</span>
+                            </button>
+                        </div>
+                    </section>
+                `;
+            },
+
+            /* -------------------- PRŮVODCE (AUTO-ADVANCE) -------------------- */
+            startQuiz() {
+                this.screen = 'quiz';
+                this.branch = null;
+                this.stepIndex = 0;
+                this.answers = [];
+                this.isAdvancing = false;
+                this.closeModal();
+                this.updateTopbar();
+                this.renderQuizStep();
+                window.scrollTo({ top: 0, behavior: 'smooth' }); { const m = document.getElementById('appMain'); if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }
+            },
+
+            renderQuizStep() {
+                const isRoot = this.stepIndex === 0;
+                const branchQs = this.branch ? BRANCH_QUESTIONS[this.branch] : [];
+                const totalSteps = isRoot ? null : (1 + branchQs.length);
+                const currentQ = isRoot ? ROOT_QUESTION : branchQs[this.stepIndex - 1];
+
+                // Progress bar výpočet
+                const progressPct = isRoot ? 15 : Math.round(((this.stepIndex + 1) / totalSteps) * 100);
+                const stepText = isRoot
+                    ? 'Otázka 1'
+                    : `Otázka ${this.stepIndex + 1} / ${totalSteps}`;
+
+                const singleColClass = currentQ.options.length <= 3 ? 'cols-1' : '';
+
+                const main = document.getElementById('appMain');
+                main.innerHTML = `
+                    <section class="screen quiz-wrap">
+                        <div class="quiz-header">
+                            <span class="step-pill">${stepText}</span>
+                            ${this.branch ? `<span class="branch-pill">${BRANCH_META[this.branch].label}</span>` : ''}
+                        </div>
+
+                        <div class="progress-track" role="progressbar" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-fill" style="width: ${progressPct}%"></div>
+                        </div>
+
+                        <h2 class="quiz-question">${currentQ.title}</h2>
+
+                        <div class="options-grid ${singleColClass}">
+                            ${currentQ.options.map((opt, idx) => `
+                                <button type="button" class="option-card" id="optCard_${idx}" onclick="app.selectOption(${idx})">
+                                    <div class="option-content">
+                                        <span class="option-title">${opt.label}</span>
+                                        ${opt.sub ? `<span class="option-sub">${opt.sub}</span>` : ''}
+                                    </div>
+                                    <span class="option-arrow" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="9 18 15 12 9 6"></polyline>
+                                        </svg>
+                                    </span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="quiz-footer">
+                            <button type="button" class="btn-secondary" onclick="app.prevStep()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                                <span>Zpět</span>
+                            </button>
+
+                            <button type="button" class="btn-secondary" onclick="app.startQuiz()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="1 4 1 10 7 10"></polyline>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                                </svg>
+                                <span>Začít znovu</span>
+                            </button>
+                        </div>
+                    </section>
+                `;
+            },
+
+            selectOption(optionIdx) {
+                if (this.isAdvancing) return;
+                this.isAdvancing = true;
+
+                // Krátké vizuální zvýraznění zvolené karty (220 ms)
+                const card = document.getElementById(`optCard_${optionIdx}`);
+                if (card) card.classList.add('is-selected');
+
+                setTimeout(() => {
+                    try {
+                        if (this.stepIndex === 0) {
+                            const chosen = ROOT_QUESTION.options[optionIdx];
+                            this.branch = chosen.branch;
+                            this.answers = [];
+                            this.stepIndex = 1;
+                            this.isAdvancing = false;
+                            this.renderQuizStep();
+                        } else {
+                            const branchQs = BRANCH_QUESTIONS[this.branch];
+                            const chosen = branchQs[this.stepIndex - 1].options[optionIdx];
+                            this.answers[this.stepIndex - 1] = chosen.scores || {};
+
+                            if (this.stepIndex < branchQs.length) {
+                                this.stepIndex++;
+                                this.isAdvancing = false;
+                                this.renderQuizStep();
+                            } else {
+                                this.isAdvancing = false;
+                                this.computeAndShowResults();
+                            }
+                        }
+                        window.scrollTo({ top: 0, behavior: 'smooth' }); { const m = document.getElementById('appMain'); if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }
+                    } catch (err) {
+                        this.isAdvancing = false;
+                        console.error('Chyba při přechodu na další otázku:', err);
+                    }
+                }, 220);
+            },
+
+            prevStep() {
+                if (this.isAdvancing) return;
+                if (this.stepIndex === 0) {
+                    this.goHome();
+                    return;
+                }
+                if (this.stepIndex === 1) {
+                    // Návrat na 1. otázku, smazání zvolené větve a odpovědí
+                    this.branch = null;
+                    this.answers = [];
+                    this.stepIndex = 0;
+                    this.renderQuizStep();
+                } else {
+                    // Návrat o krok zpět a odebrání předchozí volby
+                    this.stepIndex--;
+                    this.answers.splice(this.stepIndex - 1);
+                    this.renderQuizStep();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' }); { const m = document.getElementById('appMain'); if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }
+            },
+
+            /* -------------------- VYHODNOCENÍ & VÝSLEDKY -------------------- */
+            computeAndShowResults() {
+                this.screen = 'results';
+                this.updateTopbar();
+
+                const allowedIds = BRANCH_META[this.branch].programs;
+                const scoreMap = {};
+                allowedIds.forEach(id => { scoreMap[id] = 0; });
+
+                // Sečtení bodů ze všech odpovědí dané větve
+                this.answers.forEach(ansScores => {
+                    Object.entries(ansScores).forEach(([progId, pts]) => {
+                        if (scoreMap[progId] !== undefined) {
+                            scoreMap[progId] += pts;
+                        }
+                    });
+                });
+
+                // Seřazení podle počtu bodů sestupně
+                const sorted = allowedIds
+                    .map(id => ({ program: PROGRAMS[id], score: scoreMap[id] }))
+                    .sort((a, b) => b.score - a.score);
+
+                // Výpočet přehledné procentuální shody
+                const topScore = Math.max(sorted[0].score, 1);
+                const maxPossibleByBranch = {
+                    maturita: 18,
+                    vyucni: 10,
+                    nastavba: 10,
+                    vos: 5
+                };
+                const branchMax = maxPossibleByBranch[this.branch] || 10;
+
+                this.rankedResults = sorted.map((item, index) => {
+                    let matchPct;
+                    if (this.branch === 'vos') {
+                        matchPct = 100;
+                    } else if (index === 0) {
+                        matchPct = Math.min(98, Math.max(84, Math.round(72 + (item.score / branchMax) * 26)));
+                    } else {
+                        const topPct = Math.min(98, Math.max(84, Math.round(72 + (topScore / branchMax) * 26)));
+                        const ratio = item.score / topScore;
+                        matchPct = Math.max(35, Math.min(topPct, Math.round(topPct * (0.45 + 0.55 * ratio))));
+                        if (item.score < topScore && matchPct >= topPct) {
+                            matchPct = topPct - 3;
+                        }
+                    }
+                    return { ...item, matchPct };
+                });
+
+                this.activeResultId = this.rankedResults[0].program.id;
+                this.renderResults();
+            },
+
+            switchResult(programId) {
+                this.activeResultId = programId;
+                this.renderResults();
+                window.scrollTo({ top: 0, behavior: 'smooth' }); { const m = document.getElementById('appMain'); if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }
+            },
+
+            renderResults() {
+                const activeEntry = this.rankedResults.find(r => r.program.id === this.activeResultId) || this.rankedResults[0];
+                const p = activeEntry.program;
+                const isTop1 = p.id === this.rankedResults[0].program.id;
+                const hasAlternatives = this.rankedResults.length > 1;
+                const topChoices = this.rankedResults.slice(0, 3);
+
+                const main = document.getElementById('appMain');
+                main.innerHTML = `
+                    <section class="screen result-wrap">
+                        <article class="result-hero">
+                            <div class="result-top-row">
+                                <span class="match-badge">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <span>${isTop1 ? 'TOP 1 pro tebe' : 'Tvůj výběr'} • ${activeEntry.matchPct} % shoda</span>
+                                </span>
+
+                                <div class="meta-tags">
+                                    <span class="meta-tag blue">${p.length}</span>
+                                    <span class="meta-tag orange">${p.ending}</span>
+                                    <span class="meta-tag">${p.exam}</span>
+                                </div>
+                            </div>
+
+                            <h1 class="result-title">${p.name}</h1>
+
+                            ${this.renderProgramBodyHTML(p)}
+
+                            <div class="result-actions-bar">
+                                <div class="result-actions-group">
+                                    <button type="button" class="btn-primary-orange" onclick="app.startQuiz()">
+                                        Zkusit znovu
+                                    </button>
+                                    <button type="button" class="btn-primary-blue" onclick="app.showCatalog('all')">
+                                        Prohlédnout katalog
+                                    </button>
+                                </div>
+
+                                ${hasAlternatives ? `
+                                    <button type="button" class="btn-secondary" onclick="app.openCompareModal('${this.rankedResults[0].program.id}', '${this.rankedResults[1].program.id}')">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                                        </svg>
+                                        <span>Porovnat TOP 2</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </article>
+
+                        ${hasAlternatives ? `
+                            <div class="other-matches-section">
+                                <div class="section-heading-row">
+                                    <h3 class="section-heading">Další nejlepší shody pro tebe</h3>
+                                </div>
+                                <div class="other-matches-grid">
+                                    ${topChoices.map((item, idx) => `
+                                        <button type="button" class="mini-match-card ${item.program.id === p.id ? 'active-card' : ''}" onclick="app.switchResult('${item.program.id}')">
+                                            <div class="mini-match-top">
+                                                <span class="mini-rank">#${idx + 1} shoda</span>
+                                                <span class="mini-pct">${item.matchPct} %</span>
+                                            </div>
+                                            <div class="mini-name">${item.program.name}</div>
+                                            <div class="mini-meta">${item.program.length} • ${item.program.ending}</div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </section>
+                `;
+            },
+
+            /* Sdílené tělo detailu oboru (Otázky + Odrážky + Uplatnění) */
+            renderProgramBodyHTML(p) {
+                return `
+                    <div class="program-grid">
+                        <div class="info-box">
+                            <div class="info-box-title blue">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                <span>Je tento obor pro tebe?</span>
+                            </div>
+                            <div class="q-list">
+                                ${p.questions.map(q => `<div class="q-item">${q}</div>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="info-box">
+                            <div class="info-box-title orange">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Co tě čeká</span>
+                            </div>
+                            <ul class="bullet-list">
+                                ${p.points.map(pt => `
+                                    <li>
+                                        <span class="bullet-check" aria-hidden="true">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                            </svg>
+                                        </span>
+                                        <span>${pt}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="career-strip">
+                        <strong>Uplatnění:</strong>
+                        <span>${p.career}</span>
+                    </div>
+                `;
+            },
+
+            /* -------------------- KATALOG VŠECH 12 OBORŮ -------------------- */
+            showCatalog(filter = 'all') {
+                this.screen = 'catalog';
+                this.catalogFilter = filter;
+                this.closeModal();
+                this.updateTopbar();
+
+                const filters = [
+                    { id: 'all',      label: 'Všechny (12)' },
+                    { id: 'maturita', label: 'Maturita (7)' },
+                    { id: 'vyucni',   label: 'Výuční (2)' },
+                    { id: 'nastavba', label: 'Nástavba (2)' },
+                    { id: 'vos',      label: 'VOŠ (1)' }
+                ];
+
+                const list = Object.values(PROGRAMS).filter(p =>
+                    filter === 'all' ? true : p.category === filter
+                );
+
+                const main = document.getElementById('appMain');
+                main.innerHTML = `
+                    <section class="screen">
+                        <div class="catalog-top">
+                            <h1 class="catalog-title">Katalog oborů</h1>
+                            <button type="button" class="btn-primary-orange" onclick="app.startQuiz()">
+                                Spustit průvodce
+                            </button>
+                        </div>
+
+                        <div class="filter-bar" role="tablist">
+                            ${filters.map(f => `
+                                <button type="button" role="tab" aria-selected="${this.catalogFilter === f.id}" class="filter-btn ${this.catalogFilter === f.id ? 'is-active' : ''}" onclick="app.showCatalog('${f.id}')">
+                                    ${f.label}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="catalog-grid">
+                            ${list.map(p => `
+                                <button type="button" class="catalog-card" onclick="app.openDetailModal('${p.id}')">
+                                    <div>
+                                        <div class="meta-tags">
+                                            <span class="meta-tag blue">${p.length}</span>
+                                            <span class="meta-tag orange">${p.ending}</span>
+                                        </div>
+                                        <div class="catalog-card-name">${p.name}</div>
+                                        <div class="catalog-card-q">${p.questions[0]}</div>
+                                    </div>
+                                    <div class="catalog-card-foot">
+                                        <span>${p.exam}</span>
+                                        <span>Detail →</span>
+                                    </div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            },
+
+            /* -------------------- MODÁLNÍ OKNA (DETAIL & POROVNÁNÍ) -------------------- */
+            openDetailModal(programId) {
+                const p = PROGRAMS[programId];
+                if (!p) return;
+
+                const dialog = document.getElementById('infoModalDialog');
+                dialog.innerHTML = `
+                    <div class="modal-head">
+                        <div>
+                            <div class="meta-tags" style="margin-bottom: 10px;">
+                                <span class="meta-tag blue">${p.length}</span>
+                                <span class="meta-tag orange">${p.ending}</span>
+                                <span class="meta-tag">${p.exam}</span>
+                            </div>
+                            <h2 style="font-size: clamp(22px, calc(3.2 * var(--vw)), 32px); font-weight: 900; line-height: 1.15;">${p.name}</h2>
+                        </div>
+                        <button type="button" class="modal-close-btn" onclick="app.closeModal()" aria-label="Zavřít detail">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    ${this.renderProgramBodyHTML(p)}
+                `;
+
+                document.getElementById('infoModal').classList.remove('hidden');
+            },
+
+            openCompareModal(id1, id2) {
+                const p1 = PROGRAMS[id1];
+                const p2 = PROGRAMS[id2];
+                if (!p1 || !p2) return;
+
+                const dialog = document.getElementById('infoModalDialog');
+                dialog.innerHTML = `
+                    <div class="modal-head">
+                        <div>
+                            <div style="font-size:13px; font-weight:800; text-transform:uppercase; color:var(--brand-orange); letter-spacing:0.06em;">Srovnání oborů</div>
+                            <h2 style="font-size: clamp(22px, calc(3 * var(--vw)), 28px); font-weight: 900;">Porovnání TOP 2</h2>
+                        </div>
+                        <button type="button" class="modal-close-btn" onclick="app.closeModal()" aria-label="Zavřít porovnání">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="compare-grid">
+                        ${[p1, p2].map((p, idx) => `
+                            <div class="compare-col ${idx === 0 ? 'first' : 'second'}">
+                                <div>
+                                    <div class="meta-tags" style="margin-bottom:10px;">
+                                        <span class="meta-tag ${idx === 0 ? 'orange' : 'blue'}">#${idx + 1} shoda</span>
+                                        <span class="meta-tag">${p.length} • ${p.ending}</span>
+                                    </div>
+                                    <h3 style="font-size:22px; font-weight:900; margin-bottom:12px; line-height:1.2;">${p.name}</h3>
+
+                                    <div class="info-box-title blue" style="margin-bottom:8px;">Je tento obor pro tebe?</div>
+                                    <div class="q-list" style="margin-bottom:14px;">
+                                        ${p.questions.map(q => `<div class="q-item" style="font-size:14px; padding:10px 12px;">${q}</div>`).join('')}
+                                    </div>
+
+                                    <div class="info-box-title orange" style="margin-bottom:8px;">Co tě čeká</div>
+                                    <ul class="bullet-list" style="margin-bottom:14px;">
+                                        ${p.points.map(pt => `
+                                            <li style="font-size:14px;">
+                                                <span class="bullet-check" aria-hidden="true">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                                    </svg>
+                                                </span>
+                                                <span>${pt}</span>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <div class="career-strip" style="font-size:13px; padding:10px 12px; margin-bottom:12px;">
+                                        <strong>Uplatnění:</strong>
+                                        <span>${p.career}</span>
+                                    </div>
+                                    <button type="button" class="${idx === 0 ? 'btn-primary-orange' : 'btn-primary-blue'}" style="width:100%;" onclick="app.closeModal(); app.switchResult('${p.id}');">
+                                        Zobrazit tento obor
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.getElementById('infoModal').classList.remove('hidden');
+            },
+
+            closeModal() {
+                const modal = document.getElementById('infoModal');
+                if (modal) modal.classList.add('hidden');
+            },
+
+            handleBackdropClick(e) {
+                if (e.target && e.target.id === 'infoModal') {
+                    this.closeModal();
+                }
+            },
+
+            /* -------------------- KIOSK IDLE RESTART (45s + 15s) -------------------- */
+            setupIdleWatcher() {
+                const activityEvents = ['pointerdown', 'touchstart', 'mousemove', 'keydown', 'wheel', 'click'];
+                activityEvents.forEach(evt => {
+                    window.addEventListener(evt, () => {
+                        if (!this.idleModalOpen) {
+                            this.idleSeconds = 0;
+                        }
+                    }, { passive: true });
+                });
+
+                if (this.idleTimerId) clearInterval(this.idleTimerId);
+                this.idleTimerId = setInterval(() => {
+                    const infoModalOpen = !document.getElementById('infoModal').classList.contains('hidden');
+
+                    // Na úvodní obrazovce bez otevřeného modálu časovač nespouštíme
+                    if (this.screen === 'home' && !infoModalOpen) {
+                        this.idleSeconds = 0;
+                        return;
+                    }
+
+                    if (!this.idleModalOpen) {
+                        this.idleSeconds++;
+                        if (this.idleSeconds >= this.IDLE_LIMIT) {
+                            this.showIdleModal();
+                        }
+                    } else {
+                        this.countdown--;
+                        const countEl = document.getElementById('idleCountEl');
+                        if (countEl) countEl.textContent = String(this.countdown);
+                        if (this.countdown <= 0) {
+                            this.goHome();
+                        }
+                    }
+                }, 1000);
+            },
+
+            showIdleModal() {
+                this.idleModalOpen = true;
+                this.countdown = this.COUNTDOWN_START;
+                const countEl = document.getElementById('idleCountEl');
+                if (countEl) countEl.textContent = String(this.countdown);
+                document.getElementById('idleModal').classList.remove('hidden');
+            },
+
+            hideIdleModal() {
+                this.idleModalOpen = false;
+                document.getElementById('idleModal').classList.add('hidden');
+            },
+
+            continueSession() {
+                this.idleSeconds = 0;
+                this.hideIdleModal();
+            },
+
+            /* -------------------- FULLSCREEN PŘEPÍNAČ -------------------- */
+            toggleFullscreen() {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen();
+                    } else if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                } catch (err) {
+                    console.warn('Přepnutí na celou obrazovku není podporováno:', err);
+                }
+            }
+        };
+
+        /* -------------------- QR LIŠTA (panel) --------------------
+           QR vede na průvodce; když je na panelu otevřený výsledek nebo detail oboru,
+           vede přímo na tento obor (?obor=id), takže se v telefonu otevře to samé. */
+        app.modalProgramId = null;
+        function syncQr() {
+            if (!window.PANEL) return;
+            const id = app.modalProgramId || (app.screen === 'results' ? app.activeResultId : null);
+            const url = SHARE_URL + (id && PROGRAMS[id] ? '?obor=' + encodeURIComponent(id) : '');
+            if (syncQr.last === url) return;
+            syncQr.last = url;
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(url);
+                qr.make();
+                document.getElementById('qrBox').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+            } catch (err) {
+                console.warn('QR se nepodařilo vykreslit:', err);
+            }
+            document.getElementById('qrUrl').textContent = SHARE_URL.replace(/^https?:\/\//, '');
+            document.getElementById('qrHint').textContent = (id && PROGRAMS[id])
+                ? 'Naskenuj QR kód a obor „' + PROGRAMS[id].name + '“ se ti otevře v telefonu.'
+                : 'Naskenuj QR kód a průvodce se ti otevře v telefonu.';
+        }
+        ['goHome', 'startQuiz', 'prevStep', 'selectOption', 'computeAndShowResults', 'switchResult',
+         'showCatalog', 'openDetailModal', 'openCompareModal', 'closeModal'].forEach(name => {
+            const orig = app[name];
+            app[name] = function (...args) {
+                if (name === 'openDetailModal') this.modalProgramId = args[0];
+                else if (['goHome', 'startQuiz', 'showCatalog', 'openCompareModal', 'closeModal'].includes(name)) this.modalProgramId = null;
+                const r = orig.apply(this, args);
+                if (['goHome', 'startQuiz', 'showCatalog'].includes(name)) {
+                    const m = document.getElementById('appMain');
+                    if (m) m.scrollTop = 0;
+                }
+                syncQr();
+                return r;
+            };
+        });
+
+        window.onload = function () {
+            app.init();
+            syncQr();
+            /* odkaz z QR: ?obor=it otevře rovnou detail oboru */
+            const o = new URLSearchParams(location.search).get('obor');
+            if (o && PROGRAMS[o]) app.openDetailModal(o);
+        };
+    </script>
+</body>
+</html>

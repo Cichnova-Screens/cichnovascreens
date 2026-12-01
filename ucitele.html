@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a2a">
+<title>Učitelé – Čichnova</title>
+<style>
+:root{--orange:#ED6B06;--blue:#00A0DD;--cyan:#00C8D2;--ok:#34d399;}
+*{box-sizing:border-box;}
+html,body{margin:0;min-height:100%;}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e2e8f0;background:linear-gradient(135deg,#0a0a2a 0%,#1a1a3a 100%) fixed;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 20% 30%,rgba(237,107,6,.28) 0%,transparent 50%),radial-gradient(ellipse at 80% 60%,rgba(0,160,221,.28) 0%,transparent 50%),radial-gradient(ellipse at 50% 85%,rgba(0,200,210,.18) 0%,transparent 60%);}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 40px;}
+.eyebrow{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+h1{margin:4px 0 6px;font-size:34px;font-weight:800;color:#fff;}
+.sub{margin:0 0 22px;color:#94a3b8;font-size:14.5px;}
+.panel{background:rgba(20,20,50,.6);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:24px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.search-input{width:100%;padding:16px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:16px;font-family:inherit;font-weight:600;margin:0 0 16px;}
+.search-input::placeholder{color:#64748b;font-weight:500;}
+.search-input:focus{outline:none;border-color:var(--orange);background:rgba(255,255,255,.08);}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;}
+.pick{min-height:52px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .12s ease;}
+.pick:hover{border-color:rgba(237,107,6,.5);}
+.pick:active{transform:scale(.97);}
+.btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;font-family:inherit;font-weight:800;font-size:13px;padding:11px 18px;border-radius:24px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;}
+.btn:active{transform:scale(.95);}
+.btn.on{background:linear-gradient(135deg,var(--orange),#ff8c3d);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(237,107,6,.3);}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.ttl{flex:1;min-width:160px;margin:0;font-size:22px;font-weight:800;color:#fff;}
+.wk{display:flex;gap:8px;flex-wrap:wrap;}
+.hero{border-radius:20px;padding:20px 24px;margin:0 0 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-left:6px solid #64748b;}
+.hero.live{border-left-color:var(--ok);background:rgba(52,211,153,.09);}
+.hero.break{border-left-color:var(--blue);background:rgba(0,160,221,.09);}
+.hero.soon{border-left-color:var(--orange);background:rgba(237,107,6,.09);}
+.hl{font-size:12px;font-weight:800;color:#94a3b8;display:flex;align-items:center;gap:8px;}
+.dot{width:9px;height:9px;border-radius:50%;background:#64748b;}
+.live .dot{background:var(--ok);animation:pl 1.8s infinite;}
+.break .dot{background:var(--blue);} .soon .dot{background:var(--orange);}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6);}70%,100%{box-shadow:0 0 0 10px rgba(52,211,153,0);}}
+.big{font-size:30px;font-weight:800;color:#fff;margin:8px 0 4px;line-height:1.15;}
+.hs{color:#cbd5e1;font-size:15px;font-weight:600;}
+.hn{color:#94a3b8;font-size:13.5px;margin-top:8px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.stat{padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);}
+.stat b{display:block;font-size:26px;font-weight:800;color:#fff;line-height:1.1;}
+.stat span{font-size:12px;color:#94a3b8;font-weight:600;}
+.stat small{display:block;color:#ffa565;font-size:11px;font-weight:700;margin-top:3px;}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+.dt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-family:inherit;cursor:pointer;}
+.dt span{font-weight:800;font-size:14px;} .dt small{color:#94a3b8;font-size:10.5px;font-weight:600;} .dt b{color:#fff;font-size:15px;}
+.dt.today{border-color:rgba(0,160,221,.6);}
+.dt.on{background:linear-gradient(135deg,var(--orange),#ff8c3d);border-color:transparent;} .dt.on small,.dt.on b{color:#fff;}
+.row{display:flex;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);margin-bottom:6px;}
+.row.now{border-color:var(--ok);background:rgba(52,211,153,.1);}
+.row.gap{background:none;border-style:dashed;}
+.tm{width:78px;flex:none;font-size:11px;color:#94a3b8;font-weight:600;}
+.tm b{display:block;color:#fff;font-size:17px;font-weight:800;}
+.bd{flex:1;min-width:0;}
+.les+.les{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.14);}
+.sb{font-weight:800;color:#fff;font-size:15px;}
+.mt{color:#94a3b8;font-size:12.5px;margin-top:2px;}
+.cg{color:#ffa565;font-size:12px;font-weight:700;margin-top:2px;}
+.les.chg .sb{color:#ffa565;} .les.rem .sb{text-decoration:line-through;color:#f87171;}
+.free{color:#64748b;font-weight:700;font-size:13px;}
+.msg{text-align:center;padding:34px 24px;color:#94a3b8;font-size:14px;line-height:1.5;}
+.msg .ic{font-size:28px;display:block;margin-bottom:12px;}
+.retry{margin-left:10px;background:linear-gradient(135deg,var(--orange),#ff8c3d);border:none;color:#fff;font-weight:800;font-size:12.5px;padding:8px 16px;border-radius:20px;cursor:pointer;font-family:inherit;}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid rgba(255,255,255,.18);border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite;margin-bottom:12px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.tw{max-height:68vh;overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);}
+table.ov{width:100%;border-collapse:collapse;font-size:14px;}
+.ov th{position:sticky;top:0;z-index:1;background:#16163a;color:#94a3b8;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;text-align:center;white-space:nowrap;line-height:1.3;}
+.ov th small{display:block;font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;}
+.ov td{padding:9px 12px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-weight:600;}
+.ov th:first-child,.ov td:first-child{text-align:left;}
+.ov td a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;} .ov td a:hover{color:var(--orange);}
+.ov td.z{color:#475569;} .ov td.tot{color:#fff;font-weight:800;} .ov td.cg2{color:#ffa565;font-weight:800;}
+.ov tbody tr:hover td{background:rgba(255,255,255,.04);}
+.pb{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:0 0 14px;overflow:hidden;} .pb i{display:block;height:100%;background:var(--orange);transition:width .2s;}
+.btn:disabled{opacity:.55;cursor:wait;}
+@media (prefers-reduced-motion:reduce){.live .dot,.spin{animation:none;}}
+@media (max-width:700px){.wrap{padding:16px 12px 32px;} h1{font-size:26px;} .panel{padding:16px;border-radius:18px;} .stats{grid-template-columns:repeat(2,1fr);} .big{font-size:25px;} .tm{width:66px;} .dt small{font-size:9.5px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Kdo, kde a kdy učí</div>
+  <h1>Učitelé</h1>
+  <p class="sub" id="sub"></p>
+  <div class="panel" id="app"></div>
+</div>
+
+<script>
+/* RZ_API = adresa rozvrh.php (stejná jako v rozvrh.html). Když je tento soubor ve stejné složce jako rozvrh.php, nech 'rozvrh.php'. */
+const RZ_API  = 'rozvrh.php';
+const RZ_BAKA = 'https://bakaweb.cichnovabrno.cz/Timetable/Public';
+const LS = 'ucitele_recent';
+
+const $app = document.getElementById('app'), $sub = document.getElementById('sub');
+const st = {lists:null, at:0, t:null, week:'Actual', auto:true, day:null, data:null, err:false, req:0, fetched:0, dk:'', min:-1, timer:null};
+
+const esc  = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const mins = s => { const m = /(\d{1,2}):(\d{2})/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const fmt  = s => String(s || '').replace(/^0(?=\d)/, '');
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const tk = () => { const d = new Date(); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+function keyDate(k){
+  const m = /^(\d+)\.(\d+)\.$/.exec(k || ''); if(!m) return null;
+  const n = new Date(), y = n.getFullYear(); let best = null;
+  [y - 1, y, y + 1].forEach(yy => { const d = new Date(yy, +m[2] - 1, +m[1]); if(!best || Math.abs(d - n) < Math.abs(best - n)) best = d; });
+  return best;
+}
+const loadRecent = () => { try{ const j = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(j) ? j : []; }catch(e){ return []; } };
+function saveRecent(t){ try{ const r = loadRecent().filter(x => x.id !== t.id); r.unshift({id:t.id, name:t.name}); localStorage.setItem(LS, JSON.stringify(r.slice(0, 6))); }catch(e){} }
+const msg = (ic, text, retry) => '<div class="msg"><span class="ic">' + ic + '</span>' + esc(text) + (retry ? '<button type="button" class="retry" data-retry="' + retry + '">Zkusit znovu</button>' : '') + '</div>';
+const loading = text => '<div class="msg"><span class="spin"></span><br>' + esc(text) + '</div>';
+
+async function api(q){
+  const res = await fetch(RZ_API + '?' + q, {cache:'no-store'});
+  const j = await res.json();
+  if(!j || !j.ok) throw new Error((j && j.error) || 'Chyba');
+  return j;
+}
+async function getLists(){
+  if(st.lists && Date.now() - st.at < 30 * 60 * 1000) return st.lists;
+  st.lists = await api('action=list'); st.at = Date.now();
+  return st.lists;
+}
+
+/* ---------- výpočty nad rozvrhem ---------- */
+const todayIdx = d => d && d.days ? d.days.findIndex(x => x.key === tk()) : -1;
+
+function dayInfo(d, i){   // hodiny dne; "live" = hodiny, které se opravdu učí (ne odpadlé)
+  const by = {};
+  (d.lessons || []).forEach(l => { if(l.day === i) (by[l.hour] = by[l.hour] || []).push(l); });
+  const hrs = Object.keys(by).map(Number).sort((a, b) => a - b).map(n => {
+    const at = by[n], hh = (d.hours || []).find(h => h.n === n) || {}, ref = at[0];
+    const from = ref.from || hh.from || '', to = ref.to || hh.to || '';
+    return {n, at, act:at.filter(l => !l.removed), from, to, f:mins(from), t:mins(to)};
+  });
+  const live = hrs.filter(h => h.act.length);
+  return {hrs, live, count:live.length, first:live[0], last:live[live.length - 1]};
+}
+function parts(h){
+  const u = k => [...new Set(h.act.map(k).filter(Boolean))].join(', ');
+  return {s:u(a => a.subject && a.subject.length <= 28 ? a.subject : (a.short || a.subject)), r:u(a => a.room), c:u(a => a.top)};
+}
+const lt = h => { const p = parts(h); return [p.s, p.r && 'učebna ' + p.r, p.c].filter(Boolean).join(' · '); };
+
+function nextAfter(d, ti, cm){
+  for(let i = Math.max(ti, 0); i < d.days.length; i++){
+    const f = dayInfo(d, i).live.find(h => i > ti || (h.f != null && h.f > cm));
+    if(f) return {h:f, i};
+  }
+  return null;
+}
+function status(d){
+  const ti = todayIdx(d), cm = nowMin(), wkend = [0, 6].includes(new Date().getDay());
+  const nt = (r, pre) => r ? (pre || 'Další hodina') + ': ' + (r.i === ti ? '' : d.days[r.i].label + ' ' + d.days[r.i].date + ', ') + r.h.n + '. hodina v ' + fmt(r.h.from) + ' · ' + lt(r.h) : '';
+  if(ti < 0){
+    const fut = d.days[0] && d.days[0].key && keyDate(d.days[0].key) > new Date();
+    return {cls:'off', title:wkend ? 'Víkend – dnes neučí' : 'Dnes není v zobrazeném týdnu', next:fut ? nt(nextAfter(d, -1, -1), 'Nejbližší výuka') : ''};
+  }
+  const info = dayInfo(d, ti);
+  if(!info.count){
+    const off = d.days[ti].off;
+    return {cls:'off', title:off ? 'Volno – ' + off : info.hrs.length ? 'Dnešní hodiny odpadají' : 'Dnes neučí', next:nt(nextAfter(d, ti, cm), 'Nejbližší výuka')};
+  }
+  const cur = info.live.find(h => h.f != null && cm >= h.f && cm < h.t);
+  if(cur){
+    const p = parts(cur);
+    return {cls:'live', title:p.r ? 'Učebna ' + p.r : 'Právě učí', sub:'Právě učí · ' + [p.s, p.c].filter(Boolean).join(' · ') + ' · ' + cur.n + '. hodina do ' + fmt(cur.to), next:nt(nextAfter(d, ti, cm))};
+  }
+  const n1 = nextAfter(d, ti, cm), prev = [...info.live].reverse().find(h => h.t != null && h.t <= cm);
+  if(!n1 || n1.i !== ti) return {cls:'off', title:'Dnes už má odučeno', sub:'Poslední hodina skončila v ' + fmt(info.last.to), next:nt(n1, 'Nejbližší výuka')};
+  if(!prev) return {cls:'soon', title:'Výuka začíná v ' + fmt(n1.h.from), sub:'První hodina: ' + lt(n1.h)};
+  return {cls:'break', title:n1.h.n === prev.n + 1 ? 'Přestávka' : 'Volná hodina', sub:'Další hodina v ' + fmt(n1.h.from) + ' · ' + lt(n1.h)};
+}
+function defaultDay(d){
+  const ti = todayIdx(d); if(ti >= 0) return ti;
+  const k = d.days.findIndex((_, i) => dayInfo(d, i).count);
+  return k < 0 ? 0 : k;
+}
+
+/* ---------- vykreslení ---------- */
+function lesBlock(l){
+  const subj = l.subject && l.subject.length <= 28 ? l.subject : (l.short || l.subject || '?');
+  const bits = [l.room && '🚪 ' + l.room, l.top, l.group].filter(Boolean).map(esc).join(' · ');
+  return '<div class="les' + (l.removed ? ' rem' : l.change ? ' chg' : '') + '"><div class="sb">' + esc(subj) + '</div>' +
+    (bits ? '<div class="mt">' + bits + '</div>' : '') + (l.change ? '<div class="cg">' + esc(l.change) + '</div>' : '') + '</div>';
+}
+function timeline(d, i, isT){
+  const info = dayInfo(d, i);
+  if(!info.hrs.length){ const off = d.days[i].off; return msg(off ? '🏖️' : '📅', off ? 'Volno – ' + off : 'V tento den neučí.'); }
+  const lo = info.hrs[0].n, hi = info.hrs[info.hrs.length - 1].n, cm = nowMin();
+  let h = '';
+  for(let n = lo; n <= hi; n++){
+    const hr = info.hrs.find(x => x.n === n), hh = (d.hours || []).find(x => x.n === n) || {};
+    const from = hr ? hr.from : hh.from, to = hr ? hr.to : hh.to;
+    const now = isT && hr && hr.act.length && hr.f != null && cm >= hr.f && cm < hr.t;
+    h += '<div class="row' + (now ? ' now' : '') + (hr ? '' : ' gap') + '"><div class="tm"><b>' + n + '.</b>' + esc(from ? fmt(from) + '–' + fmt(to) : '') + '</div><div class="bd">' +
+      (hr ? hr.at.map(lesBlock).join('') : '<span class="free">Volná hodina</span>') + '</div></div>';
+  }
+  return h;
+}
+function officialLink(){
+  return '<div style="text-align:center"><a class="btn" href="' + esc(RZ_BAKA + '/' + st.week + '/Teacher/' + encodeURIComponent(st.t.id)) + '" target="_blank" rel="noopener">Otevřít oficiální rozvrh v Bakalářích ↗</a></div>';
+}
+function teacherHtml(){
+  const d = st.data;
+  let h = '<div class="bar"><button type="button" class="btn" data-act="back">← Jiný učitel</button><h2 class="ttl">' + esc(st.t.name) + '</h2><div class="wk">' +
+    [['Actual', 'Tento týden'], ['Next', 'Příští týden']].map(w => '<button type="button" class="btn' + (st.week === w[0] ? ' on' : '') + '" data-week="' + w[0] + '">' + w[1] + '</button>').join('') + '</div></div>';
+  if(!d) return h + (st.err ? msg('⚠️', 'Rozvrh se teď nepodařilo načíst.', 'view') + officialLink() : loading('Načítám rozvrh…'));
+  if(!d.lessons || !d.lessons.length || !d.days || !d.days.length) return h + msg('📅', 'V tomto týdnu nemá žádné hodiny.') + officialLink();
+
+  const i = st.day, ti = todayIdx(d), isT = ti === i, cm = nowMin(), info = dayInfo(d, i), s = status(d);
+  const done = isT ? info.live.filter(x => x.t != null && x.t <= cm).length : 0;
+  const week = d.days.reduce((a, _, k) => a + dayInfo(d, k).count, 0);
+  const dn = isT ? 'dnes' : d.days[i].label + ' ' + d.days[i].date;
+  const stat = (v, l, sm) => '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</div>';
+
+  h += '<div class="hero ' + s.cls + '"><div class="hl"><span class="dot"></span>Kde je právě teď</div><div class="big">' + esc(s.title) + '</div>' +
+    (s.sub ? '<div class="hs">' + esc(s.sub) + '</div>' : '') + (s.next ? '<div class="hn">' + esc(s.next) + '</div>' : '') + '</div>';
+  h += '<div class="stats">' +
+    stat(info.count, 'hodin ' + dn, isT && info.count ? 'odučeno ' + done + ' · zbývá ' + (info.count - done) : '') +
+    stat(info.first ? fmt(info.first.from) : '–', 'první hodina' + (info.first ? ' (' + info.first.n + '.)' : '')) +
+    stat(info.last ? fmt(info.last.to) : '–', 'konec výuky' + (info.last ? ' (' + info.last.n + '.)' : '')) +
+    stat(week, 'hodin za týden') + '</div>';
+  h += '<div class="days">' + d.days.map((day, k) => {
+    const x = dayInfo(d, k);
+    return '<button type="button" class="dt' + (k === i ? ' on' : '') + (k === ti ? ' today' : '') + '" data-day="' + k + '"><span>' + esc(day.label) + '</span><small>' + esc(day.date) + '</small><b>' + x.count + ' h</b><small>' + (x.count ? fmt(x.first.from) + '–' + fmt(x.last.to) : day.off ? 'volno' : '–') + '</small></button>';
+  }).join('') + '</div>';
+  return h + timeline(d, i, isT);
+}
+function draw(){ st.min = Math.floor(nowMin()); $app.innerHTML = teacherHtml(); }
+
+async function load(silent){
+  const my = ++st.req;
+  if(!silent) st.err = false;
+  try{
+    const d = await api('action=get&type=Teacher&id=' + encodeURIComponent(st.t.id) + '&week=' + st.week);
+    if(my !== st.req) return;
+    const lastK = d.days && d.days[d.days.length - 1] && d.days[d.days.length - 1].key, ld = keyDate(lastK);
+    if(st.auto && st.week === 'Actual' && todayIdx(d) < 0 && ld && ld < new Date(new Date().setHours(0, 0, 0, 0))){   // víkend: Actual je ještě minulý týden
+      st.week = 'Next'; st.auto = false; return load(silent);
+    }
+    st.data = d; st.fetched = Date.now(); st.dk = tk();
+    if(st.day == null || !d.days || !d.days[st.day]) st.day = d.days && d.days.length ? defaultDay(d) : 0;
+    draw();
+  }catch(e){
+    if(my !== st.req || silent) return;
+    st.data = null; st.err = true; draw();
+  }
+}
+function tick(){
+  if(!st.t || document.hidden) return;
+  if(st.dk && st.dk !== tk()){ st.auto = true; st.week = 'Actual'; st.day = null; st.data = null; draw(); load(); return; }
+  if(st.data && Date.now() - st.fetched > 300000) load(true);
+  if(st.data && Math.floor(nowMin()) !== st.min) draw();
+}
+
+/* ---------- přehled všech učitelů + export do Excelu ---------- */
+const OV_URL = '#_prehled';
+const WKN = {Actual:'Tento týden', Next:'Příští týden', Permanent:'Stálý rozvrh'};
+const WKF = {Actual:'tento-tyden', Next:'pristi-tyden', Permanent:'staly-rozvrh'};
+const ov = {week:'Actual', f:'all', q:'', cache:{}};
+const ovNote = t => { const n = document.getElementById('ovn'); if(n) n.textContent = t; };
+
+function ovStats(d){
+  if(!d) return null;
+  const days = (d.days || []).map((_, k) => dayInfo(d, k).count);
+  return {days, total:days.reduce((a, b) => a + b, 0), chg:(d.lessons || []).filter(l => l.change || l.removed).length};
+}
+function ovShell(){
+  const chip = (a, v, cur, l) => '<button type="button" class="btn' + (v === cur ? ' on' : '') + '" data-' + a + '="' + v + '">' + l + '</button>';
+  $app.innerHTML = '<div class="bar"><button type="button" class="btn" data-act="back">← Učitelé</button><h2 class="ttl">Přehled učitelů</h2><button type="button" class="btn on" id="xls" data-act="xls">⬇ Export do Excelu</button></div>' +
+    '<div class="chips">' + Object.keys(WKN).map(k => chip('ow', k, ov.week, WKN[k])).join('') + '</div>' +
+    '<div class="chips">' + [['all', 'Všichni'], ['yes', 'Učí'], ['no', 'Neučí']].map(x => chip('of', x[0], ov.f, x[1])).join('') + '</div>' +
+    '<input type="text" id="ovq" class="search-input" placeholder="Filtrovat podle jména…" autocomplete="off" value="' + esc(ov.q) + '">' +
+    '<div class="hn" id="ovn" style="margin:0 0 10px"></div><div id="ovb"></div>';
+}
+function ovDraw(){
+  const el = document.getElementById('ovb'), c = ov.cache[ov.week];
+  if(!el || !c || location.hash !== OV_URL) return;
+  const S = c.rows.map(r => ovStats(r.d)), got = S.filter(Boolean), sum = k => got.reduce((a, s) => a + s[k], 0);
+  const ref = c.rows.find(r => r.d && r.d.days && r.d.days.length), bad = c.rows.filter(r => r.err).length;
+  if(c.done && !ref){ el.innerHTML = msg('⚠️', 'Pro „' + WKN[ov.week] + '“ se nepodařilo načíst žádná data.', 'ov'); return; }
+  const stat = (v, l) => '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>';
+  const teach = got.filter(s => s.total > 0).length;
+  let h = c.done ? '' : '<div class="hn" style="margin:0 0 8px">Načítám rozvrhy… ' + c.n + ' / ' + c.rows.length + '</div><div class="pb"><i style="width:' + Math.round(100 * c.n / c.rows.length) + '%"></i></div>';
+  if(!ref){ el.innerHTML = h; return; }
+  h += '<div class="stats">' + stat(teach, 'učí') + stat(got.length - teach, 'neučí') + stat(sum('total'), 'hodin celkem') + stat(sum('chg'), 'změn v rozvrhu') + '</div>';
+  if(c.done && bad) h += '<div class="cg" style="margin:0 0 10px">' + bad + ' učitelů se nepodařilo načíst. <button type="button" class="retry" data-retry="ov">Zkusit znovu</button></div>';
+  const tok = norm(ov.q).split(/\s+/).filter(Boolean), nd = ref.d.days.length;
+  const rows = c.rows.map((r, i) => ({r, s:S[i]})).filter(x => {
+    if(tok.length && !tok.every(t => norm(x.r.t.name).includes(t))) return false;
+    if(ov.f === 'yes') return x.s && x.s.total > 0;
+    if(ov.f === 'no') return x.s && x.s.total === 0;
+    return true;
+  });
+  if(!rows.length){ el.innerHTML = h + msg('🔍', 'Nikdo takový nenalezen.'); return; }
+  h += '<div class="tw"><table class="ov"><thead><tr><th>Učitel</th>' + ref.d.days.map(x => '<th>' + esc(x.label) + (x.date ? '<small>' + esc(x.date) + '</small>' : '') + '</th>').join('') + '<th>Celkem</th><th>Změny</th></tr></thead><tbody>' +
+    rows.map(x => '<tr><td><a href="#' + encodeURIComponent(x.r.t.id) + '">' + esc(x.r.t.name) + '</a></td>' + (x.s ?
+      Array.from({length:nd}, (_, k) => x.s.days[k] || 0).map(n => '<td class="' + (n ? '' : 'z') + '">' + (n || '–') + '</td>').join('') +
+      '<td class="tot">' + x.s.total + '</td><td class="' + (x.s.chg ? 'cg2' : 'z') + '">' + (x.s.chg || '–') + '</td>' :
+      '<td colspan="' + (nd + 2) + '" class="z">nenačteno</td>') + '</tr>').join('') + '</tbody></table></div>';
+  el.innerHTML = h;
+}
+async function ovLoad(){
+  const week = ov.week, old = ov.cache[week];
+  if(old && Date.now() - old.at < 300000){ ovDraw(); return; }
+  let items = null;
+  try{ items = (await getLists()).teachers || []; }catch(e){}
+  if(!items || !items.length){ const el = document.getElementById('ovb'); if(el) el.innerHTML = msg('⚠️', 'Seznam učitelů se nepodařilo načíst.', 'list'); return; }
+  const c = ov.cache[week] = {at:Date.now(), n:0, done:false, rows:items.map(t => ({t, d:null, err:false}))};
+  ovDraw();
+  let i = 0;
+  const run = async () => {
+    while(i < c.rows.length){
+      const r = c.rows[i++];
+      try{ r.d = await api('action=get&type=Teacher&id=' + encodeURIComponent(r.t.id) + '&week=' + week); }catch(e){ r.err = true; }
+      c.n++; if(ov.week === week) ovDraw();
+    }
+  };
+  await Promise.all([run(), run(), run(), run()]);
+  c.done = true; c.at = Date.now();
+  if(ov.week === week) ovDraw();
+}
+function showOverview(){
+  clearInterval(st.timer); st.t = null; st.data = null; ++st.req;
+  $sub.textContent = 'Hodiny všech učitelů najednou – vyberte období a stáhněte jako Excel.';
+  ovShell(); ovLoad();
+}
+const loadXlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = ok; s.onerror = no; document.head.appendChild(s);
+});
+async function ovExport(){
+  const c = ov.cache[ov.week], b = document.getElementById('xls');
+  if(!c || !c.done){ ovNote('Rozvrhy se ještě načítají, zkuste to za chvilku.'); return; }
+  const ref = c.rows.find(r => r.d && r.d.days && r.d.days.length);
+  if(!ref){ ovNote('Pro toto období nejsou žádná data.'); return; }
+  b.disabled = true; ovNote('Vytvářím Excel…');
+  try{ await loadXlsx(); }catch(e){ b.disabled = false; ovNote('Nepodařilo se načíst knihovnu pro Excel (cdnjs.cloudflare.com). Zkontrolujte připojení.'); return; }
+  try{
+    const days = ref.d.days, dh = days.map(x => (x.label + ' ' + (x.date || '')).trim());
+    const per = WKN[ov.week] + (days[0].date ? ' (' + days[0].date + '–' + days[days.length - 1].date + ')' : '');
+    const now = new Date();
+    const A = [['Čichnova – učitelé: ' + per + ' · export ' + now.toLocaleString('cs-CZ')], [], ['Učitel', ...dh, 'Hodin celkem', 'Učí', 'Změn v rozvrhu']];
+    const hd = ['Učitel', 'Den', 'Datum', 'Hodina', 'Od', 'Do', 'Předmět', 'Učebna', 'Třída / téma', 'Skupina'];
+    const C = [[...hd, 'Stav', 'Změna']], H = [hd];
+    c.rows.forEach(r => {
+      const s = ovStats(r.d);
+      if(!s){ A.push([r.t.name, ...dh.map(() => ''), '', 'nenačteno', '']); return; }
+      A.push([r.t.name, ...dh.map((_, k) => s.days[k] || 0), s.total, s.total ? 'Ano' : 'Ne', s.chg]);
+      (r.d.lessons || []).slice().sort((a, b) => a.day - b.day || a.hour - b.hour).forEach(l => {
+        const dy = r.d.days[l.day] || {}, hh = (r.d.hours || []).find(x => x.n === l.hour) || {};
+        const base = [r.t.name, dy.label || '', dy.date || '', l.hour, l.from || hh.from || '', l.to || hh.to || '', l.subject || l.short || '', l.room || '', l.top || '', l.group || ''];
+        if(!l.removed) H.push(base);
+        if(l.change || l.removed) C.push([...base, l.removed ? 'Odpadá' : 'Změna', l.change || '']);
+      });
+    });
+    if(C.length < 2) C.push(['Žádné změny v tomto období']);
+    const wb = XLSX.utils.book_new();
+    const add = (name, rows, w, hr) => {
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = w.map(x => ({wch:x}));
+      ws['!autofilter'] = {ref:XLSX.utils.encode_range({s:{r:hr, c:0}, e:{r:rows.length - 1, c:w.length - 1}})};
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    };
+    add('Přehled', A, [30, ...dh.map(() => 10), 13, 8, 15], 2);
+    add('Změny', C, [30, 6, 9, 8, 7, 7, 30, 9, 16, 10, 9, 40], 0);
+    add('Hodiny', H, [30, 6, 9, 8, 7, 7, 30, 9, 16, 10], 0);
+    XLSX.writeFile(wb, 'ucitele_' + WKF[ov.week] + '_' + now.toLocaleDateString('sv-SE') + '.xlsx');
+    ovNote('Hotovo – soubor se stáhl.');
+  }catch(e){ ovNote('Export se nepovedl: ' + (e && e.message || e)); }
+  b.disabled = false;
+}
+
+function showSearch(){
+  clearInterval(st.timer); st.t = null; st.data = null;
+  const my = ++st.req;
+  $sub.textContent = 'Najděte vyučujícího – uvidíte, kde je právě teď, kdy začíná a kolik hodin učí.';
+  $app.innerHTML = loading('Načítám seznam učitelů…');
+  getLists().then(l => {
+    if(my !== st.req) return;
+    const items = l.teachers || []; if(!items.length) throw 0;
+    const rec = loadRecent().filter(r => items.some(i => i.id === r.id));
+    $app.innerHTML = '<div style="margin:0 0 16px"><a class="btn on" href="#_prehled">📊 Tabulka všech učitelů + export do Excelu</a></div><input type="text" id="q" class="search-input" placeholder="Hledat učitele podle jména…" autocomplete="off">' +
+      (rec.length ? '<div class="chips">' + rec.map(r => '<button type="button" class="btn" data-id="' + esc(r.id) + '">🕘 ' + esc(r.name) + '</button>').join('') + '</div>' : '') +
+      '<div class="grid" id="grid"></div>';
+    const grid = document.getElementById('grid'), q = document.getElementById('q');
+    const fill = v => {
+      const tok = norm(v).split(/\s+/).filter(Boolean);
+      const f = tok.length ? items.filter(i => { const n = norm(i.name); return tok.every(t => n.includes(t)); }) : items;
+      grid.innerHTML = f.length ? f.map(i => '<button type="button" class="pick" data-id="' + esc(i.id) + '">' + esc(i.name) + '</button>').join('') : '<div class="msg" style="grid-column:1/-1">Nikdo takový nenalezen.</div>';
+    };
+    fill(''); q.addEventListener('input', () => fill(q.value)); q.focus();
+  }).catch(() => { if(my === st.req) $app.innerHTML = msg('⚠️', 'Seznam učitelů se nepodařilo načíst. Zkontrolujte, že je rozvrh.php dostupné.', 'list'); });
+}
+async function route(){
+  if(location.hash === OV_URL){ showOverview(); return; }
+  const id = decodeURIComponent(location.hash.slice(1));
+  if(!id){ showSearch(); return; }
+  try{
+    const t = ((await getLists()).teachers || []).find(x => x.id === id);
+    if(!t){ location.hash = ''; return; }
+    clearInterval(st.timer);
+    Object.assign(st, {t, week:'Actual', auto:true, day:null, data:null, err:false});
+    saveRecent(t);
+    $sub.textContent = 'Rozvrh se obnovuje sám.';
+    draw(); load();
+    st.timer = setInterval(tick, 15000);
+  }catch(e){ $app.innerHTML = msg('⚠️', 'Seznam učitelů se nepodařilo načíst.', 'list'); }
+}
+
+$app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.id !== undefined) location.hash = encodeURIComponent(d.id);
+  else if(d.act === 'back') location.hash = '';
+  else if(d.act === 'xls') ovExport();
+  else if(d.ow){ ov.week = d.ow; ovShell(); ovLoad(); }
+  else if(d.of){ ov.f = d.of; ovShell(); ovDraw(); }
+  else if(d.retry === 'ov'){ delete ov.cache[ov.week]; ovShell(); ovLoad(); }
+  else if(d.week){ st.week = d.week; st.auto = false; st.day = null; st.data = null; st.err = false; draw(); load(); }
+  else if(d.day !== undefined){ st.day = +d.day; draw(); }
+  else if(d.retry === 'view'){ st.err = false; st.data = null; draw(); load(); }
+  else if(d.retry){ st.lists = null; route(); }
+});
+$app.addEventListener('input', e => { if(e.target.id === 'ovq'){ ov.q = e.target.value; ovDraw(); } });
+window.addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', tick);
+route();
+</script>
+</body>
+</html>
