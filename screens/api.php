@@ -59,6 +59,12 @@ if($op==='dod'||$op==='dodsave'){
     need_admin(); if(!cs_audit_super(db()))out(['error'=>'DOD smí měnit pouze superadmin.'],403);
     $in=json_decode((string)file_get_contents('php://input'),true);if(!is_array($in['cfg']??null))out(['error'=>'Neplatný obsah.'],400);
     $clean=[];foreach(['title','body','image','caption'] as $k){$clean[$k]=cut_u(trim((string)($in['cfg'][$k]??'')),$k==='body'?3000:500);}
+    $clean['sections']=[];foreach(['obory','prijimacky','zivot','prohlidka','kontakt'] as $sid){
+        $section=$in['cfg']['sections'][$sid]??null;if(!is_array($section))continue;$item=[];
+        foreach(['title','body','image'] as $k)$item[$k]=cut_u(trim((string)($section[$k]??'')),$k==='body'?3000:500);
+        if($item['image']!==''&&panel_url($item['image'])==='')out(['error'=>'Neplatná URL fotografie v sekci.'],400);
+        $clean['sections'][$sid]=$item;
+    }
     if($clean['image']!==''&&panel_url($clean['image'])==='')out(['error'=>'Obrázek musí být HTTPS nebo lokální cesta.'],400);
     $pdo=db();$pdo->beginTransaction();$old=json_decode((string)cs_audit_setting($pdo,'dod_content'),true)?:['rev'=>0];
     if((int)($in['base']??-1)!==(int)$old['rev']){$pdo->rollBack();out(['error'=>'Obsah byl mezitím změněn. Obnovte stránku.'],409);}

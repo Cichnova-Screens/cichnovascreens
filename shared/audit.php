@@ -38,7 +38,10 @@ function cs_audit_restore(PDO $pdo,int $id): void {
             $actual=cs_audit_rows($pdo,$scope);[$old,$new]=cs_audit_diff($now,$actual);cs_audit_write($pdo,$scope,'restore #'.$id,$old,$new);
         } elseif(strpos($scope,'settings:')===0&&in_array($key=substr($scope,9),cs_audit_keys(),true)){
             $now=cs_audit_setting($pdo,$key);
-            if($now!==($a['value']??null))throw new RuntimeException('Nastavení se od této změny již změnilo.');
+            $versioned=in_array($key,['screens_state','panel_cfg','prez_cfg','dod_content'],true);
+            $currentComparable=$now;$expectedComparable=$a['value']??null;
+            if($versioned){$currentComparable=json_decode((string)$now,true);$expectedComparable=json_decode((string)($a['value']??null),true);if(is_array($currentComparable))unset($currentComparable['rev']);if(is_array($expectedComparable))unset($expectedComparable['rev']);}
+            if($currentComparable!==$expectedComparable)throw new RuntimeException('Nastavení se od této změny již změnilo.');
             $value=$b['value']??null;
             if(in_array($key,['screens_state','panel_cfg','prez_cfg','dod_content'],true)){
                 $cur=json_decode((string)$now,true);$old=json_decode((string)$value,true);

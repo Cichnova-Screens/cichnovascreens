@@ -12,7 +12,7 @@
 2. V administraci změnit smyčku, délku slidu, text, galerii, obnovu a údržbu. Ověřit přepnutí při více slidech, nouzový režim a offline návrat. Testovat na kopii DB.
 3. Na testovací TV zapnout/vypnout noční režim, ověřit plán 18–6, vlastní hodiny a víkend. DOD a hovorové hodiny mají přednost před nočním překryvem.
 4. V /admin/obsah.html vytvořit, upravit a smazat testovací aktualitu a fotografii; ověřit zobrazení a oprávnění.
-5. Uložit úvod DOD a ověřit /prezentace/dod-tv.html i /kiosk/rezim-den-otevrenych-dveri.html.
+5. Uložit úvod DOD, nadpisy a úvodní texty jednotlivých sekcí a fotografie a ověřit /prezentace/dod-tv.html i /kiosk/rezim-den-otevrenych-dveri.html.
 6. V /admin/hitparada-admin.html ověřit schválení, pořadí, rozpis, týden a role. Nulování hlasů testovat pouze na testovací kopii.
 7. V /admin/historie.html ověřit audit a vrácení. Pokud mezitím došlo ke změně stejného záznamu, musí API vrátit 409. Mazání hlasů a vytváření/mazání TV je logováno pouze jako událost bez možnosti vrácení.
 8. Ověřit mobilní aplikaci, kiosky, přihlašování/2FA, rozvrh a stávající funkce. Před produkčním nasazením provést PHP lint a JS testy.

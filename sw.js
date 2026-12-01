@@ -1,5 +1,5 @@
 
-const C='cichnova-v37',SHELL=['hovorove-hodiny.html','shared/qrcode.js','app.html','app-pc.html','manifest-pc.webmanifest','logo.jpg','icon-192.png','icon-180.png','icon-512.png','manifest.webmanifest','shared/vendor/inter.css','shared/vendor/inter-latin.woff2','shared/vendor/inter-latin-ext.woff2','shared/vendor/fa/css/fontawesome.min.css','shared/vendor/fa/css/solid.min.css','shared/vendor/fa/webfonts/fa-solid-900.woff2','shared/flappy.js?v=6',
+const C='cichnova-v38',SHELL=['hovorove-hodiny.html','shared/qrcode.js','app.html','app-pc.html','manifest-pc.webmanifest','logo.jpg','icon-192.png','icon-180.png','icon-512.png','manifest.webmanifest','shared/vendor/inter.css','shared/vendor/inter-latin.woff2','shared/vendor/inter-latin-ext.woff2','shared/vendor/fa/css/fontawesome.min.css','shared/vendor/fa/css/solid.min.css','shared/vendor/fa/webfonts/fa-solid-900.woff2','shared/flappy.js?v=6',
 /* TV obrazovky (vrátnice, infocentrum, domov mládeže) – styly a skripty z cache i při výpadku sítě */
 'shared/tv-tailwind.css?v=20261013','shared/tv-boot.js','shared/tv-api.js','screens/player.js','screens/mods.js','screens/player.html','tv-infocentrum/','tv-vratnice/','tv-domovmladeze/','prezentace/dod-tv.html','shared/dod-tv.js','vratnice/','infocentrum/','domovmladeze/','vratnice/udrzba.html','infocentrum/udrzba.html','domovmladeze/udrzba.html'];
 const MAX_IMG=150;
