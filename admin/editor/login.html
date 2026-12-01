@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Přihlášení – Čichnova Screens</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="../shared/vendor/inter.css">
+<style>
+:root{--navy:#0b0b2b;--navy2:#15153f;--or:#ed6b06;--btn:#c4540a;--btn2:#a84608;--sky:#00a0dd;--bg:#f1f4fa;--panel:#ffffff;--tx:#14142b;--tx2:#5d6075;--bd:#cfd3e0;--err:#b91c1c;--errbg:#fdecec;--ok:#15803d;--okbg:#e8f6ee;--link:#b34a05;--ring:rgba(237,107,6,.28)}
+@media(prefers-color-scheme:dark){:root{--bg:#101014;--panel:#17171d;--tx:#f2f2f6;--tx2:#a0a3b5;--bd:#363847;--err:#fca5a5;--errbg:rgba(220,38,38,.14);--ok:#86efac;--okbg:rgba(22,163,74,.14);--link:#ff9a4d}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.shell{min-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+
+.brand{position:relative;background:var(--navy);color:#e8eaf7;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:clamp(24px,4vh,44px);overflow:hidden}
+.brand::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--or) 0 62%,var(--sky) 62% 100%)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:42px;height:42px;border-radius:11px;background:#fff;padding:3px}
+.logo b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15;color:#fff}
+.logo span{display:block;font-size:12px;color:#9aa0c9;font-weight:500}
+.lead h2{margin:0;font-size:clamp(26px,3.2vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.03em;color:#fff;max-width:15ch}
+.lead p{margin:12px 0 0;color:#b4b9dc;max-width:42ch}
+
+.wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;max-width:620px;margin-top:auto;margin-bottom:auto}
+.u{margin:0;display:flex;flex-direction:column;gap:7px;min-width:0}
+.u.w1{grid-column:1/5}.u.w2{grid-column:1/3}.u.w3{grid-column:3/5}.u.p1{grid-column:5/7;grid-row:1/3}
+.scr{position:relative;background:#000;border:1px solid #2a2c5c;border-radius:8px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 14px 30px -16px rgba(0,0,0,.8)}
+.u.p1{align-self:start}.u.p1 .scr{aspect-ratio:9/16}
+.scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000;opacity:0;transition:opacity .6s}
+.scr iframe.on{opacity:1}
+.cap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#cfd3f2}
+.cap i{width:8px;height:8px;border-radius:50%;background:#4b4f7a;flex:none}
+.cap small{margin-left:auto;font-weight:500;color:#8d92bd;font-size:11px}
+.u.live .cap i{background:#34d27b}
+
+.pane{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,72px);min-width:0}
+.box{width:100%;max-width:392px;margin:0 auto}
+.box h1{margin:0 0 6px;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.025em}
+.sub{margin:0 0 26px;color:var(--tx2);font-size:14.5px}
+.fld{margin-bottom:16px}
+.fld>label,.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.ctl{position:relative}
+.in{width:100%;height:48px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--panel);outline:none;transition:border-color .15s,box-shadow .15s}
+.in::placeholder{color:var(--tx2);opacity:.65}
+.in:hover{border-color:#9aa0b8}
+.in:focus{border-color:var(--or);box-shadow:0 0 0 4px var(--ring)}
+.in.pw{padding-right:84px}
+.tg{position:absolute;right:6px;top:6px;height:36px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--link);font-size:13px;font-weight:600;cursor:pointer}
+.tg:hover{background:rgba(237,107,6,.1)}
+.hint{margin:7px 0 0;font-size:12.5px;color:var(--tx2)}
+.hint.warn{color:#b45309}
+@media(prefers-color-scheme:dark){.hint.warn{color:#fbbf24}}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;margin-top:22px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,transform .1s}
+.btn:hover{background:var(--btn2)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.7;cursor:progress}
+.btn .sp{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn.load .sp{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lnk{border:0;background:none;padding:6px 2px;color:var(--link);font-weight:600;font-size:13.5px;cursor:pointer;border-radius:6px}
+.lnk:hover{text-decoration:underline}.lnk:disabled{color:var(--tx2);cursor:default;text-decoration:none}
+.msg{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.45;background:var(--errbg);color:var(--err)}
+.msg.info{background:var(--okbg);color:var(--ok)}
+.msg svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.foot{margin-top:28px;font-size:13px;color:var(--tx2);display:flex;flex-direction:column;gap:6px}
+.foot a{color:var(--link);text-decoration:none;font-weight:600}.foot a:hover{text-decoration:underline}
+.codes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 0 6px}
+.codes .in{height:56px;padding:0;text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--btn)}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.state{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 0;color:var(--tx2);text-align:center}
+.state .sp2{width:28px;height:28px;border:3px solid var(--bd);border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite}
+.okmark{width:46px;height:46px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center}
+.okmark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.in:focus-visible{outline:none}
+
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .brand{padding:22px 22px 24px}
+ .brand .lead,.brand .wall{display:none}
+ .pane{padding:28px 22px 40px;justify-content:flex-start}
+ .box h1{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ .scr iframe{transition:none}.btn .sp,.state .sp2,.shake{animation:none}
+}
+</style>
+<script src="../shared/api-shim.js?v=20261001"></script>
+</head>
+<body>
+<div class="shell">
+ <aside class="brand" id="brand">
+  <div class="logo"><img src="/icon-192.png" alt=""><div><b>Čichnova Screens</b><span>SŠ a VOŠ informatiky a financí Brno</span></div></div>
+  <div class="lead"><h2>Obrazovky školy na jednom místě</h2><p>Smyčky, novinky, kiosk i nouzový režim. Změna se na televizích projeví do pár sekund.</p></div>
+  <div class="wall" aria-hidden="true">
+   <figure class="u w1"><div class="scr"><iframe src="/screens/vratnice/?pv=1" width="1920" height="1080" tabindex="-1" loading="lazy" title="Vrátnice"></iframe></div><figcaption class="cap"><i></i>Vrátnice<small>živě</small></figcaption></figure>
+   <figure class="u p1"><div class="scr"><iframe src="/screens/acko/?pv=1" width="1080" height="1920" tabindex="-1" loading="lazy" title="Áčko"></iframe></div><figcaption class="cap"><i></i>Áčko<small>živě</small></figcaption></figure>
+   <figure class="u w2"><div class="scr"><iframe src="/screens/infocentrum/?pv=1" width="1920" height="1080" tabindex="-1" loading="lazy" title="Infocentrum"></iframe></div><figcaption class="cap"><i></i>Infocentrum<small>živě</small></figcaption></figure>
+   <figure class="u w3"><div class="scr"><iframe src="/screens/domovmladeze/?pv=1" width="1920" height="1080" tabindex="-1" loading="lazy" title="Domov mládeže"></iframe></div><figcaption class="cap"><i></i>Domov mládeže<small>živě</small></figcaption></figure>
+  </div>
+ </aside>
+
+ <main class="pane">
+  <div class="box">
+   <section id="v-check" class="state" aria-live="polite"><div class="sp2"></div><span>Kontroluji přihlášení…</span></section>
+
+   <section id="v-form" hidden>
+    <h1>Přihlášení</h1>
+    <p class="sub">Správa televizí a kiosků školy.</p>
+    <div id="err" class="msg" role="alert" hidden></div>
+    <form id="loginForm" novalidate>
+     <div class="fld"><label for="email">E-mail</label><input class="in" id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jmeno@skola.cz" required></div>
+     <div class="fld"><label for="password">Heslo</label>
+      <div class="ctl"><input class="in pw" id="password" name="password" type="password" autocomplete="current-password" placeholder="Vaše heslo" required><button type="button" class="tg" id="pwTg" aria-label="Zobrazit heslo" aria-pressed="false">Zobrazit</button></div>
+      <p class="hint warn" id="caps" hidden>Je zapnutý Caps Lock.</p></div>
+     <button class="btn" id="go" type="submit"><span class="sp"></span><span id="goTx">Přihlásit se</span></button>
+    </form>
+    <div class="foot"><span>Účet vám zřídí správce. Pozvánku najdete v e-mailu.</span></div>
+   </section>
+
+   <section id="v-tfa" hidden>
+    <h1>Zadejte kód</h1>
+    <p class="sub">Tohle zařízení ještě neznáme. Na <b id="tfaHint">váš e-mail</b> jsme poslali 6místný kód.</p>
+    <div id="err2" class="msg" role="alert" hidden></div>
+    <form id="tfaForm" novalidate>
+     <span class="lbl" id="codeLbl">Kód z e-mailu</span>
+     <div class="codes" id="codes" role="group" aria-labelledby="codeLbl"></div>
+     <label class="chk"><input type="checkbox" id="tfaRemember" checked>Důvěřovat tomuto zařízení 30 dní</label>
+     <button class="btn" id="tfaGo" type="submit"><span class="sp"></span><span>Ověřit a přihlásit</span></button>
+    </form>
+    <div class="row2"><button type="button" class="lnk" id="tfaResend">Poslat kód znovu</button><button type="button" class="lnk" id="tfaBack">Zpět</button></div>
+   </section>
+
+   <section id="v-ok" class="state" hidden aria-live="polite"><div class="okmark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b style="color:var(--tx)">Přihlášeno</b><span>Otevírám administraci…</span></section>
+  </div>
+ </main>
+</div>
+
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var views={check:$('v-check'),form:$('v-form'),tfa:$('v-tfa'),ok:$('v-ok')};
+ var NEXT=(function(){var h=new URLSearchParams(location.search).get('next')||'';return /^#[a-z0-9_-]{1,40}$/i.test(h)?h:''})();
+ var ERRICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
+ var EMAILKEY='cs_admin_email';
+ var busy=false,redirected=false,resendT=0;
+
+ function show(n){
+  for(var k in views)views[k].hidden=k!==n;
+  if(n==='form'){var e=$('email');(e.value?$('password'):e).focus()}
+  if(n==='tfa'){var c=$('codes').querySelector('input');if(c)c.focus()}
+ }
+ function say(box,text,info){
+  box.className='msg'+(info?' info':'');box.innerHTML=ERRICON+'<span></span>';box.lastChild.textContent=text;box.hidden=false;
+  if(!info){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+ }
+ function clear(){$('err').hidden=true;$('err2').hidden=true}
+ function setBusy(btn,on){busy=on;btn.disabled=on;btn.classList.toggle('load',on)}
+ function goApp(){if(redirected)return;redirected=true;var q=new URLSearchParams(location.search).get('go'),ph=/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)&&Math.min(screen.width,innerWidth)<820;location.replace((q==='lite'||(ph&&q!=='full'))?'lite.html':'index.html'+NEXT)}
+ function saved(){try{return localStorage.getItem(EMAILKEY)||''}catch(e){return ''}}
+ function save(v){try{localStorage.setItem(EMAILKEY,v)}catch(e){}}
+
+ async function finish(user){
+  var doc=await db.collection('users').doc(user.uid).get();
+  if(!doc.exists){await auth.signOut();throw {friendly:'Účet nemá přiřazená oprávnění. Kontaktujte správce.'}}
+  var d=doc.data();
+  try{sessionStorage.setItem('tvAdminUser',JSON.stringify({uid:user.uid,email:user.email,role:d.role,managedTvs:d.managedTvs||[]}))}catch(e){}
+  show('ok');setTimeout(goApp,350);
+ }
+ function explain(err,box){
+  if(err&&err.friendly)return say(box,err.friendly);
+  if(err&&err.code==='auth/tfa-required')return showTfa(err.emailHint);
+  if(err&&err.code==='auth/invalid-email')return say(box,'Zadejte e-mail ve tvaru jmeno@skola.cz.');
+  if(err&&err.status===401)return say(box,'Nesprávný e-mail nebo heslo. Zkontrolujte je a zkuste to znovu.');
+  if(err&&err.status===429)return say(box,err.message||'Příliš mnoho pokusů. Zkuste to za chvíli.');
+  if(err&&err.status&&err.message)return say(box,err.message);
+  if(typeof auth.verifyTfa!=='function')return say(box,'Stránka používá starou verzi skriptu. Obnovte ji pomocí Ctrl+F5 a zkuste to znovu.');
+  say(box,'Server neodpovídá. Zkontrolujte připojení k internetu a zkuste to znovu.');
+ }
+
+ $('email').value=saved();
+ $('pwTg').addEventListener('click',function(){
+  var p=$('password'),on=p.type==='password';p.type=on?'text':'password';
+  this.textContent=on?'Skrýt':'Zobrazit';this.setAttribute('aria-pressed',on);this.setAttribute('aria-label',on?'Skrýt heslo':'Zobrazit heslo');p.focus();
+ });
+ function caps(ev){if(ev.getModifierState)$('caps').hidden=!ev.getModifierState('CapsLock')}
+ $('password').addEventListener('keydown',caps);$('password').addEventListener('keyup',caps);
+ $('password').addEventListener('blur',function(){$('caps').hidden=true});
+ ['email','password'].forEach(function(id){$(id).addEventListener('input',clear)});
+
+ $('loginForm').addEventListener('submit',async function(ev){
+  ev.preventDefault();if(busy)return;clear();
+  var email=$('email').value.trim(),pw=$('password').value;
+  if(!email||!pw){say($('err'),!email?'Vyplňte e-mail.':'Vyplňte heslo.');(!email?$('email'):$('password')).focus();return}
+  setBusy($('go'),true);
+  try{var cred=await auth.signInWithEmailAndPassword(email,pw);save(email);await finish(cred.user)}
+  catch(err){if(!(err&&err.code==='auth/tfa-required'))console.error(err);save(email);explain(err,$('err'))}
+  finally{setBusy($('go'),false)}
+ });
+
+ var codes=$('codes');
+ for(var i=0;i<6;i++){
+  var inp=document.createElement('input');
+  inp.className='in';inp.type='text';inp.inputMode='numeric';inp.maxLength=1;inp.autocomplete=i===0?'one-time-code':'off';
+  inp.setAttribute('aria-label','Číslice '+(i+1)+' z 6');inp.dataset.i=i;codes.appendChild(inp);
+ }
+ var boxes=[].slice.call(codes.querySelectorAll('input'));
+ function codeVal(){return boxes.map(function(b){return b.value}).join('')}
+ function fill(str){
+  var d=String(str).replace(/\D/g,'').slice(0,6);
+  boxes.forEach(function(b,i){b.value=d[i]||''});
+  var n=Math.min(d.length,5);boxes[n].focus();
+  if(d.length===6)$('tfaForm').requestSubmit();
+ }
+ boxes.forEach(function(b,i){
+  b.addEventListener('input',function(){
+   $('err2').hidden=true;
+   var v=b.value.replace(/\D/g,'');
+   if(v.length>1){fill(v);return}
+   b.value=v;
+   if(v&&i<5)boxes[i+1].focus();
+   if(codeVal().length===6)$('tfaForm').requestSubmit();
+  });
+  b.addEventListener('keydown',function(ev){
+   if(ev.key==='Backspace'&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value=''}
+   else if(ev.key==='ArrowLeft'&&i>0){boxes[i-1].focus();ev.preventDefault()}
+   else if(ev.key==='ArrowRight'&&i<5){boxes[i+1].focus();ev.preventDefault()}
+  });
+  b.addEventListener('focus',function(){b.select()});
+  b.addEventListener('paste',function(ev){ev.preventDefault();fill((ev.clipboardData||window.clipboardData).getData('text'))});
+ });
+
+ function cooldown(sec){
+  var btn=$('tfaResend');clearInterval(resendT);var left=sec;
+  btn.disabled=true;btn.textContent='Poslat znovu za '+left+' s';
+  resendT=setInterval(function(){left--;if(left<=0){clearInterval(resendT);btn.disabled=false;btn.textContent='Poslat kód znovu'}else btn.textContent='Poslat znovu za '+left+' s'},1000);
+ }
+ function showTfa(hint){
+  $('tfaHint').textContent=hint||'váš e-mail';
+  boxes.forEach(function(b){b.value=''});
+  $('err2').hidden=true;show('tfa');cooldown(30);
+ }
+ $('tfaForm').addEventListener('submit',async function(ev){
+  ev.preventDefault();if(busy)return;
+  var code=codeVal();if(code.length<6){say($('err2'),'Zadejte všech 6 číslic kódu.');return}
+  setBusy($('tfaGo'),true);
+  try{var cred=await auth.verifyTfa(code,$('tfaRemember').checked);await finish(cred.user)}
+  catch(err){
+   boxes.forEach(function(b){b.value=''});boxes[0].focus();
+   if(err&&err.status===401){say($('err2'),'Platnost přihlášení vypršela. Vracím vás na začátek.');setTimeout(function(){location.reload()},2200)}
+   else if(err&&(err.status===410||err.status===429)){say($('err2'),(err.message||'Kód už neplatí.')+' Vracím vás na přihlášení.');setTimeout(function(){location.reload()},2600)}
+   else if(err&&err.status===422)say($('err2'),'Kód nesedí. Zkontrolujte ho v e-mailu a zadejte znovu.');
+   else explain(err,$('err2'));
+  }finally{setBusy($('tfaGo'),false)}
+ });
+ $('tfaResend').addEventListener('click',async function(){
+  $('err2').hidden=true;
+  try{await auth.resendTfa();say($('err2'),'Nový kód je na cestě.',true);cooldown(30)}catch(err){explain(err,$('err2'))}
+ });
+ $('tfaBack').addEventListener('click',function(){location.reload()});
+
+ var first=true;
+ auth.onAuthStateChanged(async function(user){
+  if(!first)return;first=false;
+  if(!user){show('form');return}
+  try{
+   var doc=await db.collection('users').doc(user.uid).get();
+   if(doc.exists){show('ok');goApp();return}
+  }catch(e){}
+  show('form');
+ });
+ setTimeout(function(){if(!views.check.hidden){show('form')}},6000);
+
+ (function(){var S=document.querySelectorAll('.scr');
+ function fit(){S.forEach(function(b){var f=b.firstElementChild;if(f&&b.clientWidth)f.style.transform='scale('+b.clientWidth/f.width+')'})}
+ S.forEach(function(b){var f=b.firstElementChild;f.addEventListener('load',function(){f.classList.add('on');b.parentNode.classList.add('live')})});
+ fit();window.addEventListener('resize',fit);if(window.ResizeObserver)S.forEach(function(b){new ResizeObserver(fit).observe(b)})})();
+})();
+</script>
+</body>
+</html>

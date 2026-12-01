@@ -1,0 +1,27 @@
+/* Kompatibilitní vrstva: editor bloků panelu (panely.js) ze starého editoru v novém vzhledu administrace */
+#v-other, .mdl {
+  --bd: var(--border); --bg: var(--surface); --bg2: var(--surface); --bg3: var(--surface-3);
+  --tx: var(--text); --tx2: var(--text-muted); --pr: var(--brand-500); --ok: var(--success-600);
+}
+#v-other .pgx { padding: 0; }
+#v-other .ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+#v-other .ph h2 { margin: 0 0 4px; font-size: 22px; color: var(--text-strong); }
+#v-other .ph p, #v-other .mu { margin: 0; color: var(--text-muted); font-size: 13px; }
+#v-other .pha { display: flex; align-items: center; gap: 10px; }
+#v-other .rw { display: flex; gap: 6px; flex-wrap: wrap; }
+#v-other .emp { padding: 40px; text-align: center; color: var(--text-muted); }
+#v-other .btn.pr, .mdl .btn.pr { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+#v-other .btn.pr:hover, .mdl .btn.pr:hover { background: var(--brand-600); }
+#v-other .btn.gh { border-color: transparent; background: none; box-shadow: none; }
+#v-other .btn.ic { display: inline-flex; align-items: center; gap: 6px; }
+#v-other .pn-main, #v-other .pn-pv { background: var(--surface); }
+#v-other .pn-main { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow-xs); }
+#v-other input[type="text"], #v-other input[type="number"], #v-other input:not([type]) {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 6px 8px; font: inherit;
+}
+.mdl { position: fixed; inset: 0; background: rgba(16,24,40,.6); display: grid; place-items: center; z-index: 9999; backdrop-filter: blur(3px); font-family: var(--font); }
+.mdb { background: var(--surface); color: var(--text); border-radius: 16px; padding: 22px; width: min(420px, 92vw); max-height: 92vh; overflow: auto; box-shadow: var(--shadow-xl); border: 1px solid var(--border); }
+.mdb h3 { margin: 0 0 8px; color: var(--text-strong); }
+.mdb label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 4px; opacity: .7; }
+.mdb input, .mdb select, .mdb textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 8px 10px; font: inherit; }
+.mdl .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; padding: 8px 16px; font-weight: 600; cursor: pointer; }

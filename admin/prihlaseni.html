@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Přihlášení · Čichnova Screens</title>
+<meta name="theme-color" content="#ed6b06">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/auth.css">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("theme");
+    var mode = (q === "light" || q === "dark") ? q : (localStorage.getItem("cs-admin-theme") || "auto");
+    var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (dark) document.documentElement.classList.add("dark");
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="auth-body">
+<main class="auth">
+  <section class="auth-brand" aria-label="Čichnova Screens">
+    <div class="auth-brand-inner">
+      <div class="auth-logo">
+        <img src="assets/img/icon-192.png" alt="">
+        <span>
+          <b>Čichnova Screens</b>
+          <span>Screens · Brno</span>
+        </span>
+      </div>
+      <h1>Obrazovky školy<br>na jednom místě</h1>
+      <p>Smyčky, novinky, kiosk i nouzový režim. Změna se na televizích projeví do několika sekund.</p>
+      <div class="auth-points">
+        <div class="auth-point">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Stav všech televizí a kiosků v reálném čase</span>
+        </div>
+        <div class="auth-point">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Knihovna médií a správa smyček</span>
+        </div>
+        <div class="auth-point">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Nouzový režim jedním tlačítkem</span>
+        </div>
+      </div>
+    </div>
+    <p class="auth-brand-foot">© 2026 Střední škola a vyšší odborná škola informatiky a financí Brno, příspěvková organizace</p>
+  </section>
+
+  <section class="auth-pane">
+    <div class="auth-card">
+      <div class="auth-check" id="check">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Kontroluji přihlášení…</span>
+      </div>
+
+      <form class="auth-form" id="login-form" novalidate hidden style="margin-top:0">
+        <div>
+          <h2>Přihlášení</h2>
+          <p class="auth-sub">Správa televizí a kiosků školy.</p>
+        </div>
+
+        <div class="auth-msg" id="login-error" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span></span>
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jmeno@cichnovabrno.cz" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Heslo</label>
+          <div class="pw-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Vaše heslo" required>
+            <button class="pw-toggle" type="button" id="pw-toggle" aria-label="Zobrazit heslo" aria-pressed="false">Zobrazit</button>
+          </div>
+          <p class="auth-hint is-warn" id="caps" hidden>Je zapnutý Caps Lock.</p>
+        </div>
+
+        <button class="btn is-primary" id="login-submit" type="submit">
+          <span class="spinner" hidden aria-hidden="true" style="width:16px;height:16px;border-width:2px;border-top-color:#fff"></span>
+          <span id="login-label">Přihlásit se</span>
+        </button>
+
+        <p class="auth-hint">Účet vám zřídí správce. Pozvánku najdete v e-mailu.</p>
+      </form>
+
+      <form class="auth-form" id="tfa-form" novalidate hidden>
+        <div>
+          <h2>Zadejte kód</h2>
+          <p class="auth-sub">Tohle zařízení ještě neznáme. Na <b id="tfa-hint">váš e-mail</b> jsme poslali šestmístný kód.</p>
+        </div>
+
+        <div class="auth-msg" id="tfa-error" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span></span>
+        </div>
+
+        <div class="field">
+          <span class="label" id="codes-label">Kód z e-mailu</span>
+          <div class="codes" id="codes" role="group" aria-labelledby="codes-label">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="1. číslice">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="2. číslice">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="3. číslice">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="4. číslice">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="5. číslice">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="6. číslice">
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="tfa-remember" checked>
+          Důvěřovat tomuto zařízení 30 dní
+        </label>
+
+        <button class="btn is-primary" id="tfa-submit" type="submit">
+          <span class="spinner" hidden aria-hidden="true" style="width:16px;height:16px;border-width:2px;border-top-color:#fff"></span>
+          <span>Ověřit a přihlásit</span>
+        </button>
+
+        <div class="auth-row">
+          <button class="btn is-ghost is-sm" type="button" id="tfa-resend">Poslat kód znovu</button>
+          <button class="btn is-ghost is-sm" type="button" id="tfa-back">Zpět</button>
+        </div>
+      </form>
+
+      <div class="auth-foot">
+        <span>Verze 2.0</span>
+        <a href="o-aplikaci.html">O aplikaci</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var API = "/kiosk/api.php";
+  var EMAIL_KEY = "cs_admin_email";
+  var $ = function (id) { return document.getElementById(id); };
+  var busy = false;
+
+  // kam se po přihlášení pokračuje – jen bezpečné názvy stránek
+  var NEXT = (function () {
+    var raw = "";
+    try { raw = new URLSearchParams(location.search).get("next") || ""; } catch (e) {}
+    return /^[a-z0-9-]+\.html(#[\w-]+)?$/i.test(raw) ? raw : "index.html";
+  })();
+
+  function call(resource, op, body) {
+    return fetch(API + "?resource=" + resource + "&op=" + op, {
+      method: body ? "POST" : "GET",
+      credentials: "include",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) {
+          var e = new Error(d.error || ("HTTP " + r.status));
+          e.status = r.status;
+          e.data = d;
+          throw e;
+        }
+        return d;
+      });
+    });
+  }
+
+  function say(box, text) {
+    if (!box) return;
+    box.hidden = false;
+    box.lastElementChild.textContent = text;
+  }
+  function clear(box) { if (box) box.hidden = true; }
+
+  function redirect() { location.replace(NEXT); }
+
+  function setBusy(on, btn, label) {
+    busy = on;
+    if (btn) {
+      btn.disabled = on;
+      var sp = btn.querySelector(".spinner");
+      if (sp) sp.hidden = !on;
+    }
+    if (label) label.textContent = on ? "Přihlašuji…" : "Přihlásit se";
+  }
+
+  function explain(err) {
+    if (err && err.status === 401) return "Nesprávný e-mail nebo heslo. Zkontrolujte je a zkuste to znovu.";
+    if (err && err.status === 429) return err.message || "Příliš mnoho pokusů. Zkuste to za chvíli.";
+    if (err && err.status === 403) return err.message || "Účet nemá přístup do administrace.";
+    if (err && err.message && err.status && err.status >= 500) return err.message;
+    return "Server neodpovídá. Zkontrolujte připojení a zkuste to znovu.";
+  }
+
+  /* ---------- 1. už je přihlášeno? ---------- */
+  call("auth", "me")
+    .then(function (me) {
+      if (me && me.logged_in) { redirect(); return; }
+      $("check").hidden = true;
+      $("login-form").hidden = false;
+      var saved = "";
+      try { saved = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {}
+      $("email").value = saved;
+      (saved ? $("password") : $("email")).focus();
+    })
+    .catch(function () {
+      // Ověření při načtení je jen zrychlení – když selže, formulář se prostě zobrazí.
+      $("check").hidden = true;
+      $("login-form").hidden = false;
+      $("email").focus();
+    });
+
+  /* ---------- 2. přihlášení ---------- */
+  $("login-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    clear($("login-error"));
+
+    var email = $("email").value.trim();
+    var pw = $("password").value;
+    if (!email || email.indexOf("@") < 1) return say($("login-error"), "Zadejte e-mail ve tvaru jmeno@skola.cz.");
+    if (!pw) return say($("login-error"), "Zadejte heslo.");
+
+    setBusy(true, $("login-submit"), $("login-label"));
+    call("auth", "login", { email: email, password: pw })
+      .then(function (r) {
+        try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+        if (r && r.tfa) { showTfa(r.email_hint); setBusy(false, $("login-submit"), $("login-label")); return; }
+        redirect();
+      })
+      .catch(function (err) {
+        setBusy(false, $("login-submit"), $("login-label"));
+        say($("login-error"), explain(err));
+      });
+  });
+
+  /* ---------- 3. dvoufázové ověření ---------- */
+  var codeInputs = Array.prototype.slice.call($("codes").querySelectorAll("input"));
+  var tfaBusy = false;
+
+  function code() { return codeInputs.map(function (i) { return i.value; }).join(""); }
+
+  function showTfa(hint) {
+    $("login-form").hidden = true;
+    $("tfa-form").hidden = false;
+    if (hint) $("tfa-hint").textContent = hint;
+    codeInputs.forEach(function (i) { i.value = ""; });
+    codeInputs[0].focus();
+  }
+
+  function backToLogin() {
+    $("tfa-form").hidden = true;
+    $("login-form").hidden = false;
+    clear($("tfa-error"));
+    $("password").focus();
+  }
+
+  codeInputs.forEach(function (input, idx) {
+    input.addEventListener("input", function () {
+      input.value = input.value.replace(/\D/g, "").slice(0, 1);
+      if (input.value && idx < codeInputs.length - 1) codeInputs[idx + 1].focus();
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Backspace" && !input.value && idx > 0) { codeInputs[idx - 1].focus(); codeInputs[idx - 1].value = ""; }
+      if (ev.key === "ArrowLeft" && idx > 0) codeInputs[idx - 1].focus();
+      if (ev.key === "ArrowRight" && idx < codeInputs.length - 1) codeInputs[idx + 1].focus();
+    });
+    input.addEventListener("paste", function (ev) {
+      var text = (ev.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
+      if (!text) return;
+      ev.preventDefault();
+      codeInputs.forEach(function (i, n) { i.value = text[n] || ""; });
+      var last = Math.min(text.length, codeInputs.length) - 1;
+      if (last >= 0) codeInputs[last].focus();
+    });
+  });
+
+  $("tfa-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (tfaBusy) return;
+    clear($("tfa-error"));
+    var c = code();
+    if (c.length !== 6) return say($("tfa-error"), "Zadejte všech šest číslic.");
+
+    tfaBusy = true;
+    var btn = $("tfa-submit");
+    btn.disabled = true;
+    var sp = btn.querySelector(".spinner");
+    if (sp) sp.hidden = false;
+
+    call("auth", "verify_2fa", { code: c, remember: $("tfa-remember").checked })
+      .then(function () { redirect(); })
+      .catch(function (err) {
+        tfaBusy = false;
+        btn.disabled = false;
+        if (sp) sp.hidden = true;
+        say($("tfa-error"), err && err.status === 422 ? "Kód nesedí nebo vypršel. Zkuste to znovu." : explain(err));
+        codeInputs.forEach(function (i) { i.value = ""; });
+        codeInputs[0].focus();
+      });
+  });
+
+  $("tfa-resend").addEventListener("click", function () {
+    clear($("tfa-error"));
+    call("auth", "resend_2fa", {})
+      .then(function () { say($("tfa-error"), "Nový kód jsme poslali."); })
+      .catch(function (err) { say($("tfa-error"), explain(err)); });
+  });
+
+  $("tfa-back").addEventListener("click", backToLogin);
+
+  /* ---------- 4. drobnosti ---------- */
+  $("pw-toggle").addEventListener("click", function () {
+    var p = $("password");
+    var show = p.type === "password";
+    p.type = show ? "text" : "password";
+    this.textContent = show ? "Skrýt" : "Zobrazit";
+    this.setAttribute("aria-pressed", String(show));
+    this.setAttribute("aria-label", show ? "Skrýt heslo" : "Zobrazit heslo");
+    p.focus();
+  });
+
+  function caps(ev) { if (ev.getModifierState) $("caps").hidden = !ev.getModifierState("CapsLock"); }
+  $("password").addEventListener("keydown", caps);
+  $("password").addEventListener("keyup", caps);
+  $("password").addEventListener("blur", function () { $("caps").hidden = true; });
+
+  ["email", "password"].forEach(function (id) {
+    $(id).addEventListener("input", function () { clear($("login-error")); });
+  });
+})();
+</script>
+</body>
+</html>

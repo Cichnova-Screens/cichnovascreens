@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Čichnova Screens – lite</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#f1f4fa;--card:#fff;--tx:#14142b;--tx2:#5d6075;--bd:#d6d9e6;--or:#ed6b06;--ok:#15803d;--dn:#c62828;--wn:#b45309;--in:#eef0f8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f14;--card:#181820;--tx:#f2f2f6;--tx2:#a0a3b5;--bd:#32344a;--ok:#4ade80;--dn:#f87171;--wn:#fbbf24;--in:#22222e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:9px;background:#fff}
+header b{font-size:17px;display:block;line-height:1.1}header small{color:var(--tx2);font-size:12px}
+header .sp{flex:1}
+header button{border:1px solid var(--bd);background:var(--in);color:var(--tx);border-radius:10px;height:38px;padding:0 12px;font:inherit;font-size:14px;font-weight:600}
+main{padding:14px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:16px}
+.muted{color:var(--tx2);font-size:13px}
+.emg{display:flex;align-items:center;gap:12px}.emg .t{flex:1}
+.emg.on{border-color:var(--dn);background:rgba(198,40,40,.1)}
+.big{height:52px;padding:0 18px;border-radius:13px;border:0;font:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--wn)}
+.emg.on .big{background:var(--dn)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1 1 130px;height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:15px;font-weight:600}
+.btn.dn{border-color:var(--dn);color:var(--dn)}.btn.dn.on{background:var(--dn);color:#fff}
+.btn:active,.big:active{transform:scale(.97)}
+.btn:disabled,.big:disabled{opacity:.5}
+select{width:100%;height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;padding:0 10px;margin-top:8px}
+.nm{display:flex;align-items:center;gap:8px}.nm b{flex:1;font-size:17px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9ca3af;flex:none}.dot.on{background:#22c55e}
+.pill{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--in);color:var(--tx2)}
+.pill.m{background:var(--wn);color:#fff}
+h3{margin:18px 2px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:#111;color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}#toast.er{background:#b91c1c}
+.foot{text-align:center;margin-top:18px}.foot a{color:var(--tx2);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.jpg" alt="">
+  <div><b>Čichnova Screens</b><small>Lite · rychlé ovládání</small></div>
+  <span class="sp"></span>
+  <button id="out" type="button">Odhlásit</button>
+</header>
+<main>
+  <div id="emg" class="card emg"><div class="t"><h2>Nouzový režim</h2><div class="muted" id="emgT">Načítám…</div></div><button id="emgB" class="big" type="button" disabled>…</button></div>
+  <div class="row" style="margin:0 0 4px"><button class="btn" id="all" type="button">↻ Obnovit všechny obrazovky</button></div>
+  <div id="list"></div>
+  <p class="foot"><a href="index.html?full=1">Plná administrace (na telefonu může padat)</a></p>
+</main>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+var API='/screens/api.php',HD={'X-Requested-With':'screens'},$=function(i){return document.getElementById(i)};
+var D=null,busy=false,tt;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m,er){var t=$('toast');t.textContent=m;t.className='on'+(er?' er':'');clearTimeout(tt);tt=setTimeout(function(){t.className=''},2600)}
+function login(){location.replace('login.html?go=lite')}
+function call(act,body){return fetch(API+'?op=lite_set',{method:'POST',credentials:'same-origin',headers:Object.assign({'Content-Type':'application/json'},HD),body:JSON.stringify(Object.assign({act:act},body||{}))})
+ .then(function(r){if(r.status===401){login();throw new Error('Přihlášení vypršelo.')}return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j})})}
+function load(quiet){
+ if(busy)return;
+ return fetch(API+'?op=lite',{credentials:'same-origin',cache:'no-store',headers:HD}).then(function(r){
+  if(r.status===401){login();return null}
+  return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j})
+ }).then(function(j){if(j){D=j;render()}}).catch(function(e){if(!quiet)toast(e.message,1)});
+}
+function render(){
+ var em=D.em&&D.em.on;
+ $('emg').className='card emg'+(em?' on':'');
+ $('emgT').textContent=em?'ZAPNUTO – na všech obrazovkách běží nouzová zpráva':'Vypnuto';
+ var b=$('emgB');b.disabled=false;b.textContent=em?'Vypnout':'Zapnout';
+ var act=document.activeElement;if(act&&act.tagName==='SELECT')return;      // nepřekreslovat během výběru
+ function card(s){
+  var opts=D.lists.filter(function(l){return l.ori===s.ori&&(!l.panel||l.panel===s.id)&&(l.pub||l.id===s.pl)});
+  var k=s.type==='kiosk';
+  return '<div class="card"><div class="nm"><i class="dot'+(s.online?' on':'')+'"></i><b>'+esc(s.name)+'</b>'+(s.maint?'<span class="pill m">ÚDRŽBA</span>':'')+'<span class="pill">'+(k?'Kiosk':'TV')+' · '+(s.ori==='port'?'na výšku':'na šířku')+'</span></div>'+
+  '<select data-pl="'+esc(s.id)+'" aria-label="Smyčka">'+opts.map(function(l){return '<option value="'+esc(l.id)+'"'+(l.id===s.pl?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'</select>'+
+  '<div class="row"><button class="btn" data-rl="'+esc(s.id)+'" type="button">↻ Obnovit</button>'+(k?'<button class="btn dn'+(s.maint?' on':'')+'" data-mt="'+esc(s.id)+'" data-on="'+(s.maint?0:1)+'" type="button">'+(s.maint?'Vypnout údržbu':'🛠 Zapnout údržbu')+'</button>':'')+'</div></div>';
+ }
+ var tv=D.screens.filter(function(s){return s.type==='tv'}),ks=D.screens.filter(function(s){return s.type!=='tv'});
+ $('list').innerHTML=(ks.length?'<h3>Kiosky a panely</h3>'+ks.map(card).join(''):'')+(tv.length?'<h3>Televize</h3>'+tv.map(card).join(''):'');
+}
+$('emgB').addEventListener('click',function(){
+ var on=!(D&&D.em&&D.em.on);
+ if(!confirm(on?'Opravdu ZAPNOUT nouzový režim na všech obrazovkách?':'Vypnout nouzový režim?'))return;
+ busy=true;$('emgB').disabled=true;
+ call('em',{on:on}).then(function(){toast(on?'Nouzový režim zapnut':'Nouzový režim vypnut')}).catch(function(e){toast(e.message,1)}).then(function(){busy=false;load(true)});
+});
+$('all').addEventListener('click',function(){
+ if(!confirm('Obnovit všechny obrazovky?'))return;
+ call('reload',{all:1,s:'x'}).then(function(){toast('Obrazovky se obnoví do pár sekund')}).catch(function(e){toast(e.message,1)});
+});
+$('list').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rl){call('reload',{s:b.dataset.rl}).then(function(){toast('Obrazovka se obnoví do pár sekund')}).catch(function(er){toast(er.message,1)});return}
+ if(b.dataset.mt){var on=b.dataset.on==='1';
+  if(!confirm(on?'Zapnout režim údržby na této obrazovce? Odemkne se PINem přímo na ní.':'Vypnout režim údržby?'))return;
+  busy=true;b.disabled=true;
+  call('maint',{s:b.dataset.mt,on:on}).then(function(){toast(on?'Údržba zapnuta':'Údržba vypnuta')}).catch(function(er){toast(er.message,1)}).then(function(){busy=false;load(true)})}
+});
+$('list').addEventListener('change',function(e){
+ var s=e.target.closest('select');if(!s||!s.dataset.pl)return;
+ busy=true;
+ call('pl',{s:s.dataset.pl,pl:s.value}).then(function(){toast('Smyčka přepnuta')}).catch(function(er){toast(er.message,1)}).then(function(){busy=false;s.blur();load(true)});
+});
+$('out').addEventListener('click',function(){
+ fetch('/kiosk/api.php?resource=auth&op=logout',{method:'POST',credentials:'include'}).finally(login);
+});
+/* přihlášení + první načtení, pak obnova každých 10 s */
+fetch('/kiosk/api.php?resource=auth&op=me',{credentials:'include'}).then(function(r){return r.json()}).then(function(m){
+ if(!m||!m.logged_in){login();return}
+ load();setInterval(function(){if(!document.hidden)load(true)},10000);
+}).catch(function(){toast('Server neodpovídá.',1)});
+})();
+</script>
+</body>
+</html>

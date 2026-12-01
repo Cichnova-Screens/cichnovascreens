@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TV Admin | Střední škola a vyšší odborná škola informatiky a financí Brno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+    <script src="../shared/api-shim.js?v=20261001"></script>
+    
+    
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f1117;
+            color: #e8edf5;
+            line-height: 1.5;
+        }
+        
+        /* ===== MODERN LAYOUT ===== */
+        .app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+        
+        @media (max-width: 640px) {
+            .container { padding: 0 16px; }
+        }
+        
+        /* ===== HEADER ===== */
+        .header {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(15,17,23,0.95);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        @media (max-width: 640px) {
+            .header-inner { padding: 0 16px; }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-icon i {
+            font-size: 18px;
+            color: white;
+        }
+        
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: white;
+        }
+        
+        .logo-text p {
+            font-size: 11px;
+            font-weight: 500;
+            color: #f97316;
+        }
+        
+        /* Profil */
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.03);
+            padding: 6px 12px 6px 16px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        @media (max-width: 640px) {
+            .profile { gap: 8px; padding: 4px 8px 4px 12px; }
+            .profile-info { display: none; }
+        }
+        
+        .profile-info {
+            text-align: right;
+        }
+        
+        .profile-email {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .profile-role {
+            font-size: 11px;
+            color: #f97316;
+        }
+        
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-avatar i {
+            font-size: 14px;
+            color: white;
+        }
+        
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: #8e9aaf;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            transition: all 0.2s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+        
+        /* ===== TV SELECTION ===== */
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8e9aaf;
+            margin-bottom: 16px;
+        }
+        
+        .tv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        @media (max-width: 900px) {
+            .tv-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 640px) {
+            .tv-grid { grid-template-columns: 1fr; gap: 12px; }
+        }
+        
+        .tv-card {
+            background: #151821;
+            border: 1px solid #252a35;
+            border-radius: 28px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tv-card:hover {
+            border-color: #f97316;
+            background: #1a1e2a;
+            transform: translateY(-2px);
+        }
+        
+        .tv-card.selected {
+            border-color: #f97316;
+            background: linear-gradient(135deg, rgba(249,115,22,0.08), rgba(234,88,12,0.03));
+            box-shadow: 0 0 0 1px rgba(249,115,22,0.3);
+        }
+        
+        .tv-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .tv-icon {
+            width: 48px;
+            height: 48px;
+            background: #1f232e;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tv-icon i {
+            font-size: 24px;
+            color: #f97316;
+        }
+        
+        .tv-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .tv-status {
+            display: inline-block;
+            background: rgba(249,115,22,0.12);
+            color: #f97316;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            margin-top: 6px;
+        }
+        
+        .tv-select-btn {
+            width: 100%;
+            background: #1f232e;
+            border: none;
+            padding: 10px;
+            border-radius: 9999px;
+            color: #e8edf5;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tv-select-btn:hover {
+            background: #f97316;
+            color: white;
+        }
+        
+        .active-tv-bar {
+            background: #151821;
+            border: 1px solid #252a35;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .active-tv-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .active-tv-badge {
+            background: rgba(249,115,22,0.12);
+            color: #f97316;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        
+        @media (max-width: 640px) {
+            .tabs { gap: 4px; }
+            .tab-btn { padding: 6px 12px; font-size: 12px; }
+        }
+        
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #8e9aaf;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 9999px;
+        }
+        
+        .tab-btn:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .tab-btn.active {
+            color: #f97316;
+            background: rgba(249,115,22,0.1);
+        }
+        
+        /* ===== CARDS ===== */
+        .card {
+            background: #151821;
+            border: 1px solid #252a35;
+            border-radius: 32px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #252a35;
+        }
+        
+        @media (max-width: 640px) {
+            .card-header { padding: 16px 20px; }
+            .card-body { padding: 20px; }
+        }
+        
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-header h2 i {
+            color: #f97316;
+            font-size: 18px;
+        }
+        
+        .card-body {
+            padding: 24px;
+        }
+        
+        /* ===== FORM ELEMENTS (VŠE KULATÉ) ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #8e9aaf;
+            margin-bottom: 8px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 9999px;
+            padding: 12px 18px;
+            font-size: 14px;
+            color: white;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        textarea {
+            border-radius: 24px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+        }
+        
+        /* ===== BUTTONS (VŠE KULATÉ) ===== */
+        .btn,
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger,
+        .btn-success {
+            padding: 10px 20px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #f97316;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #ea580c;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #1f232e;
+            color: #e8edf5;
+            border: 1px solid #2a2f3d;
+        }
+        
+        .btn-secondary:hover {
+            background: #2a2f3d;
+        }
+        
+        .btn-danger {
+            background: rgba(220,38,38,0.15);
+            color: #ef4444;
+        }
+        
+        .btn-danger:hover {
+            background: rgba(220,38,38,0.25);
+        }
+        
+        .btn-success {
+            background: rgba(34,197,94,0.15);
+            color: #22c55e;
+        }
+        
+        .btn-success:hover {
+            background: rgba(34,197,94,0.25);
+        }
+        
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 9999px;
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        /* ===== GRIDS ===== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 640px) {
+            .grid-4 { grid-template-columns: 1fr; }
+        }
+        
+        /* ===== NEWS LIST ===== */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .news-item {
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 24px;
+            padding: 18px;
+            position: relative;
+        }
+        
+        .news-item:hover .delete-news {
+            opacity: 1;
+        }
+        
+        .delete-news {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(220,38,38,0.15);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            color: #ef4444;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .delete-news:hover {
+            background: rgba(220,38,38,0.3);
+        }
+        
+        .tv-checks { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:6px; }
+        .tv-checks label { display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; margin:0; }
+        .tv-checks input { width:auto; }
+        .news-tvs { margin-top:10px; font-size:12px; opacity:.8; }
+        .news-tvs .btn-sm { margin-left:6px; }
+        .k-row { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+        .k-row-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+        .k-pill { margin-left:8px; padding:2px 8px; border-radius:20px; font-size:11px; background:rgba(34,197,94,.18); color:#4ade80; }
+        .k-hint { font-size:12px; opacity:.65; margin-top:2px; word-break:break-all; }
+        .k-edit { display:none; margin-top:10px; }
+        .k-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .news-type {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            margin-bottom: 12px;
+        }
+        
+        .news-type.dulezite { background: rgba(220,38,38,0.15); color: #ef4444; }
+        .news-type.studium { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .news-type.akce { background: rgba(249,115,22,0.15); color: #f97316; }
+        
+        .news-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+        
+        .news-preview {
+            font-size: 13px;
+            color: #a0aaba;
+            line-height: 1.5;
+        }
+        
+        /* ===== PHOTOS ===== */
+        .album-item {
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .album-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .album-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .album-name i {
+            color: #f97316;
+            margin-right: 8px;
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        @media (max-width: 900px) { .photo-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 640px) { .photo-grid { grid-template-columns: repeat(2, 1fr); } }
+        
+        .photo-thumb {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: #0f1117;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #2a2f3d;
+        }
+        
+        .photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-thumb:hover .delete-photo {
+            opacity: 1;
+        }
+        
+        .delete-photo {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(220,38,38,0.9);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            color: white;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        /* ===== MODE CARDS ===== */
+        .mode-card {
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .mode-card:hover {
+            border-color: #f97316;
+            transform: translateY(-2px);
+        }
+        
+        .mode-card i {
+            font-size: 32px;
+            color: #f97316;
+            margin-bottom: 12px;
+        }
+        
+        .mode-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        /* ===== USERS ===== */
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 9999px;
+            padding: 12px 20px;
+        }
+        
+        .user-email {
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+            word-break: break-all;
+        }
+        
+        .user-role {
+            font-size: 11px;
+            color: #f97316;
+            margin-top: 2px;
+        }
+        
+        /* ===== SETTINGS ROW ===== */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #2a2f3d;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e8edf5;
+        }
+        
+        .setting-value {
+            font-size: 13px;
+            color: #f97316;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid #252a35;
+            padding: 32px 24px;
+            text-align: center;
+            margin-top: 48px;
+        }
+        
+        .footer a {
+            text-decoration: none;
+        }
+        
+        /* ===== UTILITIES ===== */
+        .hidden { display: none !important; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .gap-3 { gap: 12px; }
+        .text-sm { font-size: 13px; }
+        .text-center { text-align: center; }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1f232e;
+            border: 1px solid #2a2f3d;
+            border-radius: 9999px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        #allTvsCard {
+            border-color: #7c3aed;
+            background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(109,40,217,0.03));
+        }
+        #allTvsCard:hover {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(109,40,217,0.08));
+        }
+        #allTvsCard.selected {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(109,40,217,0.1));
+            box-shadow: 0 0 0 1px rgba(139,92,246,0.4);
+        }
+        #allTvsCard .tv-icon { background: rgba(124,58,237,0.15); }
+        #allTvsCard .tv-icon i { color: #8b5cf6; }
+        #allTvsCard .tv-status { background: rgba(124,58,237,0.12); color: #8b5cf6; }
+        #allTvsCard .tv-select-btn:hover { background: #7c3aed; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #2a2f3d;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+        
+        /* EasyMDE editor */
+        .EasyMDEContainer .CodeMirror {
+            background: #0f1117;
+            border: 1px solid #2a2f3d;
+            border-radius: 24px;
+            color: white;
+        }
+        
+        .editor-toolbar {
+            border: 1px solid #2a2f3d;
+            border-radius: 24px 24px 0 0;
+            background: #151821;
+        }
+        
+        .editor-toolbar button {
+            color: #8e9aaf;
+            border-radius: 9999px;
+        }
+        
+        .editor-toolbar button:hover {
+            background: #2a2f3d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-tv"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>TV Admin</h1>
+                    <p>Střední škola a vyšší odborná škola informatiky a financí Brno</p>
+                </div>
+            </div>
+            <div class="profile">
+                <div class="profile-info">
+                    <div class="profile-email" id="userEmail">---</div>
+                    <div class="profile-role" id="userRole">---</div>
+                </div>
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <button id="logoutBtn" class="logout-btn">Odhlásit</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="flex: 1; padding-top: 32px;">
+        
+        <!-- Section Title -->
+        <div class="section-title">Výběr obrazovky</div>
+        
+        <!-- TV Grid -->
+        <div id="tvSelector" class="tv-grid">
+            <!-- "Všechny TV" karta – vždy viditelná -->
+            <div class="tv-card" id="allTvsCard" data-tv-id="__all__">
+                <div class="tv-card-header">
+                    <div class="tv-icon"><i class="fas fa-broadcast-tower"></i></div>
+                    <div class="tv-info">
+                        <h3>Všechny TV</h3>
+                        <div class="tv-status">Hromadné ovládání</div>
+                    </div>
+                </div>
+                <button class="tv-select-btn">Vybrat vše</button>
+            </div>
+        </div>
+        
+        <!-- Active TV Bar -->
+        <div id="activeTvInfo" class="active-tv-bar hidden">
+            <div class="active-tv-info">
+                <div class="tv-icon" style="width: 40px; height: 40px;">
+                    <i class="fas fa-tv"></i>
+                </div>
+                <div>
+                    <div style="font-size: 13px; color: #8e9aaf;">Aktivní obrazovka</div>
+                    <div style="font-size: 18px; font-weight: 600;" id="activeTvName">---</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <span class="active-tv-badge" id="activeTvMode">---</span>
+                <button id="refreshTvBtn" class="btn-secondary btn-sm" style="background: transparent;">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="modes">Režimy</button>
+            <button class="tab-btn" data-tab="news">Novinky</button>
+            <button class="tab-btn" data-tab="photos">Fotogalerie</button>
+            <button class="tab-btn" data-tab="custom">Vlastní slide</button>
+            <button class="tab-btn" data-tab="marquee">Běžící text</button>
+            <button class="tab-btn" data-tab="meme">Meme</button>
+            <button class="tab-btn" data-tab="modes_manager">Vlastní režimy</button>
+            <button class="tab-btn" data-tab="kiosk" id="kioskTabBtn" style="display:none">Kiosk</button>
+            <button class="tab-btn" data-tab="hitparada" id="hitTabBtn" style="display:none">HitParáda</button>
+            <button class="tab-btn" data-tab="flappy" id="flappyTabBtn" style="display:none">Flappy</button>
+            <button class="tab-btn" data-tab="users">Uživatelé</button>
+            <button class="tab-btn" data-tab="appmgmt" id="appTabBtn" style="display:none">Aplikace</button>
+            <button class="tab-btn" data-tab="settings">Nastavení</button>
+        </div>
+
+        <!-- Tab: Režimy -->
+        <div id="tab-modes" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-gamepad"></i> Nastavení režimu</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid-4">
+                        <button class="mode-card" data-mode="standard">
+                            <i class="fas fa-tv"></i>
+                            <h4>Standardní</h4>
+                            <div style="font-size: 12px; color: #8e9aaf;">Běžný provoz</div>
+                        </button>
+                        <button class="mode-card" data-mode="dod">
+                            <i class="fas fa-door-open"></i>
+                            <h4>Den otevřených dveří</h4>
+                            <div style="font-size: 12px; color: #8e9aaf;">Prezentační režim</div>
+                        </button>
+                        <button class="mode-card" data-mode="hovorove">
+                            <i class="fas fa-user-group"></i>
+                            <h4>Hovorové hodiny</h4>
+                            <div style="font-size: 12px; color: #8e9aaf;">Kde je který učitel</div>
+                        </button>
+                        <button class="mode-card" data-mode="udrzba">
+                            <i class="fas fa-wrench"></i>
+                            <h4>Údržba</h4>
+                            <div style="font-size: 12px; color: #8e9aaf;">Technická odstávka</div>
+                        </button>
+                        <button class="mode-card" data-mode="custom">
+                            <i class="fas fa-globe"></i>
+                            <h4>Vlastní URL</h4>
+                            <div style="font-size: 12px; color: #8e9aaf;">Externí web</div>
+                        </button>
+                    </div>
+                    <div id="customUrlDiv" class="hidden mt-4">
+                        <div class="form-group">
+                            <label>URL adresa</label>
+                            <div style="display: flex; gap: 12px;">
+                                <input type="url" id="customUrlInput" placeholder="https://example.com" style="flex: 1;">
+                                <button id="applyCustomUrlBtn" class="btn-primary">Aplikovat</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Novinky -->
+        <div id="tab-news" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-newspaper"></i> Správa novinek</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <input type="text" id="newsTitle" placeholder="Nadpis novinky">
+                            </div>
+                            <div class="form-group">
+                                <textarea id="newsBody" placeholder="Text novinky..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <input type="url" id="newsImage" placeholder="URL obrázku (volitelné)">
+                            </div>
+                            <div class="form-group">
+                                <select id="newsType">
+                                    <option value="Důležité">Důležité</option>
+                                    <option value="Studium">Studium</option>
+                                    <option value="Akce">Akce</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Zobrazit na televizích</label>
+                                <div id="newsTvs" class="tv-checks"></div>
+                            </div>
+                            <button id="addNewsBtn" class="btn-primary btn-full">+ Přidat novinku</button>
+                        </div>
+                        <div id="newsList" class="news-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Fotogalerie -->
+        <div id="tab-photos" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-images"></i> Fotogalerie</h2>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
+                        <input type="text" id="newAlbumName" placeholder="Název nového alba" style="flex: 1;">
+                        <button id="createAlbumBtn" class="btn-secondary">Vytvořit album</button>
+                    </div>
+                    <div id="albumsList"></div>
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #2a2f3d;">
+                        <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">Přidat fotku do alba</h3>
+                        <div class="grid-2">
+                            <select id="photoAlbumSelect"></select>
+                            <input type="url" id="photoUrl" placeholder="URL obrázku">
+                            <input type="text" id="photoDesc" placeholder="Popis (volitelné)">
+                            <button id="addPhotoBtn" class="btn-primary">Přidat fotku</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Vlastní slide -->
+        <div id="tab-custom" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-image"></i> Vlastní slide</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <input type="text" id="customSlideTitle" placeholder="Název slidu">
+                    </div>
+                    <div class="form-group">
+                        <input type="url" id="customSlideImageUrl" placeholder="URL obrázku">
+                    </div>
+                    <div id="customSlidePreview" class="hidden">
+                        <img id="customSlidePreviewImg" style="max-width: 100%; border-radius: 24px; margin-top: 12px;">
+                    </div>
+                    <button id="saveCustomSlideBtn" class="btn-primary btn-full">Uložit vlastní slide</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Běžící text -->
+        <div id="tab-marquee" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-scroll"></i> Běžící text</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <textarea id="marqueeText" rows="4" placeholder="Zprávy oddělujte znakem •"></textarea>
+                        <div style="font-size: 12px; color: #8e9aaf; margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> Jednotlivé zprávy oddělujte znakem <strong style="color: #f97316;">•</strong>
+                        </div>
+                    </div>
+                    <button id="saveMarqueeBtn" class="btn-primary">Uložit běžící text</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Meme -->
+        <div id="tab-meme" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-face-laugh-squint"></i> Meme týdne</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <input type="url" id="memeUrl" placeholder="URL obrázku meme">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="memeOwner" placeholder="Autor / kdo přidal">
+                    </div>
+                    <div id="memePreview" class="hidden">
+                        <img id="memePreviewImg" style="max-width: 100%; border-radius: 24px;">
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button id="saveMemeBtn" class="btn-primary" style="flex: 1;">Uložit meme</button>
+                        <button id="deleteMemeBtn" class="btn-danger" style="flex: 1;">Smazat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Vlastní režimy -->
+        <div id="tab-modes_manager" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2><i class="fas fa-cogs"></i> Vlastní režimy</h2>
+                    <button id="addCustomModeBtn" class="btn-primary btn-sm">+ Nový režim</button>
+                </div>
+                <div class="card-body">
+                    <div id="customModesList" class="grid-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Uživatelé -->
+        <!-- Tab: Kiosk -->
+        <div id="tab-kiosk" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-display"></i> Režimy kiosku</h2></div>
+                <div class="card-body">
+                    <div id="kioskModesList"></div>
+                    <div class="grid-2" style="margin-top:16px;">
+                        <div class="form-group"><input type="text" id="kmName" placeholder="Název nového režimu"></div>
+                        <div class="form-group"><input type="text" id="kmUrl" placeholder="URL (https://…)"></div>
+                    </div>
+                    <button id="kmAdd" class="btn-primary">+ Přidat režim</button>
+                </div>
+            </div>
+            <div class="card" id="kioskButtonsCard" style="display:none;margin-top:20px;">
+                <div class="card-header"><h2><i class="fas fa-link"></i> Tlačítka režimu: <span id="kioskButtonsModeName"></span></h2></div>
+                <div class="card-body">
+                    <div id="kioskButtonsList"></div>
+                    <div class="grid-2" style="margin-top:16px;">
+                        <div class="form-group"><input type="text" id="kbName" placeholder="Název tlačítka"></div>
+                        <div class="form-group"><input type="text" id="kbUrl" placeholder="URL (https://…)"></div>
+                    </div>
+                    <button id="kbAdd" class="btn-primary">+ Přidat tlačítko</button>
+                    <button id="kbClose" class="btn-secondary" style="margin-left:8px;">Zavřít</button>
+                </div>
+            </div>
+            <div class="card" style="margin-top:20px;">
+                <div class="card-header"><h2><i class="fas fa-sliders"></i> Nastavení kiosku</h2></div>
+                <div class="card-body">
+                    <div class="form-group"><label>Titulek stránky</label><input type="text" id="ks-page_title"></div>
+                    <div class="form-group"><label>Text pod logem (boční panel)</label><input type="text" id="ks-brand_line"></div>
+                    <div class="form-group"><label>Nadpis hero panelu</label><input type="text" id="ks-hero_title"></div>
+                    <div class="form-group"><label>Text hero panelu</label><textarea id="ks-hero_text"></textarea></div>
+                    <div class="form-group"><label>Adresa / telefon pod hero panelem</label><input type="text" id="ks-hero_address"></div>
+                    <div class="form-group"><label>Běžící pás – jednotlivé zprávy (každá na nový řádek)</label><textarea id="ks-marquee_items"></textarea></div>
+                    <div class="form-group"><label>URL WordPress REST API pro aktuality</label><input type="text" id="ks-news_api_url"></div>
+                    <div class="form-group"><label>URL API jídelníčku (strava.cz)</label><input type="text" id="ks-jidelnicek_api_url" placeholder="https://app.strava.cz/api/jidelnicky?jidelna=1437"></div>
+                    <div class="form-group"><label>Timeout nečinnosti (ms) – po této době se zobrazí úvodní obrazovka</label><input type="text" id="ks-idle_timeout_ms"></div>
+                    <div class="form-group"><label>Weby povolené v okně kiosku (domény oddělené čárkou)</label><textarea id="ks-frame_hosts" placeholder="snxz.cz, parlamentcichnova.cz"></textarea></div>
+                    <button id="ksSave" class="btn-primary">Uložit nastavení kiosku</button>
+                </div>
+            </div>
+            <div class="card" style="margin-top:20px;">
+                <div class="card-header"><h2><i class="fas fa-key"></i> PIN servisního menu</h2></div>
+                <div class="card-body">
+                    <p id="kioskPinStatus" style="font-weight:700;margin-bottom:12px;"></p>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Nový PIN (4–8 číslic)</label><input type="password" inputmode="numeric" maxlength="8" id="kpPin1" autocomplete="new-password"></div>
+                        <div class="form-group"><label>Zopakujte PIN</label><input type="password" inputmode="numeric" maxlength="8" id="kpPin2" autocomplete="new-password"></div>
+                    </div>
+                    <button id="kpSave" class="btn-primary">Uložit PIN</button>
+                    <button id="kpClear" class="btn-danger" style="margin-left:8px;">Zrušit PIN</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-hitparada" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-calendar-week"></i> Co kdy hraje (Po–Pá)</h2></div>
+                <div class="card-body">
+                    <p class="k-hint" style="opacity:.8;margin-bottom:12px;word-break:normal;">Pro každý den přidej řádky <b>čas + co hraje</b>, např. <i>Velká přestávka 9:40</i> – <i>Top 3 z HitParády</i>. Kiosek i mobilní stránka ukážou ve výchozím stavu dnešní den (o víkendu pondělí). Když není vyplněný žádný den, panel se nezobrazí.</p>
+                    <div id="hitDaysEditor"></div>
+                    <button id="hitSaveSched" class="btn-primary">Uložit rozpis</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-music"></i> Písničky – hlasování, tento týden, už hrálo</h2></div>
+                <div class="card-body">
+                    <p class="k-hint" style="opacity:.8;margin-bottom:12px;word-break:normal;">Písnička putuje: <b>Čeká na schválení</b> → <b>Hlasování</b> (záložka 1) → <b>Hraje tento týden</b> (záložka 2) → <b>Už hrálo</b> (záložka 3). Přesouváš ji tlačítky u písničky. Na konci týdne stačí kliknout na <b>Uzavřít týden</b>.</p>
+                    <div id="hitFilters" class="k-actions" style="margin-bottom:12px;flex-wrap:wrap;"></div>
+                    <div class="k-actions" style="margin-bottom:10px;"><button id="hitReload" class="btn-secondary btn-sm">Obnovit</button><button id="hitClose" class="btn-primary btn-sm">Uzavřít týden (Hraje tento týden → Už hrálo)</button><button id="hitReset" class="btn-danger btn-sm">Vynulovat srdíčka v hlasování</button></div>
+                    <div id="hitSongs"><p class="k-hint">Načítám…</p></div>
+                    <p class="k-hint" style="margin-top:14px;word-break:normal;">Hlasování z mobilu (i mimo kiosek): <b>https://cichnovabrno.papousek.eu/hitparada.html</b></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-circle-plus"></i> Přidat písničku</h2></div>
+                <div class="card-body">
+                    <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
+                        <input type="text" id="hitNewTitle" maxlength="120" placeholder="Název písničky" autocomplete="off">
+                        <input type="text" id="hitNewArtist" maxlength="120" placeholder="Interpret" autocomplete="off">
+                    </div>
+                    <div class="k-actions" style="margin-top:10px;align-items:center;">
+                        <select id="hitNewWhere"><option value="approved">Do hlasování</option><option value="week">Hraje tento týden</option><option value="played">Už hrálo</option></select>
+                        <button id="hitAdd" class="btn-primary btn-sm">Přidat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-flappy" class="tab-content hidden">
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-header"><h2><i class="fas fa-user-astronaut"></i> Flappy – herní postavy</h2></div>
+                <div class="card-body">
+                    <p class="k-hint" style="opacity:.8;margin-bottom:12px;word-break:normal;">Tady jsou všechny postavy ze hry (na kiosku i v aplikaci). Napiš jméno, nahraj fotku a postava se objeví ve výběru. Nejlíp funguje PNG/WebP s průhledným pozadím nebo čtvercová fotka – obrázek se před nahráním automaticky zmenší. „Velikost“ určuje, jak velká postava ve hře je (výchozí 3.5; větší číslo = větší postava, hitbox se nemění). Pořadí ve výběru měníš šipkami.</p>
+                    <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px;">
+                        <div id="flChPrevBox" style="width:84px;height:84px;border-radius:14px;border:2px dashed rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(255,255,255,.04);flex:none;">
+                            <img id="flChPrev" alt="" style="max-width:100%;max-height:100%;display:none;">
+                            <i id="flChPrevIcon" class="fas fa-image" style="opacity:.35;font-size:26px;"></i>
+                        </div>
+                        <div style="flex:1;min-width:220px;">
+                            <div class="form-group" style="margin-bottom:8px;"><input type="text" id="flChName" maxlength="30" placeholder="Jméno postavy (např. Jana Nováková)"></div>
+                            <input type="file" id="flChFile" accept="image/png,image/jpeg,image/webp,image/*">
+                        </div>
+                        <div class="form-group" style="margin:0;width:110px;">
+                            <label for="flChScale" style="font-size:12px;opacity:.7;">Velikost</label>
+                            <input type="number" id="flChScale" min="1" max="8" step="0.1" value="3.5">
+                        </div>
+                        <button id="flChAdd" class="btn-primary btn-sm" disabled>+ Přidat postavu</button>
+                    </div>
+                    <div id="flChMsg" class="k-hint" style="margin-bottom:8px;word-break:normal;"></div>
+                    <div id="flChList"><p class="k-hint">Načítám…</p></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-trophy"></i> Flappy – žebříček</h2></div>
+                <div class="card-body">
+                    <p class="k-hint" style="opacity:.8;margin-bottom:12px;word-break:normal;">Hráči se do žebříčku zapisují sami po konci hry (herní jméno + skóre). Tady můžeš jména a skóre upravit, nevhodné záznamy smazat, přidat vlastní záznam nebo žebříček vynulovat. Ve hře se u každého jména ukazuje jen jeho nejlepší skóre v daném režimu (TOP 10).</p>
+                    <div class="k-actions" style="margin-bottom:10px;align-items:center;">
+                        <select id="flMode" style="width:auto;">
+                            <option value="">Všechny režimy</option>
+                            <option value="easy">🟢 Easy</option>
+                            <option value="classic">🟠 Classic</option>
+                            <option value="hard">🔴 Hard</option>
+                        </select>
+                        <button id="flReload" class="btn-secondary btn-sm">Obnovit</button>
+                        <button id="flAdd" class="btn-secondary btn-sm">+ Přidat záznam</button>
+                        <button id="flReset" class="btn-danger btn-sm">Vynulovat…</button>
+                    </div>
+                    <div id="flCounts" class="k-hint" style="margin-bottom:6px;word-break:normal;"></div>
+                    <div id="flList"><p class="k-hint">Načítám…</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-users" class="tab-content hidden">
+            <div class="card" id="inviteCard" style="margin-bottom:20px;display:none;">
+                <div class="card-header"><h2><i class="fas fa-paper-plane"></i> Pozvat uživatele e-mailem</h2></div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group"><input type="email" id="invEmail" placeholder="E-mail zvaného uživatele"></div>
+                            <div class="form-group"><input type="text" id="invLabel" placeholder="Jméno / popisek (volitelné)"></div>
+                            <div class="form-group">
+                                <select id="invRole">
+                                    <option value="superadmin">Super Admin (vše)</option>
+                                    <option value="admin_vratnice">Admin - Vrátnice</option>
+                                    <option value="admin_infocentrum">Admin - Infocentrum</option>
+                                    <option value="admin_dm">Admin - Domov mládeže</option>
+                                    <option value="admin_hitparada">Admin - pouze HitParáda</option>
+                                    <option value="editor" selected>Editor (všechny TV)</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="invKiosk" style="width:auto;"> Přístup ke správě kiosku</label></div>
+                            <div class="form-group">
+                                <select id="invHours"><option value="24">Odkaz platí 24 hodin</option><option value="72" selected>Odkaz platí 72 hodin</option><option value="168">Odkaz platí 7 dní</option></select>
+                            </div>
+                            <button id="invSend" class="btn-primary btn-full">Odeslat pozvánku</button>
+                            <p class="k-hint" style="margin-top:8px;">Pozvaný si sám nastaví heslo a PIN. Přihlášení na novém zařízení potvrdí kódem z e-mailu.</p>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom:8px;">Čekající pozvánky</h4>
+                            <div id="invList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-users"></i> Správa uživatelů</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div>
+                            <div class="form-group">
+                                <input type="email" id="newUserEmail" placeholder="Email uživatele">
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="newUserPassword" placeholder="Heslo">
+                            </div>
+                            <div class="form-group">
+                                <select id="newUserRole">
+                                    <option value="superadmin">Super Admin (vše)</option>
+                                    <option value="admin_vratnice">Admin - Vrátnice</option>
+                                    <option value="admin_infocentrum">Admin - Infocentrum</option>
+                                    <option value="admin_dm">Admin - Domov mládeže</option>
+                                    <option value="admin_hitparada">Admin - pouze HitParáda</option>
+                                    <option value="editor">Editor (všechny TV)</option>
+                                </select>
+                            </div>
+                            <button id="createUserBtn" class="btn-primary btn-full">+ Vytvořit uživatele</button>
+                        </div>
+                        <div id="usersList" style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Správa aplikace -->
+        <div id="tab-appmgmt" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-mobile-screen"></i> Uživatelé aplikace</h2></div>
+                <div class="card-body">
+                    <p class="k-hint" style="margin-bottom:12px;">Uživatel, kterému přidělíte admin účet, uvidí v aplikaci záložku „Admin“ a z telefonu bude moct měnit základní věci na vybraných televizích a na kiosku. Oprávnění se ověřují na serveru při každé změně.</p>
+                    <div class="form-group"><input type="text" id="appUserSearch" placeholder="Hledat podle přezdívky…" autocomplete="off"></div>
+                    <div id="appUsersList"><p class="k-hint">Načítám…</p></div>
+                    <button id="appUsersRefresh" class="btn-secondary btn-sm" style="margin-top:12px;"><i class="fas fa-sync-alt"></i> Obnovit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Nastavení -->
+        <div id="tab-settings" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-sliders-h"></i> Nastavení obrazovky</h2>
+                </div>
+                <div class="card-body">
+                    <div class="setting-row">
+                        <span class="setting-label">Noční režim</span>
+                        <div class="button-group">
+                            <button id="nightModeAuto" class="btn-secondary btn-sm">Auto</button>
+                            <button id="nightModeOn" class="btn-secondary btn-sm">Zapnout</button>
+                            <button id="nightModeOff" class="btn-secondary btn-sm">Vypnout</button>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">Citáty</span>
+                        <div class="button-group">
+                            <button id="quoteAutoBtn" class="btn-secondary btn-sm">Automatické</button>
+                            <button id="quoteManualBtn" class="btn-secondary btn-sm">Manuální</button>
+                        </div>
+                    </div>
+                    <div id="manualQuoteSection" class="hidden" style="margin-top: 16px;">
+                        <div class="form-group">
+                            <input type="text" id="manualQuoteText" placeholder="Text citátu">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="manualQuoteAuthor" placeholder="Autor">
+                        </div>
+                        <button id="saveQuoteBtn" class="btn-primary btn-full">Uložit citát</button>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">Email</span>
+                        <span class="setting-value" id="settingsUserEmail">---</span>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">Role</span>
+                        <span class="setting-value" id="settingsUserRole">---</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <a href="https://papousek.eu" target="_blank" rel="noopener noreferrer" style="display: inline-flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none;">
+            <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: #9966FF;">CREATED BY</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <img src="https://papousek.eu/logo.svg" alt="logo" style="width: 28px; height: 28px; filter: brightness(0) invert(1);">
+                <span style="font-size: 14px; font-weight: 700; color: white;">Matouš <span style="color: #9966FF;">Papoušek</span></span>
+            </div>
+        </a>
+        <div style="font-size: 11px; color: #4a4f5e; margin-top: 16px;">© 2025 Střední škola a vyšší odborná škola informatiky a financí Brno • TV Informační systém</div>
+    </footer>
+</div>
+
+<script>
+    if (!firebase.apps.length) firebase.initializeApp({});
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    
+    let currentUser = null, currentUserRole = null, currentUserManagedTvs = [], selectedTvId = null, allTvs = [], customModes = [], easyMDE = null;
+    
+    async function checkAuth() {
+        const user = auth.currentUser;
+        if (!user) { window.location.href = 'login.html'; return; }
+        currentUser = user;
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        if (userDoc.exists) {
+            currentUserRole = userDoc.data().role || 'editor';
+            currentUserManagedTvs = userDoc.data().managedTvs || ['vratnice', 'infocentrum', 'domovmladeze'];
+        } else {
+            currentUserRole = 'superadmin';
+            currentUserManagedTvs = ['vratnice', 'infocentrum', 'domovmladeze'];
+        }
+        let roleDisplay = currentUserRole === 'superadmin' ? 'Super Admin' : 
+                          currentUserRole === 'admin_vratnice' ? 'Admin Vrátnice' : 
+                          currentUserRole === 'admin_infocentrum' ? 'Admin Infocentrum' : 
+                          currentUserRole === 'admin_dm' ? 'Admin DM' : 
+                          currentUserRole === 'admin_hitparada' ? 'Admin HitParáda' : 'Editor';
+        document.getElementById('userEmail').textContent = user.email;
+        document.getElementById('userRole').textContent = roleDisplay;
+        document.getElementById('settingsUserEmail').textContent = user.email;
+        document.getElementById('settingsUserRole').textContent = roleDisplay;
+        if (currentUserRole === 'admin_hitparada') { await initHitOnly(); return; }
+        await loadAllData();
+        setupEventListeners();
+        initEasyMDE();
+    }
+
+    /* Účet jen na HitParádu: bez televizí, novinek, fotek a kiosku – jen schvalování písniček a rozpis. */
+    async function initHitOnly() {
+        document.querySelectorAll('.section-title, #tvSelector, #activeTvInfo').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(b => { if (!['hitparada', 'settings'].includes(b.dataset.tab)) b.style.display = 'none'; });
+        $k('hitTabBtn').style.display = '';
+        setupEventListeners();
+        if (!hitReady) { bindHitEvents(); hitReady = true; }
+        await loadHitAdmin();
+        document.querySelector('.tab-btn[data-tab="hitparada"]').click();
+    }
+    
+    async function loadAllData() { 
+        await loadTvs(); 
+        await loadCustomModes(); 
+        await loadNews(); 
+        await loadAlbums(); 
+        await loadUsers(); 
+        renderNewsTvPicker();
+        await loadInvites();
+        await initKiosk();
+        await initAppMgmt();
+    }
+    
+    async function loadTvs() {
+        const snapshot = await db.collection('tvs').get();
+        allTvs = [];
+        snapshot.forEach(doc => allTvs.push({ id: doc.id, ...doc.data() }));
+        renderTvSelector();
+    }
+    
+    function renderTvSelector() {
+        const container = document.getElementById('tvSelector');
+        if (!container) return;
+        let displayTvs = allTvs;
+        if (currentUserRole !== 'superadmin' && currentUserRole !== 'editor') {
+            displayTvs = allTvs.filter(tv => currentUserManagedTvs.includes(tv.id));
+        }
+        // Odstraň staré TV karty (ne "Všechny TV" kartu)
+        container.querySelectorAll('.tv-card:not(#allTvsCard)').forEach(c => c.remove());
+        // Přidej TV karty za "Všechny TV"
+        displayTvs.forEach(tv => {
+            const card = document.createElement('div');
+            card.className = `tv-card ${selectedTvId === tv.id ? 'selected' : ''}`;
+            card.dataset.tvId = tv.id;
+            card.innerHTML = `
+                <div class="tv-card-header">
+                    <div class="tv-icon"><i class="fas ${tv.id === 'vratnice' ? 'fa-shield-alt' : tv.id === 'infocentrum' ? 'fa-info-circle' : 'fa-bed'}"></i></div>
+                    <div class="tv-info">
+                        <h3>${escapeHtml(tv.name)}</h3>
+                        <div class="tv-status">${getModeDisplayName(tv.currentMode)}</div>
+                    </div>
+                </div>
+                <button class="tv-select-btn">Spravovat</button>
+            `;
+            card.querySelector('.tv-select-btn').addEventListener('click', (e) => { e.stopPropagation(); selectTv(tv.id); });
+            card.addEventListener('click', () => selectTv(tv.id));
+            container.appendChild(card);
+        });
+        // "Všechny TV" karta – zvýraznění a listener
+        const allCard = document.getElementById('allTvsCard');
+        if (allCard) {
+            allCard.classList.toggle('selected', selectedTvId === '__all__');
+            // Přidáme listener jen jednou
+            if (!allCard.dataset.listenerAttached) {
+                allCard.dataset.listenerAttached = '1';
+                allCard.querySelector('.tv-select-btn').addEventListener('click', (e) => { e.stopPropagation(); selectTv('__all__'); });
+                allCard.addEventListener('click', () => selectTv('__all__'));
+            }
+        }
+    }
+    
+    function selectTv(tvId) {
+        selectedTvId = tvId;
+        if (tvId === '__all__') {
+            document.getElementById('activeTvInfo').classList.remove('hidden');
+            document.getElementById('activeTvName').textContent = 'Všechny TV';
+            document.getElementById('activeTvMode').textContent = 'Hromadné ovládání';
+        } else {
+            const tv = allTvs.find(t => t.id === tvId);
+            if (tv) {
+                document.getElementById('activeTvInfo').classList.remove('hidden');
+                document.getElementById('activeTvName').textContent = tv.name;
+                document.getElementById('activeTvMode').textContent = getModeDisplayName(tv.currentMode);
+            }
+            loadTvSettings(tvId);
+        }
+        renderTvSelector();
+        const tvName = tvId === '__all__' ? 'Všechny TV' : (allTvs.find(t => t.id === tvId)?.name || tvId);
+        showToast(`Obrazovka "${tvName}" vybrána`);
+    }
+    
+    function getModeDisplayName(modeId) {
+        const modes = { standard: 'Standardní', dod: 'DOD', hovorove: 'Hovorové hodiny', udrzba: 'Údržba', custom: 'Vlastní URL' };
+        if (modes[modeId]) return modes[modeId];
+        const cm = customModes.find(m => m.id === modeId);
+        return cm ? cm.name : 'Neznámý';
+    }
+    
+    async function loadTvSettings(tvId) {
+        if (!tvId || tvId === '__all__') return; // při hromadném výběru nenačítáme settings
+        const doc = await db.collection('tvs').doc(tvId).get();
+        if (doc.exists) {
+            const s = doc.data().settings || {};
+            document.getElementById('marqueeText').value = s.marqueeText || '';
+            document.getElementById('memeUrl').value = s.memeUrl || '';
+            document.getElementById('memeOwner').value = s.memeAuthor || '';
+            document.getElementById('customSlideTitle').value = s.customSlideTitle || '';
+            document.getElementById('customSlideImageUrl').value = s.customSlideImageUrl || '';
+            document.getElementById('manualQuoteText').value = s.manualQuote?.text || '';
+            document.getElementById('manualQuoteAuthor').value = s.manualQuote?.author || '';
+            updateMemePreview(); updateCustomSlidePreview();
+            highlightBtn('nightModeAuto', (s.nightMode||'auto') === 'auto');
+            highlightBtn('nightModeOn', (s.nightMode||'auto') === 'on');
+            highlightBtn('nightModeOff', (s.nightMode||'auto') === 'off');
+            const autoQuote = s.autoQuote !== false;
+            highlightBtn('quoteAutoBtn', autoQuote);
+            highlightBtn('quoteManualBtn', !autoQuote);
+            document.getElementById('manualQuoteSection').style.display = autoQuote ? 'none' : 'block';
+        }
+    }
+    
+    function highlightBtn(id, active) {
+        const btn = document.getElementById(id);
+        if (btn) {
+            if (active) {
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-primary');
+            } else {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            }
+        }
+    }
+    
+    async function setTvMode(tvId, modeId, customUrl = '') {
+        if (!tvId) { showToast('Vyberte obrazovku', 'error'); return false; }
+        const targetIds = tvId === '__all__' ? allTvs.map(t => t.id) : [tvId];
+        const data = { currentMode: modeId };
+        if (modeId === 'custom' && customUrl) data.customUrl = customUrl;
+        await Promise.all(targetIds.map(id => db.collection('tvs').doc(id).update(data)));
+        showToast(`Režim ${getModeDisplayName(modeId)} nastaven${targetIds.length > 1 ? ' na všech TV' : ''}`);
+        await loadTvs();
+        if (selectedTvId && selectedTvId !== '__all__') {
+            const tv = allTvs.find(t => t.id === selectedTvId);
+            if (tv) document.getElementById('activeTvMode').textContent = getModeDisplayName(tv.currentMode);
+        }
+        return true;
+    }
+    
+    async function updateTvSetting(tvId, key, value) {
+        if (!tvId) return;
+        const targetIds = tvId === '__all__' ? allTvs.map(t => t.id) : [tvId];
+        await Promise.all(targetIds.map(async id => {
+            const doc = await db.collection('tvs').doc(id).get();
+            const settings = doc.data()?.settings || {};
+            settings[key] = value;
+            await db.collection('tvs').doc(id).update({ settings });
+        }));
+    }
+    
+    async function loadCustomModes() {
+        const snapshot = await db.collection('modes').orderBy('createdAt', 'desc').get();
+        customModes = [];
+        snapshot.forEach(doc => customModes.push({ id: doc.id, ...doc.data() }));
+        document.getElementById('customModesList').innerHTML = customModes.map(m => `
+            <div class="mode-card" style="padding: 16px; text-align: center;">
+                <i class="fas fa-cog" style="font-size: 28px;"></i>
+                <h4 style="margin-top: 8px;">${escapeHtml(m.name)}</h4>
+                <div style="font-size: 11px; color: #8e9aaf; margin: 6px 0; word-break: break-all;">${m.url ? m.url.substring(0, 30) : ''}</div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="apply-custom-mode btn-primary btn-sm" style="flex: 1;" data-mode-id="${m.id}" data-mode-url="${m.url||''}">Použít</button>
+                    <button class="delete-custom-mode btn-danger btn-sm" data-mode-id="${m.id}">Smazat</button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.apply-custom-mode').forEach(btn => btn.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await setTvMode(selectedTvId, btn.dataset.modeId, btn.dataset.modeUrl); }));
+        document.querySelectorAll('.delete-custom-mode').forEach(btn => btn.addEventListener('click', async () => { if (confirm('Smazat režim?')) { await db.collection('modes').doc(btn.dataset.modeId).delete(); await loadCustomModes(); showToast('Režim smazán'); } }));
+    }
+    
+    async function loadNews() {
+        const snapshot = await db.collection('news').orderBy('timestamp', 'desc').limit(20).get();
+        const news = []; snapshot.forEach(doc => news.push({ id: doc.id, ...doc.data() }));
+        document.getElementById('newsList').innerHTML = news.map(n => `
+            <div class="news-item">
+                <button class="delete-news" data-id="${n.id}"><i class="fas fa-times"></i></button>
+                ${n.image ? `<img src="${n.image}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 20px; margin-bottom: 12px;" onerror="this.style.display='none'">` : ''}
+                <div class="news-type ${n.type === 'Důležité' ? 'dulezite' : n.type === 'Studium' ? 'studium' : 'akce'}">${n.type}</div>
+                <div class="news-title">${escapeHtml(n.title)}</div>
+                <div class="news-preview">${escapeHtml(n.body?.substring(0, 100)||'')}${n.body?.length > 100 ? '...' : ''}</div>
+                <div class="news-tvs" data-nid="${n.id}">
+                    <span class="news-tvs-label"><i class="fas fa-tv"></i> ${tvNamesLabel(n.tvIds)}</span>
+                    <button class="btn-secondary btn-sm edit-news-tvs" data-id="${n.id}">Změnit</button>
+                    <div class="news-tvs-edit hidden" style="margin-top:8px;">
+                        <div class="tv-checks">${tvCheckboxes(n.tvIds)}</div>
+                        <button class="btn-primary btn-sm save-news-tvs" data-id="${n.id}" style="margin-top:8px;">Uložit televize</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        const newsById = {}; news.forEach(n => newsById[n.id] = n);
+        document.querySelectorAll('.edit-news-tvs').forEach(btn => btn.addEventListener('click', () => btn.parentElement.querySelector('.news-tvs-edit').classList.toggle('hidden')));
+        document.querySelectorAll('.save-news-tvs').forEach(btn => btn.addEventListener('click', async () => {
+            const n = newsById[btn.dataset.id]; const box = btn.closest('.news-tvs-edit');
+            const ids = readTvChecks(box); if (ids === null) return showToast('Vyberte alespoň jednu televizi', 'error');
+            try { await db.collection('news').doc(n.id).update({ title: n.title, body: n.body, image: n.image, type: n.type, tvIds: ids }); await loadNews(); showToast('Televize novinky změněny'); }
+            catch (e) { showToast(e.message, 'error'); }
+        }));
+        document.querySelectorAll('.delete-news').forEach(btn => btn.addEventListener('click', async () => { if (confirm('Smazat novinku?')) { await db.collection('news').doc(btn.dataset.id).delete(); await loadNews(); showToast('Novinka smazána'); } }));
+    }
+    
+    let albums = [];
+    async function loadAlbums() {
+        const snapshot = await db.collection('photos').get();
+        const albumSet = new Set();
+        snapshot.forEach(doc => albumSet.add(doc.data().album || doc.data().category || 'Ostatní'));
+        albums = Array.from(albumSet).sort();
+        const container = document.getElementById('albumsList');
+        if (!container) return;
+        container.innerHTML = '';
+        for (const album of albums) {
+            const snap = await db.collection('photos').where('album', '==', album).get();
+            const photos = []; snap.forEach(doc => { const d = doc.data(); if (d.desc !== '__album_placeholder__') photos.push({ id: doc.id, ...d }); });
+            container.innerHTML += `
+                <div class="album-item">
+                    <div class="album-header">
+                        <div class="album-name"><i class="fas fa-folder-open"></i> ${escapeHtml(album)} <span style="color: #8e9aaf; font-size: 12px;">(${photos.length} fotek)</span></div>
+                        <button class="delete-album-btn btn-danger btn-sm" data-album="${album}">Smazat album</button>
+                    </div>
+                    <div class="photo-grid" id="album-photos-${album.replace(/[^a-zA-Z0-9]/g, '_')}">
+                        ${photos.map(p => `
+                            <div class="photo-thumb">
+                                <img src="${p.url}" onerror="this.src='https://placehold.co/400x225?text=Error'">
+                                <button class="delete-photo" data-id="${p.id}"><i class="fas fa-times"></i></button>
+                                ${p.desc ? `<div style="font-size: 10px; padding: 8px; text-align: center;">${escapeHtml(p.desc)}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        document.querySelectorAll('.delete-photo').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); if (confirm('Smazat fotku?')) { await db.collection('photos').doc(btn.dataset.id).delete(); await loadAlbums(); showToast('Fotka smazána'); } }));
+        document.querySelectorAll('.delete-album-btn').forEach(btn => btn.addEventListener('click', async () => { if (confirm(`Smazat album "${btn.dataset.album}"?`)) { const snap = await db.collection('photos').where('album', '==', btn.dataset.album).get(); const batch = db.batch(); snap.forEach(d => batch.delete(d.ref)); await batch.commit(); await loadAlbums(); showToast('Album smazáno'); } }));
+        document.getElementById('photoAlbumSelect').innerHTML = albums.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+    }
+    
+    async function loadUsers() {
+        const snapshot = await db.collection('users').get();
+        const users = []; snapshot.forEach(doc => users.push({ id: doc.id, ...doc.data() }));
+        document.getElementById('usersList').innerHTML = users.map(u => `
+            <div class="user-item">
+                <div>
+                    <div class="user-email">${escapeHtml(u.email)}</div>
+                    <div class="user-role">${u.role}</div>
+                </div>
+                ${currentUserRole === 'superadmin' && u.id !== currentUser?.uid ? `<button class="delete-user btn-danger btn-sm" data-id="${u.id}">Smazat</button>` : ''}
+            </div>
+        `).join('');
+        document.querySelectorAll('.delete-user').forEach(btn => btn.addEventListener('click', async () => { if (confirm('Smazat uživatele?')) { await db.collection('users').doc(btn.dataset.id).delete(); await loadUsers(); showToast('Uživatel smazán'); } }));
+    }
+    
+    function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function updateMemePreview() { const u = document.getElementById('memeUrl').value, p = document.getElementById('memePreview'), i = document.getElementById('memePreviewImg'); if (u && p && i) { i.src = u; p.classList.remove('hidden'); } else if (p) p.classList.add('hidden'); }
+    function updateCustomSlidePreview() { const u = document.getElementById('customSlideImageUrl').value, p = document.getElementById('customSlidePreview'), i = document.getElementById('customSlidePreviewImg'); if (u && p && i) { i.src = u; p.classList.remove('hidden'); } else if (p) p.classList.add('hidden'); }
+    /* ---------- výběr televizí u novinek ---------- */
+    // prázdné pole tvIds = novinka je na všech televizích
+    function tvCheckboxes(selected) {
+        const all = !selected || !selected.length;
+        return allTvs.map(t => `<label><input type="checkbox" value="${escapeHtml(t.id)}" ${all || selected.includes(t.id) ? 'checked' : ''}> ${escapeHtml(t.name || t.id)}</label>`).join('');
+    }
+    function tvNamesLabel(ids) {
+        if (!ids || !ids.length) return 'Všechny televize';
+        return ids.map(id => escapeHtml(allTvs.find(t => t.id === id)?.name || id)).join(', ');
+    }
+    // vrací [] (= všechny), seznam id, nebo null (nic nevybráno)
+    function readTvChecks(box) {
+        const boxes = [...box.querySelectorAll('input[type=checkbox]')], on = boxes.filter(b => b.checked).map(b => b.value);
+        if (!on.length) return null;
+        return on.length === boxes.length ? [] : on;
+    }
+    function renderNewsTvPicker() { const el = document.getElementById('newsTvs'); if (el) el.innerHTML = tvCheckboxes([]); }
+
+    /* ---------- Pozvánky e-mailem (jen superadmin) ---------- */
+    let invitesBound = false;
+    function invitePayload(role, withKiosk) {
+        if (role === 'superadmin') return { role: 'superadmin', devices: [] };
+        if (role === 'admin_hitparada') return { role: 'admin', devices: ['hitparada'] };
+        const tvs = role === 'admin_vratnice' ? ['vratnice'] : role === 'admin_infocentrum' ? ['infocentrum'] : role === 'admin_dm' ? ['domovmladeze'] : ['vratnice', 'infocentrum', 'domovmladeze'];
+        return { role: 'admin', devices: withKiosk ? [...tvs, 'kiosk'] : tvs };
+    }
+    async function loadInvites() {
+        const card = document.getElementById('inviteCard');
+        if (currentUserRole !== 'superadmin') { card.style.display = 'none'; return; }
+        card.style.display = '';
+        if (!invitesBound) { bindInvites(); invitesBound = true; }
+        try {
+            const rows = await kApi('invites', 'list');
+            const roleName = i => i.role === 'superadmin' ? 'Super Admin' : (i.devices ? i.devices.split(',').map(d => allTvs.find(t => t.id === d)?.name || (d === 'kiosk' ? 'Kiosk' : d === 'hitparada' ? 'HitParáda' : d)).join(', ') : 'bez přístupu');
+            document.getElementById('invList').innerHTML = rows.map(i => `<div class="k-row"><div class="k-row-head"><div><b>${escapeHtml(i.email || i.label || 'Pozvánka (odkaz)')}</b><div class="k-hint">${escapeHtml(roleName(i))} · platí do ${escapeHtml(String(i.expires_at || '').replace('T', ' '))}</div></div>
+                <div class="k-actions">${i.email ? `<button class="btn-secondary btn-sm" data-inv-resend="${i.id}">Poslat znovu</button>` : ''}<button class="btn-danger btn-sm" data-inv-del="${i.id}">Zrušit</button></div></div></div>`).join('') || '<p class="k-hint">Žádné čekající pozvánky.</p>';
+        } catch (e) { document.getElementById('invList').innerHTML = `<p style="color:#ef4444;">${escapeHtml(e.message)}</p>`; }
+    }
+    function bindInvites() {
+        document.getElementById('invSend').addEventListener('click', async () => {
+            const email = document.getElementById('invEmail').value.trim();
+            if (!email) return showToast('Vyplňte e-mail', 'error');
+            const pl = invitePayload(document.getElementById('invRole').value, document.getElementById('invKiosk').checked);
+            const btn = document.getElementById('invSend'); btn.disabled = true;
+            try {
+                const r = await kApi('invites', 'create', { email, label: document.getElementById('invLabel').value.trim(), hours: +document.getElementById('invHours').value, ...pl });
+                if (r.sent) showToast('Pozvánka odeslána na ' + email);
+                else prompt('E-mail se nepodařilo odeslat (' + (r.mail_error || 'neznámá chyba') + '). Odkaz na pozvánku si zkopírujte ručně:', r.link);
+                document.getElementById('invEmail').value = ''; document.getElementById('invLabel').value = '';
+                await loadInvites();
+            } catch (e) { showToast(e.message, 'error'); } finally { btn.disabled = false; }
+        });
+        document.getElementById('invList').addEventListener('click', async e => {
+            const b = e.target.closest('button'); if (!b) return;
+            try {
+                if (b.dataset.invResend) {
+                    const r = await kApi('invites', 'resend', { id: +b.dataset.invResend });
+                    if (r.sent) showToast('Pozvánka odeslána znovu (starý odkaz přestal platit)');
+                    else prompt('E-mail se nepodařilo odeslat (' + (r.mail_error || 'neznámá chyba') + '). Nový odkaz:', r.link);
+                } else if (b.dataset.invDel) {
+                    if (!confirm('Zrušit tuto pozvánku?')) return;
+                    await kApi('invites', 'delete', { id: +b.dataset.invDel }); showToast('Pozvánka zrušena');
+                }
+                await loadInvites();
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    /* ---------- Kiosk: režimy, tlačítka, nastavení, PIN ---------- */
+    const KIOSK_SETTING_FIELDS = ['page_title', 'brand_line', 'hero_title', 'hero_text', 'hero_address', 'news_api_url', 'jidelnicek_api_url', 'idle_timeout_ms', 'frame_hosts'];
+    const KIOSK_BUILTIN = [{ id: 'verejnost', name: 'Veřejnost', file: 'rezim-verejnost.html' }, { id: 'dod', name: 'Den otevřených dveří', file: 'rezim-den-otevrenych-dveri.html' }, { id: 'hovorove', name: 'Hovorové hodiny', file: 'rezim-hovorove-hodiny.html' }];
+    let kioskModes = [], kioskActive = 'native', kioskCurrentMode = null, kioskReady = false;
+    // Vlastní volání API: funguje i když má prohlížeč v cache starší api-shim.js bez window.apiCall
+    const KIOSK_API = '/kiosk/api.php';
+    const kApi = async (res, op, body, q) => {
+        if (typeof window.apiCall === 'function') return window.apiCall(res, op, body, q);
+        const r = await fetch(`${KIOSK_API}?resource=${res}&op=${op}${q || ''}`, { method: body ? 'POST' : 'GET', credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+        return d;
+    };
+    const $k = id => document.getElementById(id);
+
+    async function initKiosk() {
+        const canKiosk = currentUserRole === 'superadmin' || currentUserManagedTvs.includes('kiosk');
+        $k('kioskTabBtn').style.display = canKiosk ? '' : 'none';
+        $k('hitTabBtn').style.display = canKiosk || currentUserManagedTvs.includes('hitparada') ? '' : 'none';
+        $k('flappyTabBtn').style.display = canKiosk ? '' : 'none';
+        if (!canKiosk) return;
+        if (!hitReady) { bindHitEvents(); hitReady = true; }
+        loadHitAdmin();
+        if (!flReady) { bindFlappyEvents(); bindFlChars(); flReady = true; }
+        loadFlappyAdmin(); loadFlChars();
+        if (!kioskReady) { bindKioskEvents(); kioskReady = true; }
+        await Promise.all([loadKioskModes(), loadKioskSettings(), loadKioskPin()]);
+    }
+    async function loadKioskModes() {
+        try {
+            const [modes, settings] = await Promise.all([kApi('modes', 'list'), kApi('settings', 'list')]);
+            kioskModes = modes; kioskActive = settings.active_mode_id || 'native';
+            const pill = id => kioskActive === id ? '<span class="k-pill">Aktivní</span>' : '';
+            const use = id => kioskActive !== id ? `<button class="btn-secondary btn-sm" data-use="${escapeHtml(id)}">Aktivovat</button>` : '';
+            $k('kioskModesList').innerHTML =
+                `<div class="k-row"><div class="k-row-head"><div><b>Domácí kiosek</b>${pill('native')}</div><div class="k-actions">${use('native')}</div></div></div>` +
+                KIOSK_BUILTIN.map(b => `<div class="k-row"><div class="k-row-head"><div><b>${escapeHtml(b.name)}</b>${pill(b.id)}<div class="k-hint">Vestavěný režim · ${escapeHtml(b.file)}</div></div><div class="k-actions">${use(b.id)}</div></div></div>`).join('') +
+                modes.map(m => `<div class="k-row"><div class="k-row-head"><div><b>${escapeHtml(m.name)}</b>${pill(m.id)}<div class="k-hint">${escapeHtml(m.url)} · ${(m.buttons || []).length} tlačítek</div></div>
+                    <div class="k-actions">${use(m.id)}<button class="btn-secondary btn-sm" data-btns="${escapeHtml(m.id)}">Tlačítka</button><button class="btn-secondary btn-sm" data-medit="${escapeHtml(m.id)}">Upravit</button><button class="btn-danger btn-sm" data-mdel="${escapeHtml(m.id)}">Smazat</button></div></div>
+                    <div class="k-edit" id="kme-${escapeHtml(m.id)}"><div class="grid-2"><div class="form-group"><label>Název</label><input type="text" id="kme-name-${escapeHtml(m.id)}" value="${escapeHtml(m.name)}"></div><div class="form-group"><label>URL</label><input type="text" id="kme-url-${escapeHtml(m.id)}" value="${escapeHtml(m.url)}"></div></div><button class="btn-primary btn-sm" data-msave="${escapeHtml(m.id)}">Uložit</button></div></div>`).join('');
+            if (kioskCurrentMode && kioskModes.find(m => m.id === kioskCurrentMode)) renderKioskButtons(); else $k('kioskButtonsCard').style.display = 'none';
+        } catch (e) { $k('kioskModesList').innerHTML = `<p style="color:#ef4444;">${escapeHtml(e.message)}</p>`; }
+    }
+    function renderKioskButtons() {
+        const mode = kioskModes.find(m => m.id === kioskCurrentMode);
+        $k('kioskButtonsModeName').textContent = mode ? mode.name : '';
+        $k('kioskButtonsCard').style.display = 'block';
+        $k('kioskButtonsList').innerHTML = ((mode && mode.buttons) || []).map(b => `<div class="k-row"><div class="k-row-head"><div><b>${escapeHtml(b.name)}</b><div class="k-hint">${escapeHtml(b.url)}</div></div>
+            <div class="k-actions"><button class="btn-secondary btn-sm" data-bedit="${escapeHtml(b.id)}">Upravit</button><button class="btn-danger btn-sm" data-bdel="${escapeHtml(b.id)}">Smazat</button></div></div>
+            <div class="k-edit" id="kbe-${escapeHtml(b.id)}"><div class="grid-2"><div class="form-group"><label>Název</label><input type="text" id="kbe-name-${escapeHtml(b.id)}" value="${escapeHtml(b.name)}"></div><div class="form-group"><label>URL</label><input type="text" id="kbe-url-${escapeHtml(b.id)}" value="${escapeHtml(b.url)}"></div></div><button class="btn-primary btn-sm" data-bsave="${escapeHtml(b.id)}">Uložit</button></div></div>`).join('') || '<p class="k-hint">Zatím žádná tlačítka.</p>';
+    }
+    async function loadKioskSettings() {
+        try {
+            const s = await kApi('settings', 'list');
+            KIOSK_SETTING_FIELDS.forEach(k => { $k('ks-' + k).value = s[k] || (k === 'idle_timeout_ms' ? '45000' : ''); });
+            let items = []; try { items = JSON.parse(s.marquee_items || '[]'); } catch (e) {}
+            $k('ks-marquee_items').value = (Array.isArray(items) ? items : []).join('\n');
+        } catch (e) { showToast('Nastavení kiosku se nepodařilo načíst: ' + e.message, 'error'); }
+    }
+    async function loadKioskPin() {
+        const el = $k('kioskPinStatus');
+        try {
+            const r = await kApi('kiosk_pin', 'status');
+            el.textContent = r.has_pin ? 'PIN je nastaven.' : 'PIN zatím není nastaven – servisní menu na kiosku je zamčené.';
+            el.style.color = r.has_pin ? '#4ade80' : '#fbbf24';
+        } catch (e) { el.textContent = e.message; }
+    }
+    function bindKioskEvents() {
+        $k('kioskModesList').addEventListener('click', async e => {
+            const b = e.target.closest('button'); if (!b) return;
+            try {
+                if (b.dataset.use) { await kApi('settings', 'update', { active_mode_id: b.dataset.use }); showToast('Režim aktivován (kiosky se přepnou při dalším načtení)'); await loadKioskModes(); }
+                else if (b.dataset.btns) { kioskCurrentMode = b.dataset.btns; renderKioskButtons(); $k('kioskButtonsCard').scrollIntoView({ behavior: 'smooth' }); }
+                else if (b.dataset.medit) { const p = $k('kme-' + b.dataset.medit); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }
+                else if (b.dataset.msave) { const id = b.dataset.msave; await kApi('modes', 'update', { id, name: $k('kme-name-' + id).value.trim(), url: $k('kme-url-' + id).value.trim() }); showToast('Režim uložen'); await loadKioskModes(); }
+                else if (b.dataset.mdel) { if (!confirm('Smazat tento režim i jeho tlačítka?')) return; await kApi('modes', 'delete', { id: b.dataset.mdel }); if (kioskCurrentMode === b.dataset.mdel) kioskCurrentMode = null; await loadKioskModes(); showToast('Režim smazán'); }
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kmAdd').addEventListener('click', async () => {
+            const name = $k('kmName').value.trim(), url = $k('kmUrl').value.trim();
+            if (!name || !url) return showToast('Vyplňte název i URL', 'error');
+            try { await kApi('modes', 'create', { name, url }); $k('kmName').value = ''; $k('kmUrl').value = ''; await loadKioskModes(); showToast('Režim přidán'); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kioskButtonsList').addEventListener('click', async e => {
+            const b = e.target.closest('button'); if (!b) return;
+            try {
+                if (b.dataset.bedit) { const p = $k('kbe-' + b.dataset.bedit); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }
+                else if (b.dataset.bsave) { const id = b.dataset.bsave; await kApi('mode_buttons', 'update', { id, name: $k('kbe-name-' + id).value.trim(), url: $k('kbe-url-' + id).value.trim() }); showToast('Tlačítko uloženo'); await loadKioskModes(); }
+                else if (b.dataset.bdel) { await kApi('mode_buttons', 'delete', { id: b.dataset.bdel }); await loadKioskModes(); }
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kbAdd').addEventListener('click', async () => {
+            const name = $k('kbName').value.trim(), url = $k('kbUrl').value.trim();
+            if (!name || !url) return showToast('Vyplňte název i URL', 'error');
+            try { await kApi('mode_buttons', 'create', { mode_id: kioskCurrentMode, name, url }); $k('kbName').value = ''; $k('kbUrl').value = ''; await loadKioskModes(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kbClose').addEventListener('click', () => { kioskCurrentMode = null; $k('kioskButtonsCard').style.display = 'none'; });
+        $k('ksSave').addEventListener('click', async () => {
+            const body = {}; KIOSK_SETTING_FIELDS.forEach(k => { body[k] = $k('ks-' + k).value.trim(); });
+            body.marquee_items = JSON.stringify($k('ks-marquee_items').value.split('\n').map(x => x.trim()).filter(Boolean));
+            try { await kApi('settings', 'update', body); showToast('Nastavení kiosku uloženo'); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kpSave').addEventListener('click', async () => {
+            const p1 = $k('kpPin1').value.trim(), p2 = $k('kpPin2').value.trim();
+            if (!/^[0-9]{4,8}$/.test(p1)) return showToast('PIN musí mít 4 až 8 číslic', 'error');
+            if (p1 !== p2) return showToast('PINy se neshodují', 'error');
+            try { await kApi('kiosk_pin', 'set', { pin: p1 }); $k('kpPin1').value = ''; $k('kpPin2').value = ''; showToast('PIN uložen'); await loadKioskPin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('kpClear').addEventListener('click', async () => {
+            if (!confirm('Zrušit PIN? Servisní menu na kiosku pak zůstane zamčené.')) return;
+            try { await kApi('kiosk_pin', 'clear', {}); showToast('PIN zrušen'); await loadKioskPin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    /* ---------- Správa aplikace: uživatelé aplikace a přidělení admin účtu ---------- */
+    let appUsers = [], appMgmtReady = false;
+    async function initAppMgmt() {
+        const ok = currentUserRole === 'superadmin';
+        $k('appTabBtn').style.display = ok ? '' : 'none';
+        if (!ok) return;
+        if (!appMgmtReady) { bindAppMgmt(); appMgmtReady = true; }
+        await loadAppUsers();
+    }
+    async function loadAppUsers() {
+        try { appUsers = await kApi('app_users', 'list'); renderAppUsers(); }
+        catch (e) { $k('appUsersList').innerHTML = `<p style="color:#ef4444;">${escapeHtml(e.message)}</p><p class="k-hint">Pokud server hlásí neznámý zdroj, na serveru (api.php) ještě chybí podpora pro správu uživatelů aplikace.</p>`; }
+    }
+    function appScopeLabel(u) {
+        const names = (u.admin_tvs || []).map(id => allTvs.find(t => t.id === id)?.name || (id === 'hitparada' ? 'HitParáda' : id));
+        if (u.admin_kiosk) names.push('Kiosk');
+        return names.join(', ') || 'bez oprávnění';
+    }
+    function renderAppUsers() {
+        const q = $k('appUserSearch').value.trim().toLowerCase();
+        const rows = appUsers.filter(u => !q || String(u.nick || '').toLowerCase().includes(q))
+            .sort((a, b) => (b.is_admin ? 1 : 0) - (a.is_admin ? 1 : 0) || String(a.nick || '').localeCompare(String(b.nick || ''), 'cs'));
+        $k('appUsersList').innerHTML = rows.map(u => {
+            const id = escapeHtml(String(u.id)), mine = u.admin_tvs || [];
+            const checks = allTvs.map(t => `<label style="display:flex;align-items:center;gap:8px;margin:6px 0;"><input type="checkbox" data-tv="${escapeHtml(t.id)}" style="width:auto;" ${mine.includes(t.id) ? 'checked' : ''}> ${escapeHtml(t.name || t.id)}</label>`).join('');
+            return `<div class="k-row">
+                <div class="k-row-head"><div><b>${escapeHtml(u.nick)}</b>${u.is_admin ? '<span class="k-pill">Admin</span>' : ''}
+                    <div class="k-hint">${u.is_admin ? 'Spravuje: ' + escapeHtml(appScopeLabel(u)) : 'Běžný uživatel'}${u.created_at ? ' · účet od ' + escapeHtml(String(u.created_at).slice(0, 10)) : ''}</div></div>
+                    <div class="k-actions"><button class="btn-secondary btn-sm" data-aedit="${id}">${u.is_admin ? 'Upravit práva' : 'Přidělit admin'}</button></div></div>
+                <div class="k-edit" id="ae-${id}">
+                    <div style="font-weight:700;margin-bottom:4px;">Co smí v aplikaci měnit</div>
+                    ${checks}
+                    <label style="display:flex;align-items:center;gap:8px;margin:6px 0;"><input type="checkbox" data-tv="hitparada" style="width:auto;" ${mine.includes('hitparada') ? 'checked' : ''}> HitParáda (písničky a rozpis)</label>
+                    <label style="display:flex;align-items:center;gap:8px;margin:6px 0;"><input type="checkbox" data-kiosk style="width:auto;" ${u.admin_kiosk ? 'checked' : ''}> Kiosk (režim a texty; zahrnuje i HitParádu)</label>
+                    <div class="k-actions" style="margin-top:10px;"><button class="btn-primary btn-sm" data-asave="${id}">${u.is_admin ? 'Uložit' : 'Přidělit admin účet'}</button>${u.is_admin ? `<button class="btn-danger btn-sm" data-aremove="${id}">Odebrat admina</button>` : ''}</div>
+                </div></div>`;
+        }).join('') || '<p class="k-hint">Žádní uživatelé aplikace.</p>';
+    }
+    function bindAppMgmt() {
+        $k('appUserSearch').addEventListener('input', renderAppUsers);
+        $k('appUsersRefresh').addEventListener('click', loadAppUsers);
+        $k('appUsersList').addEventListener('click', async e => {
+            const b = e.target.closest('button'); if (!b) return;
+            try {
+                if (b.dataset.aedit) { const p = $k('ae-' + b.dataset.aedit); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }
+                else if (b.dataset.asave) {
+                    const id = b.dataset.asave, p = $k('ae-' + id);
+                    const tvs = [...p.querySelectorAll('input[data-tv]:checked')].map(i => i.dataset.tv), kiosk = p.querySelector('input[data-kiosk]').checked;
+                    if (!tvs.length && !kiosk) return showToast('Vyberte alespoň jednu televizi nebo kiosk', 'error');
+                    await kApi('app_users', 'set_admin', { id: +id, is_admin: true, tvs, kiosk });
+                    showToast('Admin práva uložena'); await loadAppUsers();
+                } else if (b.dataset.aremove) {
+                    if (!confirm('Odebrat tomuto uživateli admin práva?')) return;
+                    await kApi('app_users', 'set_admin', { id: +b.dataset.aremove, is_admin: false, tvs: [], kiosk: false });
+                    showToast('Admin práva odebrána'); await loadAppUsers();
+                }
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    /* ---------- HitParáda: rozpis Po–Pá a schvalování písniček ---------- */
+    const HIT_DAYS = [['po', 'Pondělí'], ['ut', 'Úterý'], ['st', 'Středa'], ['ct', 'Čtvrtek'], ['pa', 'Pátek']];
+    const HIT_LABEL = { pending: 'Čeká na schválení', approved: 'V hlasování', week: 'Hraje tento týden', played: 'Už hrálo', rejected: 'Zamítnuto' };
+    const HIT_FILTERS = [['pending', 'Čekají'], ['approved', 'Hlasování'], ['week', 'Hraje tento týden'], ['played', 'Už hrálo'], ['rejected', 'Zamítnuté'], ['all', 'Vše']];
+    let hitFilter = 'pending';
+    const hitDate = v => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(v || ''); return m ? (+m[3]) + '. ' + (+m[2]) + '.' : ''; };
+    const hEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let hitSched = {}, hitSongs = [], hitReady = false, hitLoaded = false;
+    function hitParseSched(raw) {
+        const out = {}; HIT_DAYS.forEach(([k]) => out[k] = []);
+        raw = (raw || '').trim(); if (!raw) return out;
+        try {
+            const j = JSON.parse(raw);
+            if (j && typeof j === 'object') { HIT_DAYS.forEach(([k]) => out[k] = (Array.isArray(j[k]) ? j[k] : []).map(i => ({ time: String(i.time || ''), text: String(i.text || '') }))); return out; }
+        } catch (e) { /* starý formát: prostý text */ }
+        const legacy = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf('|'); return i < 0 ? { time: '', text: l } : { time: l.slice(0, i).trim(), text: l.slice(i + 1).trim() }; });
+        HIT_DAYS.forEach(([k]) => out[k] = legacy.map(x => ({ ...x })));
+        return out;
+    }
+    function renderHitDays() {
+        $k('hitDaysEditor').innerHTML = HIT_DAYS.map(([k, name]) => `
+            <div class="k-row" data-day="${k}">
+                <div class="k-row-head"><b>${name}</b><button class="btn-secondary btn-sm" data-hit-addrow="${k}">+ Přidat řádek</button></div>
+                ${(hitSched[k] || []).map((r, i) => `<div class="grid-2" style="grid-template-columns:150px 1fr auto;gap:8px;margin-top:8px;align-items:center;">
+                    <input type="text" data-hit-f="time" data-day="${k}" data-i="${i}" value="${hEsc(r.time)}" placeholder="čas (9:40)">
+                    <input type="text" data-hit-f="text" data-day="${k}" data-i="${i}" value="${hEsc(r.text)}" placeholder="co hraje">
+                    <button class="btn-danger btn-sm" data-hit-delrow="${k}:${i}" title="Odebrat řádek">✕</button></div>`).join('') || '<div class="k-hint">Zatím nic.</div>'}
+            </div>`).join('');
+    }
+    function hitActions(s, i, n) {
+        const B = (a, t, cls) => `<button class="${cls || 'btn-secondary'} btn-sm" data-hit-a="${a}">${t}</button>`;
+        let h = '';
+        if (s.status === 'pending') h = B('approved', 'Schválit', 'btn-primary') + B('rejected', 'Zamítnout');
+        else if (s.status === 'approved') h = B('week', 'Hraje tento týden', 'btn-primary') + B('played', 'Už hrálo') + B('rejected', 'Zamítnout');
+        else if (s.status === 'week') h = (i > 0 ? B('up', '↑') : '') + (i < n - 1 ? B('down', '↓') : '') + B('played', 'Už hrálo', 'btn-primary') + B('approved', 'Zpět do hlasování');
+        else if (s.status === 'played') h = B('approved', 'Do hlasování') + B('week', 'Hraje tento týden');
+        else h = B('approved', 'Schválit', 'btn-primary');
+        return h + B('edit', 'Upravit') + `<button class="btn-danger btn-sm" data-hit-a="del">Smazat</button>`;
+    }
+    function renderHitFilters() {
+        $k('hitFilters').innerHTML = HIT_FILTERS.map(([v, name]) => {
+            const n = v === 'all' ? hitSongs.length : hitSongs.filter(s => s.status === v).length;
+            return `<button class="${hitFilter === v ? 'btn-primary' : 'btn-secondary'} btn-sm" data-hit-f="${v}">${name}${n ? ' (' + n + ')' : ''}</button>`;
+        }).join('');
+    }
+    function renderHitSongs() {
+        renderHitFilters();
+        const list = hitFilter === 'all' ? hitSongs : hitSongs.filter(s => s.status === hitFilter);
+        $k('hitSongs').innerHTML = list.length ? list.map((s, i) => `
+            <div class="k-row" data-id="${s.id}"><div class="k-row-head">
+                <div>${hitFilter === 'week' ? `<b>${i + 1}.</b> ` : ''}<b>${hEsc(s.title)}</b> <span class="k-hint" style="display:inline;word-break:normal;">${hEsc(s.artist)}</span>
+                    <div class="k-hint" style="word-break:normal;">Navrhl/a: ${hEsc(s.student_name || s.student_code || '—')}${s.student_class ? ' (' + hEsc(s.student_class) + ')' : ''} · ${hEsc(s.created_at || '')} · ❤ ${s.votes} · <b>${HIT_LABEL[s.status] || hEsc(s.status)}${s.status === 'played' && s.played_at ? ' ' + hitDate(s.played_at) : ''}</b></div></div>
+                <div class="k-actions">${hitActions(s, i, list.length)}</div></div></div>`).join('') : '<p class="k-hint">V téhle skupině nejsou žádné písničky.</p>';
+    }
+    async function loadHitAdmin() {
+        try {
+            const [songs, st] = await Promise.all([kApi('hitparada_admin', 'list'), kApi('settings', 'list')]);
+            if (!hitLoaded) { hitFilter = songs.some(x => x.status === 'pending') ? 'pending' : 'approved'; hitLoaded = true; }
+            hitSongs = songs; hitSched = hitParseSched(st.hitparada_schedule);
+            renderHitDays(); renderHitSongs();
+        } catch (e) { $k('hitSongs').innerHTML = `<p style="color:#ef4444;">${hEsc(e.message)}</p>`; }
+    }
+    function bindHitEvents() {
+        $k('hitDaysEditor').addEventListener('input', e => {
+            const f = e.target.dataset.hitF; if (!f) return;
+            hitSched[e.target.dataset.day][+e.target.dataset.i][f] = e.target.value;
+        });
+        $k('hitDaysEditor').addEventListener('click', e => {
+            const a = e.target.closest('[data-hit-addrow]'), d = e.target.closest('[data-hit-delrow]');
+            if (a) { hitSched[a.dataset.hitAddrow].push({ time: '', text: '' }); renderHitDays(); }
+            else if (d) { const [k, i] = d.dataset.hitDelrow.split(':'); hitSched[k].splice(+i, 1); renderHitDays(); }
+        });
+        $k('hitSaveSched').addEventListener('click', async () => {
+            const out = {}; HIT_DAYS.forEach(([k]) => out[k] = (hitSched[k] || []).map(r => ({ time: r.time.trim(), text: r.text.trim() })).filter(r => r.time || r.text));
+            try { await kApi('settings', 'update', { hitparada_schedule: JSON.stringify(out) }); hitSched = hitParseSched(JSON.stringify(out)); renderHitDays(); showToast('Rozpis uložen'); }
+            catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('hitReload').addEventListener('click', loadHitAdmin);
+        $k('hitFilters').addEventListener('click', e => {
+            const b = e.target.closest('[data-hit-f]'); if (!b) return;
+            hitFilter = b.dataset.hitF; renderHitSongs();
+        });
+        $k('hitClose').addEventListener('click', async () => {
+            const n = hitSongs.filter(s => s.status === 'week').length;
+            if (!n) { showToast('V záložce Hraje tento týden nic není', 'error'); return; }
+            if (!confirm(`Přesunout ${n} písniček z „Hraje tento týden“ do „Už hrálo“?`)) return;
+            try { await kApi('hitparada_admin', 'week_close', {}); showToast('Týden uzavřen'); await loadHitAdmin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('hitAdd').addEventListener('click', async () => {
+            const title = $k('hitNewTitle').value.trim();
+            if (!title) { showToast('Napiš název písničky', 'error'); return; }
+            try {
+                await kApi('hitparada_admin', 'create', { title, artist: $k('hitNewArtist').value.trim(), status: $k('hitNewWhere').value });
+                $k('hitNewTitle').value = ''; $k('hitNewArtist').value = ''; showToast('Písnička přidána'); await loadHitAdmin();
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('hitReset').addEventListener('click', async () => {
+            if (!confirm('Opravdu vynulovat srdíčka u písniček v hlasování? Nelze vrátit zpět.')) return;
+            try { await kApi('hitparada_admin', 'reset_votes', {}); showToast('Srdíčka vynulována'); await loadHitAdmin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('hitSongs').addEventListener('click', async e => {
+            const b = e.target.closest('button[data-hit-a]'); if (!b) return;
+            const id = +b.closest('.k-row').dataset.id, s = hitSongs.find(x => x.id === id), a = b.dataset.hitA;
+            try {
+                if (['approved', 'rejected', 'week', 'played'].includes(a)) await kApi('hitparada_admin', 'set_status', { id, status: a });
+                else if (a === 'up' || a === 'down') await kApi('hitparada_admin', 'move', { id, dir: a });
+                else if (a === 'edit') {
+                    const title = prompt('Název písničky:', s.title); if (title === null) return;
+                    const artist = prompt('Interpret:', s.artist); if (artist === null) return;
+                    await kApi('hitparada_admin', 'update', { id, title, artist });
+                } else if (a === 'del') { if (!confirm(`Smazat „${s.title}“ včetně srdíček?`)) return; await kApi('hitparada_admin', 'delete', { id }); }
+                await loadHitAdmin();
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    /* ---------- Flappy: herní postavy (jméno + fotka) ---------- */
+    const FL_CH_MAX_PX = 360;            // delší strana obrázku po zmenšení
+    let flChars = [], flChImg = '', flChBusy = false;
+    const flChUrl = c => `${KIOSK_API}?resource=flappy&op=char_img&id=${c.id}&v=${c.v}`;
+    /* Načte vybraný soubor, zmenší ho (zachová průhlednost) a vrátí data URI (webp, jinak png). */
+    async function flChPrepare(file) {
+        if (!/^image\//.test(file.type)) throw new Error('Vyber prosím obrázek (PNG, JPEG nebo WebP).');
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Obrázek se nepodařilo načíst.')); i.src = url; });
+            const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+            if (!w0 || !h0) throw new Error('Obrázek se nepodařilo načíst.');
+            const k = Math.min(1, FL_CH_MAX_PX / Math.max(w0, h0));
+            const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w0 * k)); cv.height = Math.max(1, Math.round(h0 * k));
+            const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height);
+            let out = cv.toDataURL('image/webp', 0.88);
+            if (!/^data:image\/webp/.test(out)) out = cv.toDataURL('image/png');   // starší Safari neumí webp
+            if (out.length > 600000) { out = cv.toDataURL('image/jpeg', 0.85); }      // velmi detailní PNG: radši jpeg (ztratí průhlednost)
+            return out;
+        } finally { URL.revokeObjectURL(url); }
+    }
+    function flChUpdateBtn() { $k('flChAdd').disabled = flChBusy || !flChImg || !$k('flChName').value.trim(); }
+    function flChReset() {
+        flChImg = ''; $k('flChName').value = ''; $k('flChFile').value = ''; $k('flChMsg').textContent = ''; $k('flChScale').value = '3.5';
+        $k('flChPrev').style.display = 'none'; $k('flChPrevIcon').style.display = ''; flChUpdateBtn();
+    }
+    function renderFlChars() {
+        $k('flChList').innerHTML = flChars.length ? flChars.map((c, i) => `
+            <div class="k-row" data-id="${c.id}"><div class="k-row-head">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="${hEsc(flChUrl(c))}" alt="" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.06);">
+                    <div><b>${hEsc(c.name)}</b><div class="k-hint" style="word-break:normal;">velikost ${c.scale} · ${Math.round(c.size * 0.75 / 1000)} kB</div></div>
+                </div>
+                <div class="k-actions">
+                    <button class="btn-secondary btn-sm" data-ch-a="up" title="Posunout výš" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn-secondary btn-sm" data-ch-a="down" title="Posunout níž" ${i === flChars.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn-secondary btn-sm" data-ch-a="rename">Přejmenovat</button>
+                    <button class="btn-secondary btn-sm" data-ch-a="photo">Změnit fotku</button>
+                    <button class="btn-secondary btn-sm" data-ch-a="scale">Velikost</button>
+                    <button class="btn-danger btn-sm" data-ch-a="del">Smazat</button>
+                </div></div></div>`).join('')
+            : '<p class="k-hint">Žádné postavy – ve hře se zobrazí jen záložní pták. Přidej první postavu výše.</p>';
+    }
+    async function loadFlChars() {
+        try { const d = await kApi('flappy_admin', 'char_list'); flChars = d.chars || []; renderFlChars(); }
+        catch (e) { $k('flChList').innerHTML = `<p style="color:#ef4444;">${hEsc(e.message)}</p>`; }
+    }
+    function bindFlChars() {
+        $k('flChName').addEventListener('input', flChUpdateBtn);
+        $k('flChFile').addEventListener('change', async e => {
+            const f = e.target.files && e.target.files[0]; flChImg = ''; $k('flChMsg').textContent = '';
+            $k('flChPrev').style.display = 'none'; $k('flChPrevIcon').style.display = '';
+            if (f) {
+                try {
+                    flChImg = await flChPrepare(f);
+                    $k('flChPrev').src = flChImg; $k('flChPrev').style.display = ''; $k('flChPrevIcon').style.display = 'none';
+                    $k('flChMsg').textContent = `Náhled hotový (${Math.round(flChImg.length * 0.75 / 1000)} kB po zmenšení).`;
+                    if (!$k('flChName').value.trim()) $k('flChName').focus();
+                } catch (err) { showToast(err.message, 'error'); $k('flChFile').value = ''; }
+            }
+            flChUpdateBtn();
+        });
+        $k('flChAdd').addEventListener('click', async () => {
+            const name = $k('flChName').value.trim(); if (!name || !flChImg) return;
+            flChBusy = true; flChUpdateBtn();
+            try { await kApi('flappy_admin', 'char_create', { name, img: flChImg, scale: parseFloat($k('flChScale').value) || 3.5 }); showToast('Postava přidána'); flChReset(); await loadFlChars(); }
+            catch (err) { showToast(err.message, 'error'); }
+            flChBusy = false; flChUpdateBtn();
+        });
+        $k('flChList').addEventListener('click', async e => {
+            const b = e.target.closest('button[data-ch-a]'); if (!b) return;
+            const id = +b.closest('.k-row').dataset.id, c = flChars.find(x => x.id === id); if (!c) return;
+            try {
+                if (b.dataset.chA === 'up' || b.dataset.chA === 'down') {
+                    await kApi('flappy_admin', 'char_move', { id, dir: b.dataset.chA });
+                } else if (b.dataset.chA === 'scale') {
+                    const v = prompt('Velikost ve hře (1 až 8, výchozí 3.5):', c.scale); if (v === null) return;
+                    const n = parseFloat(String(v).replace(',', '.')); if (!n || n < 1 || n > 8) { showToast('Zadej číslo od 1 do 8', 'error'); return; }
+                    await kApi('flappy_admin', 'char_update', { id, name: c.name, scale: n });
+                } else if (b.dataset.chA === 'rename') {
+                    const name = prompt('Jméno postavy:', c.name); if (name === null || !name.trim()) return;
+                    await kApi('flappy_admin', 'char_update', { id, name: name.trim() });
+                } else if (b.dataset.chA === 'photo') {
+                    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+                    const f = await new Promise(res => { inp.onchange = () => res(inp.files && inp.files[0]); inp.oncancel = () => res(null); inp.click(); });
+                    if (!f) return;
+                    const img = await flChPrepare(f);
+                    await kApi('flappy_admin', 'char_update', { id, name: c.name, img, scale: c.scale });
+                } else if (b.dataset.chA === 'del') {
+                    if (!confirm(`Smazat postavu „${c.name}“? Hráči, kteří ji měli vybranou, dostanou první postavu v pořadí.`)) return;
+                    await kApi('flappy_admin', 'char_delete', { id });
+                }
+                showToast('Uloženo'); await loadFlChars();
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    /* ---------- Flappy: správa žebříčku ---------- */
+    const FL_MODES = { easy: '🟢 Easy', classic: '🟠 Classic', hard: '🔴 Hard' };
+    let flRows = [], flReady = false;
+    function renderFlappy(counts) {
+        $k('flCounts').textContent = Object.keys(FL_MODES).map(m => `${FL_MODES[m]}: ${counts[m] || 0}`).join('  ·  ');
+        $k('flList').innerHTML = flRows.length ? flRows.map(r => `
+            <div class="k-row" data-id="${r.id}"><div class="k-row-head">
+                <div><b>${hEsc(r.name)}</b> · <b>${r.score}</b> b. <span class="k-hint" style="display:inline;word-break:normal;">${FL_MODES[r.mode] || hEsc(r.mode)}</span>
+                    <div class="k-hint" style="word-break:normal;">${hEsc(r.created_at || '')}${r.entity ? ' · postava: ' + hEsc(r.entity) : ''}</div></div>
+                <div class="k-actions">
+                    <button class="btn-secondary btn-sm" data-fl-a="edit">Upravit</button>
+                    <button class="btn-danger btn-sm" data-fl-a="del">Smazat</button>
+                </div></div></div>`).join('') : '<p class="k-hint">Žebříček je zatím prázdný.</p>';
+    }
+    async function loadFlappyAdmin() {
+        const m = $k('flMode').value;
+        try {
+            const d = await kApi('flappy_admin', 'list', null, m ? '&mode=' + m : '');
+            flRows = d.rows; renderFlappy(d.counts || {});
+        } catch (e) { $k('flList').innerHTML = `<p style="color:#ef4444;">${hEsc(e.message)}</p>`; }
+    }
+    function bindFlappyEvents() {
+        $k('flMode').addEventListener('change', loadFlappyAdmin);
+        $k('flReload').addEventListener('click', loadFlappyAdmin);
+        $k('flAdd').addEventListener('click', async () => {
+            const mode = $k('flMode').value || (prompt('Režim (easy / classic / hard):', 'classic') || '').trim().toLowerCase();
+            if (!mode) return;
+            const name = prompt('Herní jméno:'); if (!name) return;
+            const score = parseInt(prompt('Skóre:'), 10); if (!score) return;
+            try { await kApi('flappy_admin', 'create', { mode, name, score }); showToast('Záznam přidán'); await loadFlappyAdmin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('flReset').addEventListener('click', async () => {
+            const m = $k('flMode').value;
+            if (!confirm(`Opravdu smazat všechna skóre (${m ? FL_MODES[m] : 'všechny režimy'})? Nelze vrátit zpět.`)) return;
+            try { await kApi('flappy_admin', 'reset', { mode: m || 'all' }); showToast('Žebříček vynulován'); await loadFlappyAdmin(); } catch (err) { showToast(err.message, 'error'); }
+        });
+        $k('flList').addEventListener('click', async e => {
+            const b = e.target.closest('button[data-fl-a]'); if (!b) return;
+            const id = +b.closest('.k-row').dataset.id, r = flRows.find(x => x.id === id);
+            try {
+                if (b.dataset.flA === 'edit') {
+                    const name = prompt('Herní jméno:', r.name); if (name === null) return;
+                    const score = prompt('Skóre:', r.score); if (score === null) return;
+                    await kApi('flappy_admin', 'update', { id, name, score: parseInt(score, 10) || 0 });
+                } else if (b.dataset.flA === 'del') {
+                    if (!confirm(`Smazat záznam „${r.name}“ (${r.score} b.)?`)) return;
+                    await kApi('flappy_admin', 'delete', { id });
+                }
+                await loadFlappyAdmin();
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+    }
+
+    function showToast(m, t = 'success') { const toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = `<i class="fas ${t === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>${m}`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+    function initEasyMDE() { setTimeout(() => { const ta = document.getElementById('newsBody'); if (ta && !easyMDE) easyMDE = new EasyMDE({ element: ta, toolbar: ['bold', 'italic', 'heading', '|', 'quote', 'unordered-list', 'ordered-list', '|', 'link', 'preview'], spellChecker: false }); }, 500); }
+    
+    function setupEventListeners() {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+            if (btn.dataset.tab === 'appmgmt' && appMgmtReady) loadAppUsers();
+        }));
+        document.querySelectorAll('.mode-card').forEach(btn => btn.addEventListener('click', async () => {
+            if (!selectedTvId) return showToast('Vyberte obrazovku', 'error');
+            const mode = btn.dataset.mode;
+            if (mode === 'custom') document.getElementById('customUrlDiv').classList.toggle('hidden');
+            else await setTvMode(selectedTvId, mode);
+        }));
+        document.getElementById('applyCustomUrlBtn')?.addEventListener('click', async () => {
+            if (!selectedTvId) return showToast('Vyberte obrazovku', 'error');
+            const url = document.getElementById('customUrlInput').value;
+            if (url) { await setTvMode(selectedTvId, 'custom', url); document.getElementById('customUrlDiv').classList.add('hidden'); }
+            else showToast('Zadejte URL', 'error');
+        });
+        document.getElementById('addCustomModeBtn')?.addEventListener('click', async () => {
+            const name = prompt('Název režimu:'), url = prompt('URL adresa:');
+            if (name && url) { await db.collection('modes').add({ name, url, createdBy: currentUser?.email, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); await loadCustomModes(); showToast('Režim vytvořen'); }
+        });
+        document.getElementById('saveMarqueeBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'marqueeText', document.getElementById('marqueeText').value); showToast('Běžící text uložen'); });
+        document.getElementById('saveMemeBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'memeUrl', document.getElementById('memeUrl').value); await updateTvSetting(selectedTvId, 'memeAuthor', document.getElementById('memeOwner').value); showToast('Meme uloženo'); });
+        document.getElementById('deleteMemeBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'memeUrl', ''); await updateTvSetting(selectedTvId, 'memeAuthor', ''); document.getElementById('memeUrl').value = ''; document.getElementById('memeOwner').value = ''; updateMemePreview(); showToast('Meme odstraněno'); });
+        document.getElementById('saveCustomSlideBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'customSlideTitle', document.getElementById('customSlideTitle').value); await updateTvSetting(selectedTvId, 'customSlideImageUrl', document.getElementById('customSlideImageUrl').value); showToast('Vlastní slide uložen'); });
+        document.getElementById('addNewsBtn')?.addEventListener('click', async () => { const title = document.getElementById('newsTitle').value.trim(); let body = document.getElementById('newsBody').value; if (easyMDE) body = easyMDE.value(); const image = document.getElementById('newsImage').value.trim(), type = document.getElementById('newsType').value; if (!title || !body) return showToast('Vyplňte nadpis a text', 'error'); const tvIds = readTvChecks(document.getElementById('newsTvs')); if (tvIds === null) return showToast('Vyberte alespoň jednu televizi', 'error'); await db.collection('news').add({ title, body, image, type, tvIds, timestamp: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('newsTitle').value = ''; if (easyMDE) easyMDE.value(''); document.getElementById('newsImage').value = ''; await loadNews(); showToast('Novinka přidána'); });
+        document.getElementById('createAlbumBtn')?.addEventListener('click', async () => {
+            const name = document.getElementById('newAlbumName').value.trim();
+            if (!name) return showToast('Zadejte název alba', 'error');
+            // Check if album already exists
+            const existing = await db.collection('photos').where('album', '==', name).limit(1).get();
+            if (!existing.empty) return showToast('Album již existuje', 'error');
+            // Create a placeholder doc so album appears in the list
+            await db.collection('photos').add({
+                album: name,
+                url: '',
+                desc: '__album_placeholder__',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            document.getElementById('newAlbumName').value = '';
+            await loadAlbums();
+            showToast('Album "' + name + '" vytvořeno', 'success');
+        });
+        document.getElementById('addPhotoBtn')?.addEventListener('click', async () => { const album = document.getElementById('photoAlbumSelect').value, url = document.getElementById('photoUrl').value.trim(), desc = document.getElementById('photoDesc').value.trim(); if (!album) return showToast('Vyberte album', 'error'); if (!url) return showToast('Zadejte URL obrázku', 'error'); await db.collection('photos').add({ album, url, desc, timestamp: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('photoUrl').value = ''; document.getElementById('photoDesc').value = ''; await loadAlbums(); showToast('Fotka přidána', 'success'); });
+        document.getElementById('createUserBtn')?.addEventListener('click', async () => { const email = document.getElementById('newUserEmail').value.trim(), password = document.getElementById('newUserPassword').value, role = document.getElementById('newUserRole').value; if (!email || !password) return showToast('Vyplňte email a heslo', 'error'); try { const uc = await auth.createUserWithEmailAndPassword(email, password); let mtvs = role === 'admin_hitparada' ? ['hitparada'] : role === 'admin_vratnice' ? ['vratnice'] : role === 'admin_infocentrum' ? ['infocentrum'] : role === 'admin_dm' ? ['domovmladeze'] : ['vratnice','infocentrum','domovmladeze']; await db.collection('users').doc(uc.user.uid).set({ email, role, managedTvs: mtvs, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('newUserEmail').value = ''; document.getElementById('newUserPassword').value = ''; await loadUsers(); showToast('Uživatel vytvořen'); } catch(e) { showToast(e.message, 'error'); } });
+        document.getElementById('nightModeAuto')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'nightMode', 'auto'); await loadTvSettings(selectedTvId); showToast('Noční režim: Automatický'); });
+        document.getElementById('nightModeOn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'nightMode', 'on'); await loadTvSettings(selectedTvId); showToast('Noční režim: Zapnutý'); });
+        document.getElementById('nightModeOff')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'nightMode', 'off'); await loadTvSettings(selectedTvId); showToast('Noční režim: Vypnutý'); });
+        document.getElementById('quoteAutoBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'autoQuote', true); await loadTvSettings(selectedTvId); showToast('Automatické citáty zapnuty'); });
+        document.getElementById('quoteManualBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); await updateTvSetting(selectedTvId, 'autoQuote', false); await loadTvSettings(selectedTvId); showToast('Manuální citáty aktivovány'); });
+        document.getElementById('saveQuoteBtn')?.addEventListener('click', async () => { if (!selectedTvId) return showToast('Vyberte obrazovku', 'error'); const text = document.getElementById('manualQuoteText').value.trim(), author = document.getElementById('manualQuoteAuthor').value.trim(); if (!text) return showToast('Zadejte text citátu', 'error'); await updateTvSetting(selectedTvId, 'manualQuote', { text, author }); showToast('Citát uložen'); });
+        document.getElementById('memeUrl')?.addEventListener('input', updateMemePreview);
+        document.getElementById('customSlideImageUrl')?.addEventListener('input', updateCustomSlidePreview);
+        document.getElementById('refreshTvBtn')?.addEventListener('click', () => { if (selectedTvId) loadTvSettings(selectedTvId); showToast('Data obnovena'); });
+        document.getElementById('logoutBtn')?.addEventListener('click', async () => { await auth.signOut(); window.location.href = 'login.html'; });
+    }
+    
+    auth.onAuthStateChanged(user => { if (user) checkAuth(); else window.location.href = 'login.html'; });
+</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(!q.has('embed'))return;var s=document.createElement('style');s.textContent='.header,.tabs{display:none!important}body{padding-top:0!important;margin-top:0!important}';document.head.appendChild(s);function go(){var b=document.querySelector('.tab-btn[data-tab="'+q.get('tab')+'"]');if(b)b.click()}go();setTimeout(go,500);setTimeout(go,1800)})();</script>
+</body>
+</html>
