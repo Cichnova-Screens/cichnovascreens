@@ -53,16 +53,19 @@ if($op==='central_maintenance_set'){
     $in=json_decode((string)file_get_contents('php://input'),true);
     if(!is_array($in['targets']??null))out(['error'=>'Neplatný výběr.'],400);
     foreach($in['targets'] as $x)if(!is_string($x)||!in_array($x,cs_central_keys(),true))out(['error'=>'Neznámý cíl.'],400);
-    $pdo=db();cs_audit_init($pdo);$pdo->beginTransaction();
+    $pdo=db();
+    // Maintenance must remain recoverable even when the hosting account cannot create the audit table.
+    $audit=true;try{cs_audit_init($pdo);}catch(Throwable $e){$audit=false;error_log('[screens maintenance audit init] '.$e->getMessage());}
     try{
+        $pdo->beginTransaction();
         $pdo->exec("INSERT IGNORE INTO settings (`key`,`value`) VALUES ('cs_central_maintenance','{}')");
         $old=cs_central_state($pdo,true);
         if((int)($in['base']??-1)!==$old['rev']){$pdo->rollBack();out(['error'=>'Stav byl změněn jiným správcem.'],409);}
         $new=['rev'=>$old['rev']+1,'targets'=>array_values(array_intersect(cs_central_keys(),$in['targets']))];
         kv_set('cs_central_maintenance',cs_audit_json($new));
-        cs_audit_write($pdo,'central_maintenance','targets: '.implode(',',$new['targets']),null,null);
-        $pdo->commit();out($new);
-    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();out(['error'=>'Uložení údržby selhalo.'],500);}
+        if($audit){try{cs_audit_write($pdo,'central_maintenance',count($new['targets'])?'maintenance on ('.count($new['targets']).')':'maintenance off',null,$new);}catch(Throwable $e){$audit=false;error_log('[screens maintenance audit write] '.$e->getMessage());}}
+        $pdo->commit();$new['audit_logged']=$audit;out($new);
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();error_log('[screens maintenance save] '.$e->getMessage());out(['error'=>'Uložení údržby selhalo. Zkontrolujte PHP error log a oprávnění databáze k tabulce settings.'],500);}
 }
 $central=cs_central_state(db());
 if(in_array('admin',$central['targets'],true) && (in_array($op,['state','save','upload','lite','lite_set','modes','panelsave','prezsave','dodsave','history','restore'],true)||($op==='poll'&&($_GET['full']??'')==='1'))){

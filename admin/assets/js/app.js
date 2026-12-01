@@ -1407,10 +1407,10 @@
       '<div class="field" style="margin-top:12px"><label for="ue-mail">E-mail</label><input class="input" id="ue-mail" type="email" autocomplete="off"' + (isNew ? "" : " readonly") + "></div>" +
       '<div class="field" style="margin-top:12px"><label for="ue-name">Jméno</label><input class="input" id="ue-name" maxlength="80"' + (isNew || main || self ? "" : " readonly") + "></div>" +
       (isNew ? '<div class="field" style="margin-top:12px"><label for="ue-pass">Heslo (min. 8 znaků)</label><input class="input" id="ue-pass" type="password" autocomplete="new-password"></div>' : "") +
-      '<div class="field" style="margin-top:12px"><label for="ue-role">Role</label><select class="select" id="ue-role"><option value="admin">Správce (jen vybrané obrazovky)</option><option value="superadmin">SuperAdmin (vše)</option><option value="superadmin_developer">SuperAdmin – Developer</option></select></div>' +
+      '<div class="field" style="margin-top:12px"><label for="ue-role">Role</label><select class="select" id="ue-role"><option value="admin">Správce (jen vybrané obrazovky)</option><option value="superadmin">SuperAdmin (vše)</option></select></div>' +
       '<div class="field" id="ue-devs-wrap" style="margin-top:12px"><label>Smí spravovat</label><div class="days" id="ue-devs" style="gap:10px"></div></div>' +
       '<div class="row" style="justify-content:space-between;gap:8px;margin-top:18px"><div>' +
-      (isNew || self || (u.developer && !me.main) ? "" : '<button class="btn is-ghost" type="button" id="ue-rm" style="color:#dc2626">Smazat účet</button>') +
+      (isNew || self || u.developer ? "" : '<button class="btn is-ghost" type="button" id="ue-rm" style="color:#dc2626">Smazat účet</button>') +
       '</div><div class="row" style="gap:8px"><button class="btn" type="button" id="ue-x">Zavřít</button><button class="btn is-primary" type="button" id="ue-ok">' + (isNew ? "Vytvořit" : "Uložit") + "</button></div></div></div>";
     document.body.appendChild(m);
     var $m = function (s) { return m.querySelector(s); };
@@ -1420,9 +1420,9 @@
     m.addEventListener("click", function (e) { if (e.target === m) close(); });
     $m("#ue-mail").value = isNew ? "" : u.email;
     $m("#ue-name").value = isNew ? "" : (u.label || "");
-    $m("#ue-role").value = isNew ? "admin" : (u.developer || u.role === "superadmin_developer" ? "superadmin_developer" : u.role === "superadmin" ? "superadmin" : "admin");
+    $m("#ue-role").value = isNew ? "admin" : (u.developer || u.role === "superadmin_developer" || u.role === "superadmin" ? "superadmin" : "admin");
     if (!isNew) paintAvatar($m("#ue-av"), u.avatar, label);
-    if (!me.role || me.role !== "superadmin" || (!isNew && (u.developer || u.role==="superadmin_developer") && (!me.main || self))) { $m("#ue-role").disabled = true; } if(!me.main){var opt=$m("#ue-role").querySelector('option[value="superadmin_developer"]');if(opt)opt.disabled=true;}
+    if (!me.role || me.role !== "superadmin" || (!isNew && u.developer)) { $m("#ue-role").disabled = true; }
     var DEVS = [["kiosk", "Kiosek"], ["hitparada", "HitParáda"], ["vratnice", "TV Vrátnice"], ["infocentrum", "TV Infocentrum"], ["domovmladeze", "TV Domov mládeže"]];
     var have = isNew ? [] : (u.devices || []);
     $m("#ue-devs").innerHTML = DEVS.map(function (d) {
