@@ -9,7 +9,8 @@ const MAX_UPLOAD = 25 * 1024 * 1024;
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 require_once __DIR__ . '/../kiosk/db.php';
-require_once __DIR__ . '/../shared/audit.php';   // ukládání do databáze (tabulka settings) – žádná práva na složky nejsou potřeba
+require_once __DIR__ . '/../shared/audit.php';
+require_once __DIR__ . '/../shared/central-maintenance.php';   // ukládání do databáze (tabulka settings) – žádná práva na složky nejsou potřeba
 $DIR = __DIR__ . '/data'; $LEGACY = $DIR . '/state.json';
 @mkdir(__DIR__ . '/media', 0775, true);
 function kv_get(string $k): ?string { $q = db()->prepare('SELECT `value` FROM settings WHERE `key` = ?'); $q->execute([$k]); $v = $q->fetchColumn(); return $v === false ? null : (string)$v; }
@@ -41,6 +42,32 @@ function load_state(): array {
     return is_array($j) && isset($j['rev']) ? $j : ['rev' => 0, 'state' => null];
 }
 $op = $_GET['op'] ?? '';
+if($op==='central_maintenance'){
+    if($_SERVER['REQUEST_METHOD']!=='GET')out(['error'=>'Neplatná metoda.'],405);
+    out(cs_central_state(db()));
+}
+if($op==='central_maintenance_set'){
+    if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Neplatná metoda.'],405);
+    if(!is_admin()||!cs_developer(db()))out(['error'=>'Pouze SuperAdmin – Developer.'],403);
+    if(($_SERVER['HTTP_X_REQUESTED_WITH']??'')!=='screens')out(['error'=>'Chybí hlavička požadavku.'],403);
+    $in=json_decode((string)file_get_contents('php://input'),true);
+    if(!is_array($in['targets']??null))out(['error'=>'Neplatný výběr.'],400);
+    foreach($in['targets'] as $x)if(!is_string($x)||!in_array($x,cs_central_keys(),true))out(['error'=>'Neznámý cíl.'],400);
+    $pdo=db();cs_audit_init($pdo);$pdo->beginTransaction();
+    try{
+        $pdo->exec("INSERT IGNORE INTO settings (`key`,`value`) VALUES ('cs_central_maintenance','{}')");
+        $old=cs_central_state($pdo,true);
+        if((int)($in['base']??-1)!==$old['rev']){$pdo->rollBack();out(['error'=>'Stav byl změněn jiným správcem.'],409);}
+        $new=['rev'=>$old['rev']+1,'targets'=>array_values(array_intersect(cs_central_keys(),$in['targets']))];
+        kv_set('cs_central_maintenance',cs_audit_json($new));
+        cs_audit_write($pdo,'central_maintenance','targets: '.implode(',',$new['targets']),null,null);
+        $pdo->commit();out($new);
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();out(['error'=>'Uložení údržby selhalo.'],500);}
+}
+$central=cs_central_state(db());
+if(in_array('admin',$central['targets'],true) && (in_array($op,['state','save','upload','lite','lite_set','modes','panelsave','prezsave','dodsave','history','restore'],true)||($op==='poll'&&($_GET['full']??'')==='1'))){
+    if(!is_admin()||!cs_developer(db()))out(['error'=>'Administrace je v režimu údržby.'],503);
+}
 $cur = load_state();
 if ($op === 'history' || $op === 'restore') {
     if(!is_admin())out(['error'=>'Přihlaste se.'],401);
@@ -84,7 +111,7 @@ if ($op === 'poll') {                       // přehrávač i admin: jen rev + s
         } catch (Throwable $e) {}
     }
     $res = ['rev' => $cur['rev'], 'now' => time()];
-    if ($s !== '') { try { $mm = json_decode((string)kv_get('screen_maint'), true); $res['maint'] = !empty($mm[$s]) ? 1 : 0; } catch (Throwable $e) {} }   // servisní menu: režim údržby obrazovky
+    if ($s !== '') { try { $mm = json_decode((string)kv_get('screen_maint'), true); $res['maint'] = (!empty($mm[$s]) || in_array($s,$central['targets'],true)) ? 1 : 0; } catch (Throwable $e) {} }   // servisní menu: režim údržby obrazovky
     if ($adminView) $res['status'] = json_decode((string)kv_get('screens_status'), true) ?: new stdClass();
     if ($since !== $cur['rev'] && $cur['state']) {
         $S = $cur['state'];
@@ -194,7 +221,7 @@ if ($op === 'lite') {
     $mm = json_decode((string)kv_get('screen_maint'), true); if (!is_array($mm)) $mm = [];
     $st = json_decode((string)kv_get('screens_status'), true); if (!is_array($st)) $st = [];
     $scr = []; foreach ($S['scr'] ?? [] as $x) { $id = (string)($x['id'] ?? ''); $seen = (int)($st[$id]['seen'] ?? 0);
-        $scr[] = ['id' => $id, 'name' => (string)($x['name'] ?? $id), 'type' => (string)($x['type'] ?? 'tv'), 'ori' => (string)($x['ori'] ?? 'land'), 'pl' => (string)($x['pl'] ?? ''), 'online' => $seen > 0 && time() - $seen < 30, 'maint' => !empty($mm[$id])]; }
+        $scr[] = ['id' => $id, 'name' => (string)($x['name'] ?? $id), 'type' => (string)($x['type'] ?? 'tv'), 'ori' => (string)($x['ori'] ?? 'land'), 'pl' => (string)($x['pl'] ?? ''), 'online' => $seen > 0 && time() - $seen < 30, 'maint' => (!empty($mm[$id]) || in_array($id,$central['targets'],true))]; }
     $lists = []; foreach ($S['lists'] ?? [] as $l) $lists[] = ['id' => (string)($l['id'] ?? ''), 'name' => (string)($l['name'] ?? $l['id'] ?? ''), 'ori' => (string)($l['ori'] ?? 'land'), 'pub' => !empty($l['pub']), 'panel' => (string)($l['panel'] ?? '')];
     $em = is_array($S['em'] ?? null) ? $S['em'] : []; 
     out(['rev' => $cur['rev'], 'em' => ['on' => !empty($em['on']), 'title' => (string)($em['title'] ?? '')], 'screens' => $scr, 'lists' => $lists]);

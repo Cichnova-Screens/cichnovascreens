@@ -1110,7 +1110,7 @@
   /* ------------------------------------------------------------------------
      Přihlášený uživatel
      ------------------------------------------------------------------------ */
-  var ROLE_LABELS = { superadmin: "Správce systému", admin: "Správce", editor: "Editor obsahu" };
+  var ROLE_LABELS = { superadmin: "SuperAdmin", superadmin_developer: "SuperAdmin – Developer", admin: "Správce", editor: "Editor obsahu" };
 
   function initialsOf(text) {
     var words = String(text || "").replace(/[._\-]+/g, " ").split(/\s+/).filter(Boolean);
@@ -1140,7 +1140,7 @@
     var values = {
       name: label,
       email: email,
-      role: me.main ? "Hlavní správce" : (ROLE_LABELS[me.role] || "Přihlášený uživatel"),
+      role: me.developer ? "SuperAdmin – Developer" : me.main ? "Hlavní správce" : (ROLE_LABELS[me.role] || "Přihlášený uživatel"),
       access: devices.length ? devices.join(", ") : "všechny obrazovky"
     };
     Object.keys(values).forEach(function (key) {
@@ -1407,7 +1407,7 @@
       '<div class="field" style="margin-top:12px"><label for="ue-mail">E-mail</label><input class="input" id="ue-mail" type="email" autocomplete="off"' + (isNew ? "" : " readonly") + "></div>" +
       '<div class="field" style="margin-top:12px"><label for="ue-name">Jméno</label><input class="input" id="ue-name" maxlength="80"' + (isNew || main || self ? "" : " readonly") + "></div>" +
       (isNew ? '<div class="field" style="margin-top:12px"><label for="ue-pass">Heslo (min. 8 znaků)</label><input class="input" id="ue-pass" type="password" autocomplete="new-password"></div>' : "") +
-      '<div class="field" style="margin-top:12px"><label for="ue-role">Role</label><select class="select" id="ue-role"><option value="admin">Správce (jen vybrané obrazovky)</option><option value="superadmin">Správce systému (vše)</option></select></div>' +
+      '<div class="field" style="margin-top:12px"><label for="ue-role">Role</label><select class="select" id="ue-role"><option value="admin">Správce (jen vybrané obrazovky)</option><option value="superadmin">SuperAdmin (vše)</option><option value="superadmin_developer">SuperAdmin – Developer</option></select></div>' +
       '<div class="field" id="ue-devs-wrap" style="margin-top:12px"><label>Smí spravovat</label><div class="days" id="ue-devs" style="gap:10px"></div></div>' +
       '<div class="row" style="justify-content:space-between;gap:8px;margin-top:18px"><div>' +
       (isNew || self ? "" : '<button class="btn is-ghost" type="button" id="ue-rm" style="color:#dc2626">Smazat účet</button>') +
@@ -1420,15 +1420,15 @@
     m.addEventListener("click", function (e) { if (e.target === m) close(); });
     $m("#ue-mail").value = isNew ? "" : u.email;
     $m("#ue-name").value = isNew ? "" : (u.label || "");
-    $m("#ue-role").value = isNew ? "admin" : (u.role === "superadmin" ? "superadmin" : "admin");
+    $m("#ue-role").value = isNew ? "admin" : (u.developer || u.role === "superadmin_developer" ? "superadmin_developer" : u.role === "superadmin" ? "superadmin" : "admin");
     if (!isNew) paintAvatar($m("#ue-av"), u.avatar, label);
-    if (!me.role || me.role !== "superadmin") { $m("#ue-role").disabled = true; }
+    if (!me.role || me.role !== "superadmin" || (!isNew && (u.developer || u.role==="superadmin_developer") && (!me.main || self))) { $m("#ue-role").disabled = true; } if(!me.main){var opt=$m("#ue-role").querySelector('option[value="superadmin_developer"]');if(opt)opt.disabled=true;}
     var DEVS = [["kiosk", "Kiosek"], ["hitparada", "HitParáda"], ["vratnice", "TV Vrátnice"], ["infocentrum", "TV Infocentrum"], ["domovmladeze", "TV Domov mládeže"]];
     var have = isNew ? [] : (u.devices || []);
     $m("#ue-devs").innerHTML = DEVS.map(function (d) {
       return '<label><input type="checkbox" value="' + d[0] + '"' + (have.indexOf(d[0]) >= 0 ? " checked" : "") + "> " + d[1] + "</label>";
     }).join("");
-    function syncRole() { $m("#ue-devs-wrap").style.display = $m("#ue-role").value === "superadmin" ? "none" : ""; }
+    function syncRole() { $m("#ue-devs-wrap").style.display = ["superadmin","superadmin_developer"].includes($m("#ue-role").value) ? "none" : ""; }
     $m("#ue-role").onchange = syncRole; syncRole();
     function devs() { return [].slice.call(m.querySelectorAll("#ue-devs input:checked")).map(function (x) { return x.value; }); }
     if (!isNew && main) {
@@ -1457,7 +1457,7 @@
       } else {
         p = Promise.resolve();
         if (main || self) p = p.then(function () { return apiPost(PROFILE_API + "&op=update", { id: u.id, label: $m("#ue-name").value }); });
-        if (me.role === "superadmin") p = p.then(function () { return apiPost(base + "&op=update_access", { id: u.id, role: $m("#ue-role").value, devices: devs() }); });
+        if (me.role === "superadmin" && !$m("#ue-role").disabled) p = p.then(function () { return apiPost(base + "&op=update_access", { id: u.id, role: $m("#ue-role").value, devices: devs() }); });
       }
       p.then(function () { changed = true; toastMsg(isNew ? "Uživatel vytvořen." : "Uloženo.", "ok"); close(); })
         .catch(function (e) { toastMsg(e.message, "err"); });
@@ -1484,7 +1484,7 @@
 
     var count = $("#users-count");
     if (count) {
-      var admins = list.filter(function (u) { return u.role === "superadmin" || u.role === "admin"; }).length;
+      var admins = list.filter(function (u) { return u.role === "superadmin" || u.role === "superadmin_developer" || u.role === "admin"; }).length;
       count.textContent = list.length + " " + (list.length === 1 ? "účet" : list.length < 5 ? "účty" : "účtů") +
         " · " + admins + " " + (admins === 1 ? "správce" : admins < 5 ? "správci" : "správců");
     }
@@ -1498,8 +1498,8 @@
       var email = u.email || "";
       var label = u.label || u.name || email.split("@")[0];
       var devices = u.devices || [];
-      var role = ROLE_LABELS[u.role] || u.role || "—";
-      var isAdmin = u.role === "superadmin" || u.role === "admin";
+      var role = u.developer ? "SuperAdmin – Developer" : ROLE_LABELS[u.role] || u.role || "—";
+      var isAdmin = u.role === "superadmin" || u.role === "superadmin_developer" || u.role === "admin";
       var access = devices.length
         ? devices.map(function (d) { return esc(d); }).join(", ")
         : '<span class="badge is-outline">všechny obrazovky</span>';

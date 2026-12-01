@@ -20,7 +20,7 @@ function cs_audit_diff(array $before,array $after): array {
     return [$b,$a];
 }
 function cs_audit_setting(PDO $pdo,string $key): ?string { $q=$pdo->prepare('SELECT `value` FROM settings WHERE `key`=? FOR UPDATE');$q->execute([$key]);$v=$q->fetchColumn();return $v===false?null:(string)$v; }
-function cs_audit_super(PDO $pdo): bool { $q=$pdo->prepare('SELECT role FROM admin_users WHERE id=?');$q->execute([(int)($_SESSION['admin_user_id']??0)]);return $q->fetchColumn()==='superadmin'; }
+function cs_audit_super(PDO $pdo): bool { $q=$pdo->prepare('SELECT role FROM admin_users WHERE id=?');$q->execute([(int)($_SESSION['admin_user_id']??0)]);return in_array($q->fetchColumn(),['superadmin','superadmin_developer'],true); }
 function cs_audit_restore(PDO $pdo,int $id): void {
     $pdo->beginTransaction();
     try {

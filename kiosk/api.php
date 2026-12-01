@@ -53,6 +53,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/../shared/audit.php';
+require_once __DIR__ . '/../shared/central-maintenance.php';
 
 /* CORS: administrace (cichnovabrno.papousek.eu) a televize volají toto API z jiné subdomény.
    Povolené jsou jen tyto původy; session cookie (SameSite=Lax) putuje v rámci stejného webu papousek.eu. */
@@ -135,12 +136,12 @@ function current_perms(PDO $pdo): array {
     $row = $stmt->fetch();
     $role = $row ? (string)$row['role'] : '';
     $devs = [];
-    if ($row && $role !== 'superadmin') {
+    if ($row && !cs_super_role($role)) {
         $s = $pdo->prepare('SELECT device_id FROM user_devices WHERE user_id = ?');
         $s->execute([$uid]);
         $devs = array_column($s->fetchAll(), 'device_id');
     }
-    return $p = ['role' => $role, 'super' => $role === 'superadmin', 'devices' => $devs];
+    return $p = ['role' => cs_super_role($role)?'superadmin':$role, 'super' => cs_super_role($role), 'devices' => $devs];
 }
 /* Hlavní správce (MAIN_ADMIN_EMAIL) smí upravovat profily, fotky, úkoly, poznámky a oznámení ostatních. */
 function is_main_admin(PDO $pdo): bool {
@@ -350,6 +351,9 @@ $resource = $_GET['resource'] ?? '';
 $op = $_GET['op'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 $pdo = db();
+$central=cs_central_state($pdo);
+if($resource==='app' && in_array('app',$central['targets'],true))fail('Aplikace je v režimu údržby.',503);
+if(in_array('admin',$central['targets'],true)&&in_array($resource,['users','invites','diag','app_users','settings','tiles','cards','contacts','teachers','modes','mode_buttons','kiosk_pin','flappy_admin','hitparada_admin','tvs','tv_modes','news','photos','profile','notifs','notes'],true)&&!cs_developer($pdo))fail('Administrace je v režimu údržby.',503);
 
 /* Samoopravná kontrola schématu: když v databázi chybí tabulka (user_devices, trusted_devices) nebo sloupce pozvánek,
    dotvoří se hned (jednou za relaci), ne až po ručním "Opravit databázi". */
@@ -676,6 +680,7 @@ if ($resource === 'auth') {
                  'id' => $pm ? (int)$_SESSION['admin_user_id'] : null, 'email' => $meEmail,
                  'avatar' => $pm ? avatar_url((int)$_SESSION['admin_user_id'], $meAv) : '',
                  'main' => $pm ? is_main_admin($pdo) : false,
+                 'developer' => $pm ? cs_developer($pdo) : false,
                  'role' => $pm['role'] ?? null, 'devices' => $pm['devices'] ?? []]);
     }
     /* První spuštění: dokud neexistuje žádný účet, lze založit ten první přímo v administraci. */
@@ -1659,7 +1664,7 @@ if ($resource === 'users') {
         foreach ($pdo->query('SELECT user_id, device_id FROM user_devices')->fetchAll() as $ud) $map[(int)$ud['user_id']][] = $ud['device_id'];
         $avs = [];
         foreach ($pdo->query('SELECT id, avatar FROM admin_users')->fetchAll() as $ar) $avs[(int)$ar['id']] = (string)$ar['avatar'];
-        foreach ($rows as &$u) { $u['devices'] = $map[(int)$u['id']] ?? []; $u['avatar'] = avatar_url((int)$u['id'], $avs[(int)$u['id']] ?? ''); }
+        foreach ($rows as &$u) { $u['developer']=cs_developer($pdo,(int)$u['id']); $u['devices'] = $map[(int)$u['id']] ?? []; $u['avatar'] = avatar_url((int)$u['id'], $avs[(int)$u['id']] ?? ''); }
         unset($u);
         respond($rows);
     }
@@ -1673,7 +1678,9 @@ if ($resource === 'users') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         try {
             $stmt = $pdo->prepare('INSERT INTO admin_users (email, password_hash, label, role) VALUES (?, ?, ?, ?)');
-            $stmt->execute([$email, $hash, $label, user_role_field($d)]);
+            $newRole=user_role_field($d);
+            if(($d['role']??'')==='superadmin_developer'){if(!is_main_admin($pdo)||!cs_developer($pdo))fail('Vývojářskou roli smí přidělit jen hlavní správce.',403);$newRole='superadmin_developer';}
+            $stmt->execute([$email, $hash, $label, $newRole]);
         } catch (PDOException $e) {
             fail('Tento e-mail už je zaregistrovaný.');
         }
@@ -1686,8 +1693,11 @@ if ($resource === 'users') {
         $id = int_field($d, 'id');
         if (!$id) fail('Chybí id.');
         $role = user_role_field($d);
-        if ($role !== 'superadmin') {
-            $left = $pdo->prepare("SELECT COUNT(*) FROM admin_users WHERE role = 'superadmin' AND id <> ?");
+        $main=is_main_admin($pdo)&&cs_developer($pdo);
+        if(($d['role']??'')==='superadmin_developer'){if(!$main)fail('Vývojářskou roli smí přidělit jen hlavní správce.',403);$role='superadmin_developer';}
+        if(cs_developer($pdo,$id)&&(!$main||$id===(int)$_SESSION['admin_user_id']))fail('Tento vývojářský účet nelze touto cestou změnit.',403);
+        if (!cs_super_role($role)) {
+            $left = $pdo->prepare("SELECT COUNT(*) FROM admin_users WHERE role IN ('superadmin','superadmin_developer') AND id <> ?");
             $left->execute([$id]);
             if ((int)$left->fetchColumn() === 0) fail('Musí zůstat alespoň jeden superadmin.');
         }
@@ -1698,6 +1708,7 @@ if ($resource === 'users') {
     if ($op === 'delete' && $method === 'POST') {
         $d = input();
         $id = int_field($d, 'id');
+        if(cs_developer($pdo,$id)&&(!is_main_admin($pdo)||!cs_developer($pdo)||$id===(int)$_SESSION['admin_user_id']))fail('Tento vývojářský účet nelze smazat.',403);
         // nesmí smazat posledního zbývajícího uživatele (aby se admin nezamkl ven)
         $countStmt = $pdo->query('SELECT COUNT(*) c FROM admin_users');
         $count = (int)$countStmt->fetch()['c'];
@@ -1723,6 +1734,7 @@ if ($resource === 'settings') {
     }
     if ($op === 'update' && $method === 'POST') {
         $d = input();
+        foreach(array_keys($d) as $key)if(!preg_match('/^[a-zA-Z0-9_-]+$/D',(string)$key)||strtolower((string)$key)==='cs_central_maintenance')fail('Tento klíč nelze měnit přes obecné nastavení.',403);
         $stmt = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
         foreach ($d as $key => $value) {
             $stmt->execute([(string)$key, is_string($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE)]);

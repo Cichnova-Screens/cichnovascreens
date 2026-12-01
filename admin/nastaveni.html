@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/modules.css">
 <script>
 /* Motiv se nastaví dřív, než se vykreslí stránka – žádné blikání. */
 (function () {
@@ -213,6 +213,7 @@
 
 <div class="grid grid-main">
   <div class="stack">
+    <section class="card" id="central-maint" hidden><div class="card-head"><div><h2 class="card-title">Centrální režim údržby</h2><p class="card-sub">SuperAdmin – Developer · pozastavení vybraných částí systému.</p></div><span class="badge is-outline" id="central-maint-state">Načítám…</span></div><p class="hint" id="central-maint-summary"></p><div class="row"><button class="btn is-primary" type="button" id="central-maint-open">Aktivovat režim údržby</button><button class="btn" type="button" id="central-maint-off" hidden>Ukončit centrální údržbu</button></div><form id="central-maint-form" hidden><div class="cs-maint-targets" id="central-maint-targets"></div><p class="hint">Administrace zůstane dostupná vývojářům pro obnovení provozu. Ostatní lokální režimy údržby se nemění.</p><div class="row" style="margin-top:12px"><button type="button" class="btn" id="central-maint-all">Vybrat vše</button><button type="button" class="btn" id="central-maint-none">Zrušit výběr</button><button type="submit" class="btn is-primary">Potvrdit údržbu</button></div></form><p id="central-maint-message" role="status" style="margin-top:10px"></p></section>
     <section class="card" aria-labelledby="set-emergency">
       <div class="card-head">
         <div>
@@ -282,10 +283,10 @@
       <div class="card-head">
         <div>
           <h2 class="card-title">Co je režim údržby</h2>
-          <p class="card-sub">Bílá obrazovka místo obsahu.</p>
+          <p class="card-sub">Servisní obrazovka místo obsahu.</p>
         </div>
       </div>
-      <p style="font-size:13px;color:var(--text-muted)">Když je údržba zapnutá, přehrávač na obrazovce nic nezobrazuje – na dálku to vypadá jako bílá plocha. Používá se při servisu nebo když potřebujete obrazovku „vypnout“, ale nechcete odpojit počítač.</p>
+      <p style="font-size:13px;color:var(--text-muted)">Když je údržba zapnutá, vybrané zařízení zobrazí servisní obrazovku místo běžného obsahu. Používá se při servisu nebo když potřebujete obrazovku „vypnout“, ale nechcete odpojit počítač.</p>
       <p style="font-size:13px;color:var(--text-muted);margin-top:10px">Pokud je některá obrazovka bílá a v přehledu má štítek <span class="badge is-warn"><i class="dot"></i>údržba</span>, stačí ji tady nebo v Obrazovkách vypnout.</p>
     </section>
 
@@ -321,5 +322,5 @@
 
 <script src="assets/js/demo-data.js"></script>
 <script src="assets/js/app.js"></script>
-</body>
+<script src="assets/js/central-maintenance.js"></script></body>
 </html>
