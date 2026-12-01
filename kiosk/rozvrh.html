@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rozvrh – Čichnova</title>
+<style>
+:root{--orange:#ED6B06;--blue:#00A0DD;--cyan:#00C8D2;}
+*{box-sizing:border-box;}
+html,body{margin:0;min-height:100%;}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e2e8f0;
+  background:linear-gradient(135deg,#0a0a2a 0%,#1a1a3a 100%) fixed;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+body::before{content:'';position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at 20% 30%,rgba(237,107,6,.28) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 60%,rgba(0,160,221,.28) 0%,transparent 50%),
+             radial-gradient(ellipse at 50% 85%,rgba(0,200,210,.18) 0%,transparent 60%);}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 40px;}
+.eyebrow{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+h1{margin:4px 0 6px;font-size:34px;font-weight:800;color:#fff;}
+.sub{margin:0 0 22px;color:#94a3b8;font-size:14.5px;}
+.panel{background:rgba(20,20,50,.6);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:24px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+
+.rz-types{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.rz-type{display:flex;flex-direction:column;align-items:center;gap:14px;padding:38px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:800;font-size:19px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;}
+.rz-type .ic{font-size:38px;line-height:1;}
+.rz-type:hover{border-color:rgba(237,107,6,.5);}
+.rz-type:active{transform:scale(.96);}
+.rz-last{display:flex;margin:0 0 16px;}
+.rz-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.rz-title{flex:1;min-width:140px;margin:0;font-size:20px;font-weight:800;color:#fff;}
+.rz-back,.rz-week{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;font-family:inherit;font-weight:800;font-size:13px;padding:11px 18px;border-radius:24px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;}
+.rz-back:active,.rz-week:active{transform:scale(.95);}
+.rz-weeks{display:flex;gap:8px;flex-wrap:wrap;}
+.rz-week.active{background:linear-gradient(135deg,var(--orange),#ff8c3d);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(237,107,6,.3);}
+.search-input{width:100%;padding:16px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:15px;font-family:inherit;font-weight:600;margin:0 0 16px;}
+.search-input::placeholder{color:#64748b;font-weight:500;}
+.search-input:focus{outline:none;border-color:var(--orange);background:rgba(255,255,255,.08);}
+.rz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.rz-pick{min-height:58px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:transform .12s ease,border-color .12s ease;}
+.rz-pick:hover{border-color:rgba(237,107,6,.5);}
+.rz-pick:active{transform:scale(.96);}
+
+.rz-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.rz-table{width:100%;min-width:680px;border-collapse:separate;border-spacing:4px;table-layout:fixed;}
+.rz-table th{color:#cbd5e1;font-size:13.5px;font-weight:800;padding:8px 4px;text-align:center;}
+.rz-table th.today{color:var(--orange);}
+.rz-date{color:#64748b;font-size:11px;font-weight:600;}
+.rz-table th.rz-hcell,.rz-table td.rz-hcell{width:64px;text-align:center;color:#94a3b8;font-size:10.5px;font-weight:600;vertical-align:middle;}
+.rz-hcell b{display:block;color:#fff;font-size:16px;font-weight:800;}
+.rz-cell{vertical-align:top;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 7px;height:62px;overflow:hidden;}
+.rz-cell.today{background:rgba(237,107,6,.08);border-color:rgba(237,107,6,.25);}
+.rz-cell.off{text-align:center;vertical-align:middle;color:#94a3b8;font-weight:700;font-size:13px;}
+.rz-cell.off .ic{display:block;font-size:22px;margin-bottom:8px;}
+.rz-les + .rz-les{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.14);}
+.rz-sub{font-weight:800;color:#fff;font-size:13px;line-height:1.2;}
+.rz-meta{color:#94a3b8;font-size:10.5px;line-height:1.3;margin-top:2px;}
+.rz-chg{color:#ffa565;font-size:10.5px;font-weight:700;margin-top:2px;}
+.rz-les.chg .rz-sub{color:#ffa565;}
+.rz-les.rem .rz-sub{text-decoration:line-through;color:#f87171;}
+
+.msg{text-align:center;padding:34px 24px;color:#94a3b8;font-size:14px;line-height:1.5;}
+.msg .ic{font-size:28px;display:block;margin-bottom:12px;}
+.retry{margin-left:10px;background:linear-gradient(135deg,var(--orange),#ff8c3d);border:none;color:#fff;font-weight:800;font-size:12.5px;padding:8px 16px;border-radius:20px;cursor:pointer;font-family:inherit;}
+.retry:active{transform:scale(.95);}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid rgba(255,255,255,.18);border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite;margin-bottom:12px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+@media (max-width:700px){
+  .wrap{padding:16px 12px 32px;} h1{font-size:26px;} .panel{padding:16px;border-radius:18px;}
+  .rz-types{grid-template-columns:1fr;} .rz-type{flex-direction:row;padding:20px;justify-content:flex-start;}
+  .rz-toolbar{gap:8px;} .rz-title{flex-basis:100%;order:-1;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Kdy a kde se učí</div>
+  <h1>Rozvrh</h1>
+  <p class="sub" id="sub">Vyberte, jaký rozvrh chcete zobrazit.</p>
+  <div class="panel" id="body"></div>
+</div>
+
+<script>
+/* ============================================================
+   NASTAVENÍ
+   RZ_API = adresa rozvrh.php. Když je tento soubor ve stejné složce jako rozvrh.php, nech 'rozvrh.php'.
+   Jinak dej celou adresu (např. 'https://cichnovainfo.papousek.eu/rozvrh.php') – server pak musí povolit CORS.
+   ============================================================ */
+const RZ_API  = 'rozvrh.php';
+const RZ_BAKA = 'https://bakaweb.cichnovabrno.cz/Timetable/Public';   // oficiální rozvrh Bakalářů (záložní odkaz)
+
+const TYPES = [
+  {key:'Class',   label:'Třída',  icon:'👥',    listKey:'classes',  hint:'Vyberte třídu.'},
+  {key:'Teacher', label:'Učitel', icon:'🧑‍🏫', listKey:'teachers', hint:'Vyberte učitele.'},
+  {key:'Room',    label:'Učebna', icon:'🚪',    listKey:'rooms',    hint:'Vyberte učebnu.'}
+];
+const WEEKS = [{key:'Actual',label:'Tento týden'},{key:'Next',label:'Příští týden'},{key:'Permanent',label:'Stálý rozvrh'}];
+
+const st = {step:'type', type:null, item:null, week:'Actual', lists:null, listsAt:0, req:0};
+const $body = document.getElementById('body'), $sub = document.getElementById('sub');
+const LS = 'rozvrh_last';
+
+const esc  = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const typeInfo = () => TYPES.find(t => t.key === st.type);
+const officialUrl = t => RZ_BAKA + '/' + st.week + '/' + t.key + '/' + encodeURIComponent(st.item.id);
+
+function loadLast(){ try{ const j = JSON.parse(localStorage.getItem(LS) || 'null'); return j && j.type && j.id ? j : null; }catch(e){ return null; } }
+function saveLast(){ try{ localStorage.setItem(LS, JSON.stringify({type:st.type, id:st.item.id, name:st.item.name})); }catch(e){} }
+
+function msg(icon, text, retry){
+  return '<div class="msg"><span class="ic">' + icon + '</span>' + esc(text) +
+    (retry ? '<button type="button" class="retry" data-retry="' + retry + '">Zkusit znovu</button>' : '') + '</div>';
+}
+function loading(text){ return '<div class="msg"><span class="spin"></span><br>' + esc(text) + '</div>'; }
+
+function render(){
+  st.req++;
+  if(st.step === 'type'){
+    $sub.textContent = 'Vyberte, jaký rozvrh chcete zobrazit.';
+    const last = loadLast(), lt = last && TYPES.find(t => t.key === last.type);
+    $body.innerHTML =
+      (lt ? '<div class="rz-last"><button type="button" class="rz-week" data-last="1">' + lt.icon + ' Naposledy: ' + esc(lt.label) + ' ' + esc(last.name) + '</button></div>' : '') +
+      '<div class="rz-types">' + TYPES.map(t =>
+        '<button type="button" class="rz-type" data-type="' + t.key + '"><span class="ic">' + t.icon + '</span>' + t.label + '</button>').join('') + '</div>';
+    return;
+  }
+  const t = typeInfo();
+  if(st.step === 'list'){ $sub.textContent = t.hint; renderList(t); }
+  else { $sub.textContent = 'Rozvrh můžete přepínat mezi týdny.'; renderView(t); }
+}
+
+async function getLists(){
+  if(st.lists && Date.now() - st.listsAt < 30*60*1000) return st.lists;
+  const res = await fetch(RZ_API + '?action=list', {cache:'no-store'});
+  const data = await res.json();
+  if(!data || !data.ok) throw new Error((data && data.error) || 'Seznam se nepodařilo načíst.');
+  st.lists = data; st.listsAt = Date.now();
+  return data;
+}
+
+async function renderList(t){
+  const my = st.req;
+  $body.innerHTML = loading('Načítám seznam…');
+  const back = '<div class="rz-toolbar"><button type="button" class="rz-back" data-back="type">← Zpět</button></div>';
+  try{
+    const lists = await getLists();
+    if(my !== st.req) return;
+    const items = lists[t.listKey] || [];
+    if(!items.length) throw new Error('Seznam je prázdný.');
+    $body.innerHTML = back +
+      (items.length > 16 ? '<input type="text" id="search" class="search-input" placeholder="Hledat…" autocomplete="off">' : '') +
+      '<div class="rz-grid" id="grid"></div>';
+    const grid = document.getElementById('grid');
+    const fill = q => {
+      const n = norm(q).trim();
+      const f = n ? items.filter(i => norm(i.name).includes(n)) : items;
+      grid.innerHTML = f.length
+        ? f.map(i => '<button type="button" class="rz-pick" data-id="' + esc(i.id) + '" data-name="' + esc(i.name) + '">' + esc(i.name) + '</button>').join('')
+        : '<div class="msg" style="grid-column:1/-1">Nic nenalezeno.</div>';
+    };
+    fill('');
+    const inp = document.getElementById('search');
+    if(inp) inp.addEventListener('input', () => fill(inp.value));
+  }catch(err){
+    if(my !== st.req) return;
+    $body.innerHTML = back + msg('⚠️', 'Seznam se teď nepodařilo načíst. Zkontroluj, že je rozvrh.php dostupné.', 'list');
+  }
+}
+
+function toolbar(){
+  return '<div class="rz-toolbar"><button type="button" class="rz-back" data-back="list">← Zpět na výběr</button>' +
+    '<h2 class="rz-title">' + esc(st.item.name) + '</h2>' +
+    '<div class="rz-weeks">' + WEEKS.map(w =>
+      '<button type="button" class="rz-week' + (w.key === st.week ? ' active' : '') + '" data-week="' + w.key + '">' + w.label + '</button>').join('') + '</div></div>';
+}
+
+async function renderView(t){
+  const my = st.req;
+  $body.innerHTML = toolbar() + '<div id="table">' + loading('Načítám rozvrh…') + '</div>';
+  const box = () => document.getElementById('table');
+  try{
+    const url = RZ_API + '?action=get&type=' + t.key + '&id=' + encodeURIComponent(st.item.id) + '&week=' + st.week;
+    const res = await fetch(url, {cache:'no-store'});
+    const data = await res.json();
+    if(my !== st.req) return;
+    if(!data || !data.ok) throw new Error((data && data.error) || 'Chyba');
+    box().innerHTML = table(data, t.key);
+  }catch(err){
+    if(my !== st.req) return;
+    box().innerHTML = msg('⚠️', 'Rozvrh se teď nepodařilo načíst.', 'view') +
+      '<div style="text-align:center"><a class="rz-week" href="' + esc(officialUrl(t)) + '" target="_blank" rel="noopener">Otevřít oficiální rozvrh v Bakalářích ↗</a></div>';
+  }
+}
+
+function lesson(l, viewType){
+  let subj = l.subject || l.short || '?';
+  if(subj.length > 24 && l.short) subj = l.short;
+  const seen = new Set([norm(subj)]), bits = [];
+  const add = v => { v = String(v || '').trim(); const k = norm(v); if(v && !seen.has(k)){ seen.add(k); bits.push(v); } };
+  if(viewType !== 'Teacher') add(l.teacher);
+  if(viewType !== 'Room') add(l.room);
+  add(l.group);
+  if(viewType !== 'Class') add(l.top);
+  const cls = l.removed ? ' rem' : (l.change ? ' chg' : '');
+  return '<div class="rz-les' + cls + '"><div class="rz-sub">' + esc(subj) + '</div>' +
+    (bits.length ? '<div class="rz-meta">' + esc(bits.join(' · ')) + '</div>' : '') +
+    (l.change ? '<div class="rz-chg">' + esc(l.change) + '</div>' : '') + '</div>';
+}
+
+function table(d, viewType){
+  if(!d.lessons || !d.lessons.length || !d.days || !d.hours){
+    return msg('📅', 'V tomto rozvrhu teď nejsou žádné hodiny.', 'view') +
+      '<div style="text-align:center"><a class="rz-week" href="' + esc(officialUrl(typeInfo())) + '" target="_blank" rel="noopener">Otevřít oficiální rozvrh v Bakalářích ↗</a></div>';
+  }
+  const now = new Date(), todayKey = now.getDate() + '.' + (now.getMonth() + 1) + '.';
+  const isToday = day => st.week !== 'Permanent' && day.key && day.key === todayKey;
+  const cells = {};
+  d.lessons.forEach(l => { const k = l.day + '-' + l.hour; (cells[k] = cells[k] || []).push(l); });
+  let h = '<div class="rz-table-wrap"><table class="rz-table"><thead><tr><th class="rz-hcell"></th>' +
+    d.days.map(day => '<th class="' + (isToday(day) ? 'today' : '') + '">' + esc(day.label) +
+      (day.date && st.week !== 'Permanent' ? '<br><span class="rz-date">' + esc(day.date) + '</span>' : '') + '</th>').join('') + '</tr></thead><tbody>';
+  d.hours.forEach((hr, hri) => {
+    h += '<tr><td class="rz-hcell"><b>' + esc(hr.n) + '</b>' + esc(hr.from ? hr.from + '–' + hr.to : '') + '</td>';
+    d.days.forEach((day, i) => {
+      const ls = cells[i + '-' + hr.n] || [];
+      if(day.off && !d.lessons.some(l => l.day === i)){   // svátek / volno: jedna buňka přes celý den
+        if(hri === 0) h += '<td class="rz-cell off" rowspan="' + d.hours.length + '"><span class="ic">🏖️</span>' + esc(day.off) + '</td>';
+        return;
+      }
+      h += '<td class="rz-cell' + (isToday(day) ? ' today' : '') + '">' + ls.map(l => lesson(l, viewType)).join('') + '</td>';
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+$body.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if(!b || !$body.contains(b)) return;
+  const d = b.dataset;
+  if(d.type){ st.type = d.type; st.step = 'list'; render(); }
+  else if(d.last){ const l = loadLast(); if(l){ st.type = l.type; st.item = {id:l.id, name:l.name}; st.step = 'view'; st.week = 'Actual'; render(); } }
+  else if(d.id !== undefined){ st.item = {id:d.id, name:d.name}; st.step = 'view'; st.week = 'Actual'; saveLast(); render(); }
+  else if(d.back){ st.step = d.back; if(st.step === 'type'){ st.type = null; } st.item = null; render(); }
+  else if(d.week){ st.week = d.week; st.req++; renderView(typeInfo()); }
+  else if(d.retry === 'view'){ st.req++; renderView(typeInfo()); }
+  else if(d.retry){ st.lists = null; render(); }
+});
+
+render();
+</script>
+</body>
+</html>

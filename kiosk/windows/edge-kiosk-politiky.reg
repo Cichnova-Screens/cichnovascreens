@@ -1,0 +1,46 @@
+Windows Registry Editor Version 5.00
+
+; Politiky Microsoft Edge pro kiosky. Spustit jako správce (dvojklik -> Ano), pak restart Edge / počítače.
+; Ověření: v Edge adresa edge://policy (jen z účtu správce, v kiosku není přístupná).
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+"DeveloperToolsAvailability"=dword:00000002
+"InPrivateModeAvailability"=dword:00000001
+"BrowserGuestModeEnabled"=dword:00000000
+"BrowserAddProfileEnabled"=dword:00000000
+"BrowserSignin"=dword:00000000
+"SyncDisabled"=dword:00000001
+"HideFirstRunExperience"=dword:00000001
+"PasswordManagerEnabled"=dword:00000000
+"AutofillAddressEnabled"=dword:00000000
+"AutofillCreditCardEnabled"=dword:00000000
+"TranslateEnabled"=dword:00000000
+"SpellcheckEnabled"=dword:00000000
+"PrintingEnabled"=dword:00000000
+"DownloadRestrictions"=dword:00000003
+"AllowFileSelectionDialogs"=dword:00000000
+"DefaultPopupsSetting"=dword:00000002
+"DefaultNotificationsSetting"=dword:00000002
+"StartupBoostEnabled"=dword:00000000
+"BackgroundModeEnabled"=dword:00000000
+"HubsSidebarEnabled"=dword:00000000
+"EdgeShoppingAssistantEnabled"=dword:00000000
+"ShowMicrosoftRewards"=dword:00000000
+"PromotionalTabsEnabled"=dword:00000000
+"NewTabPageLocation"="https://cichnovabrno.papousek.eu/kiosk/"
+"HomepageLocation"="https://cichnovabrno.papousek.eu/kiosk/"
+
+; Povolené jsou jen naše weby (vše ostatní vrací chybovou stránku). Přidej další domény podle potřeby.
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist]
+"1"="*"
+"2"="edge://*"
+"3"="file://*"
+"4"="view-source:*"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge\URLAllowlist]
+"1"="cichnovabrno.papousek.eu"
+"2"="bakaweb.cichnovabrno.cz"
+
+; Windows: zakázat tah od okraje (Zpět / widgety / centrum oznámení při dotyku)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EdgeUI]
+"AllowEdgeSwipe"=dword:00000000

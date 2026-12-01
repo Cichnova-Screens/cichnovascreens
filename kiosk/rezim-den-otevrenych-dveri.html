@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="kiosk-lock.js" data-framed-only></script>
+<title>Čichnova – Den otevřených dveří</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ED6B06;--blue:#00A0DD;--cyan:#00C8D2;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#e2e8f0;display:flex;overflow:hidden;position:relative;background:linear-gradient(135deg,#0a0a2a 0%,#1a1a3a 100%);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 20% 30%,rgba(237,107,6,.28) 0%,transparent 50%),radial-gradient(ellipse at 80% 60%,rgba(0,160,221,.28) 0%,transparent 50%),radial-gradient(ellipse at 50% 85%,rgba(0,200,210,.18) 0%,transparent 60%);}
+.fluid{position:fixed;border-radius:60% 40% 30% 70%/60% 30% 70% 40%;filter:blur(80px);z-index:-1;opacity:.4;animation:floatShape 20s infinite ease-in-out;}
+.f1{width:50vh;height:50vh;background:var(--orange);top:-15%;right:-8%;}
+.f2{width:60vh;height:60vh;background:var(--blue);bottom:-18%;left:-8%;animation-delay:-7s;}
+.f3{width:40vh;height:40vh;background:var(--cyan);top:35%;left:20%;animation-delay:-14s;opacity:.25;}
+@keyframes floatShape{0%,100%{transform:translate(0,0) rotate(0);}33%{transform:translate(20px,-30px) rotate(5deg);}66%{transform:translate(-15px,20px) rotate(-3deg);}}
+.glass{background:rgba(20,20,50,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.3);}
+*{scrollbar-width:thin;scrollbar-color:rgba(237,107,6,.75) rgba(255,255,255,.04);}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:10px;margin:8px 0;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--orange),#ff8c3d 55%,var(--cyan));border-radius:10px;border:2px solid rgba(10,10,42,.9);min-height:48px;}
+
+/* sidebar */
+nav.side{width:130px;flex-shrink:0;background:rgba(10,10,42,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;padding:24px 0;height:100vh;position:relative;z-index:10;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;}
+nav.side::-webkit-scrollbar{display:none;}
+.logo-plate{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.logo-mark{width:72px;display:block;}
+.brand{font-size:10px;text-align:center;line-height:1.3;color:#94a3b8;padding:0 10px;margin-bottom:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
+.navbtn{width:102px;padding:13px 6px;margin-bottom:8px;border-radius:14px;background:transparent;border:none;color:#94a3b8;font-family:inherit;font-weight:700;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;transition:all .15s ease;text-align:center;line-height:1.2;}
+.navbtn .ic{font-size:19px;}
+.navbtn.active{background:linear-gradient(135deg,var(--orange),#ff8c3d);color:#fff;box-shadow:0 6px 18px rgba(237,107,6,.45);}
+.navbtn:active{transform:scale(.95);}
+.nav-divider{width:56px;height:1px;background:rgba(255,255,255,.12);margin:0 0 14px;}
+.clock{margin-top:auto;padding-top:14px;text-align:center;color:#64748b;font-size:11px;line-height:1.5;}
+.clock b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums;}
+
+/* main */
+main{flex:1;height:100vh;overflow-y:auto;position:relative;z-index:5;}
+.screen{display:none;}
+.screen.active{display:block;animation:fade .3s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.pagehead{padding:36px 44px 18px;}
+.eyebrow{color:var(--orange);font-weight:800;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;}
+.pagehead h1{font-size:28px;margin:6px 0 8px;font-weight:800;color:#fff;}
+.pagehead p{color:#94a3b8;font-size:15px;max-width:640px;margin:0;line-height:1.5;}
+.body-pad{padding:0 44px 44px;}
+.hero-panel{margin:24px 44px 20px;border-radius:22px;overflow:hidden;}
+.hero-top{background:linear-gradient(135deg,rgba(237,107,6,.9),rgba(0,160,221,.85));padding:34px 38px;}
+.hero-top h1{font-size:32px;margin:6px 0 8px;font-weight:800;color:#fff;line-height:1.15;}
+.hero-top p{color:rgba(255,255,255,.92);margin:0;max-width:560px;font-size:15px;line-height:1.5;}
+.hero-top .addr{font-size:13px;color:rgba(255,255,255,.8);margin-top:16px;}
+.marquee-wrap{background:rgba(0,0,0,.35);overflow:hidden;white-space:nowrap;padding:11px 0;border-top:1px solid rgba(255,255,255,.08);}
+.marquee{display:inline-block;animation:marquee 45s linear infinite;font-weight:700;font-size:13px;color:#fff;}
+.marquee i{color:var(--orange);margin:0 10px 0 30px;}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* tiles + cards */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+.tile{position:relative;border-radius:18px;padding:22px;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;text-align:left;color:inherit;font-family:inherit;}
+.tile:active{transform:scale(.97);}
+.tile:hover{box-shadow:0 12px 30px rgba(237,107,6,.15);}
+.tile .ic-badge{width:44px;height:44px;border-radius:12px;background:rgba(237,107,6,.18);border:1px solid rgba(237,107,6,.35);display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:var(--orange);font-size:18px;}
+.tile h3{margin:0 0 6px;font-size:16px;color:#fff;}
+.tile span.desc{color:#94a3b8;font-size:12.5px;line-height:1.4;display:block;}
+.cat-panel{border-radius:22px;overflow:hidden;margin-bottom:22px;}
+.cat-bar{padding:16px 26px;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;}
+.cat-bar small{font-weight:600;font-size:12.5px;opacity:.85;margin-left:auto;}
+.cat-bar.orange{background:linear-gradient(90deg,var(--orange),#d92b2b);}
+.cat-bar.blue{background:linear-gradient(90deg,#2563eb,#4f46e5);}
+.cat-bar.teal{background:linear-gradient(90deg,#0d9488,var(--cyan));}
+.cat-bar.amber{background:linear-gradient(90deg,#d97706,var(--orange));}
+.cat-bar.slate{background:linear-gradient(90deg,#334155,#0a0a2a);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:24px;}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;transition:transform .12s ease,border-color .12s ease,background .12s ease;text-align:left;color:inherit;font-family:inherit;display:block;width:100%;}
+.card[data-url]{cursor:pointer;}
+.card[data-url]:hover{border-color:rgba(237,107,6,.4);background:rgba(255,255,255,.07);}
+.card:active{transform:scale(.98);}
+.card .tag{display:inline-block;background:rgba(0,160,221,.15);color:#38bdf8;font-weight:800;font-size:10.5px;padding:4px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.02em;}
+.card h3{font-size:16.5px;margin:0 0 8px;color:#fff;line-height:1.3;}
+.card p{color:#94a3b8;font-size:13.5px;line-height:1.55;margin:0 0 10px;}
+.card .date{color:#64748b;font-size:12px;font-weight:700;}
+.card .more{margin-top:4px;color:var(--orange);font-size:11.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:6px;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:24px;}
+.info-row{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;}
+.info-row .ic{font-size:18px;color:var(--orange);margin-top:2px;width:22px;text-align:center;}
+.info-row b{display:block;font-size:13.5px;color:#fff;margin-bottom:3px;}
+.info-row span{color:#94a3b8;font-size:13px;line-height:1.5;}
+.section-title{font-size:18px;font-weight:800;margin:6px 0 14px;color:#fff;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 24px 24px;}
+.chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;color:#cbd5e1;}
+.datepill{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 18px;font-weight:800;color:#fff;}
+.datepill b{font-size:22px;line-height:1;}
+.datepill small{font-size:12px;font-weight:700;opacity:.85;display:block;}
+.datepill.past{opacity:.4;text-decoration:line-through;}
+.datepill.next{background:#fff;color:#0a0a2a;border-color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+
+/* QR modal */
+#qr-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(5,5,20,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+#qr-modal.open{display:flex;animation:fade .2s ease;}
+.qr-box{background:#fff;color:#0a0a2a;border-radius:26px;padding:30px 34px;text-align:center;max-width:380px;width:calc(100% - 40px);box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.qr-box h3{margin:0 0 4px;font-size:19px;font-weight:800;}
+.qr-box p{margin:0 0 16px;font-size:13px;color:#475569;}
+.qr-svg{width:250px;height:250px;margin:0 auto 12px;}
+.qr-svg svg{width:100%;height:100%;display:block;}
+.qr-url{font-size:11.5px;color:#64748b;word-break:break-all;margin-bottom:16px;}
+.qr-btns{display:flex;gap:10px;justify-content:center;}
+.qr-btns button,.qr-btns a{font-family:inherit;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:24px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.qr-close{background:linear-gradient(135deg,var(--orange),#ff8c3d);color:#fff;}
+.qr-open{background:#eef2f7;color:#334155;}
+
+
+/* iframe překryv (vlastní weby školy) */
+#frame-view{position:fixed;top:0;bottom:0;left:130px;right:0;z-index:20;display:none;flex-direction:column;background:#fff;}
+#frame-view.open{display:flex;animation:fade .2s ease;}
+.fv-bar{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(10,10,42,.96);border-bottom:1px solid rgba(255,255,255,.12);}
+.fv-bar .fv-title{flex:1;min-width:0;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fv-btn{font-family:inherit;font-weight:800;font-size:13px;padding:10px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#e2e8f0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.fv-btn:active{transform:scale(.95);}
+.fv-btn.primary{background:linear-gradient(135deg,var(--orange),#ff8c3d);border-color:transparent;color:#fff;}
+#frame-iframe{flex:1;width:100%;border:0;background:#fff;}
+@media (max-width:900px){#frame-view{left:84px;}}
+
+@media (max-width:900px){
+  nav.side{width:84px;padding:14px 0;} .logo-mark{width:48px;} .brand{display:none;} .navbtn{width:72px;font-size:10.5px;padding:10px 4px;} .navbtn .ic{font-size:16px;}
+  .pagehead,.body-pad{padding-left:20px;padding-right:20px;} .hero-panel{margin:16px 20px;} .hero-top{padding:24px;} .hero-top h1{font-size:24px;}
+}
+</style>
+</head>
+<body>
+<div class="fluid f1"></div><div class="fluid f2"></div><div class="fluid f3"></div>
+
+<nav class="side">
+  <div class="logo-plate"><img class="logo-mark" src="data:image/webp;base64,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" alt="Čichnova Brno logo"></div>
+  <div class="brand">Den otevřených dveří</div>
+  <button class="navbtn active" data-screen="home"><span class="ic"><i class="fas fa-door-open"></i></span>Vítejte</button>
+  <div class="nav-divider"></div>
+  <button class="navbtn" data-screen="obory"><span class="ic"><i class="fas fa-graduation-cap"></i></span>Obory</button>
+  <button class="navbtn" data-screen="prijimacky"><span class="ic"><i class="fas fa-clipboard-list"></i></span>Přijímací řízení</button>
+  <button class="navbtn" data-screen="zivot"><span class="ic"><i class="fas fa-users"></i></span>Život na škole</button>
+  <button class="navbtn" data-screen="prohlidka"><span class="ic"><i class="fas fa-vr-cardboard"></i></span>Virtuální prohlídka</button>
+  <button class="navbtn" data-screen="kontakt"><span class="ic"><i class="fas fa-location-dot"></i></span>Kontakt</button>
+  <div class="clock"><b id="clk-time">--:--</b><span id="clk-date"></span></div>
+</nav>
+
+<main id="main">
+
+<section class="screen active" id="scr-home">
+  <div class="hero-panel glass">
+    <div class="hero-top">
+      <div class="eyebrow" style="color:#fff;opacity:.85">Vítejte u nás</div>
+      <h1>Den otevřených dveří</h1>
+      <p>Prohlédněte si školu, zeptejte se učitelů i studentů a najděte obor, který vás bude bavit. Rozvíjej technologie, ovládni finance – a propoj svět kolem sebe.</p>
+      <div id="dates" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px"></div>
+      <div id="countdown" style="margin-top:18px;font-weight:700;font-size:15px;color:#fff"></div>
+    </div>
+    <div class="marquee-wrap"><div class="marquee" id="marquee"></div></div>
+  </div>
+  <div class="body-pad" style="margin-top:6px">
+    <div class="tiles">
+      <button type="button" class="tile glass" data-go="obory"><div class="ic-badge"><i class="fas fa-graduation-cap"></i></div><h3>Studijní obory</h3><span class="desc">Technické, finanční a logistické obory i vyšší odborná škola</span></button>
+      <button type="button" class="tile glass" data-go="prijimacky"><div class="ic-badge"><i class="fas fa-clipboard-list"></i></div><h3>Přijímací řízení</h3><span class="desc">Informační schůzky, termíny a požadavky</span></button>
+      <button type="button" class="tile glass" data-go="zivot"><div class="ic-badge"><i class="fas fa-users"></i></div><h3>Život na škole</h3><span class="desc">Programy, kurzy, časopis, parlament, domov mládeže</span></button>
+      <button type="button" class="tile glass" data-go="prohlidka"><div class="ic-badge"><i class="fas fa-vr-cardboard"></i></div><h3>Virtuální prohlídka</h3><span class="desc">Projděte si školu online kdykoli po akci</span></button>
+      <button type="button" class="tile glass" data-go="kontakt"><div class="ic-badge"><i class="fas fa-location-dot"></i></div><h3>Kontakt a adresa</h3><span class="desc">Jak se k nám dostanete a koho se zeptat</span></button>
+      <button type="button" class="tile glass" data-url="https://www.cichnovabrno.cz/" data-title="Web školy"><div class="ic-badge"><i class="fas fa-globe"></i></div><h3>Web školy</h3><span class="desc">Otevřít web cichnovabrno.cz přímo na kiosku</span></button>
+    </div>
+  </div>
+</section>
+<section class="screen" id="scr-obory">
+  <div class="pagehead"><div class="eyebrow">Vyber si obor</div><h1>Studijní obory</h1><p>Vyber si obor, který tě připraví na budoucnost. Klepnutím na obor otevřete jeho stránku na webu školy.</p></div>
+  <div class="body-pad">
+    <div class="cat-panel glass">
+      <div class="cat-bar orange"><i class="fas fa-microchip"></i>Rozvíjej technologie, které propojují svět<small>Technické obory</small></div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/informacni-technologie" data-title="Informační technologie"><h3>Informační technologie</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/kyberneticka-bezpecnost" data-title="Kybernetická bezpečnost"><h3>Kybernetická bezpečnost</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/technicke-lyceum" data-title="Technické lyceum"><h3>Technické lyceum</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/informacni-a-zabezpecovaci-technika" data-title="Informační a zabezpečovací technika"><h3>Informační a zabezpečovací technika</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/inteligentni-site-a-zarizeni" data-title="Inteligentní sítě a zařízení"><h3>Inteligentní sítě a zařízení</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/zarizeni-sdelovaci-techniky" data-title="Zařízení sdělovací techniky"><h3>Zařízení sdělovací techniky</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+    <div class="cat-panel glass">
+      <div class="cat-bar teal"><i class="fas fa-coins"></i>Ovládni finance a cesty, které propojují svět<small>Finanční a logistické obory</small></div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/bankovnictvi-a-pojistovnictvi" data-title="Bankovnictví a pojišťovnictví"><h3>Bankovnictví a pojišťovnictví</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/bezpecnost-dat" data-title="Bezpečnost dat"><h3>Bezpečnost dat</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/logistika" data-title="Logistika"><h3>Logistika</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/logistika-a-preprava" data-title="Logistika a přeprava"><h3>Logistika a přeprava</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/logisticke-a-financni-sluzby" data-title="Logistické a finanční služby"><h3>Logistické a finanční služby</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+    <div class="cat-panel glass">
+      <div class="cat-bar blue"><i class="fas fa-shield-halved"></i>Vyšší odborná škola</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/kyberneticka-bezpecnost-pro-kritickou-infrastrukturu" data-title="Kybernetická bezpečnost pro kritickou infrastrukturu"><span class="tag">VOŠ</span><h3>Kybernetická bezpečnost pro kritickou infrastrukturu</h3><p>Nauč se chránit kritickou infrastrukturu.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/uchazeci/studijni-obory/" data-title="Všechny obory na webu"><span class="tag">Web školy</span><h3>Všechny obory na webu</h3><p>Kompletní přehled oborů vzdělávání.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="scr-prijimacky">
+  <div class="pagehead"><div class="eyebrow">Jak se k nám dostat</div><h1>Přijímací řízení</h1><p>Veškeré informace o přijímacím řízení, termínech a požadavcích najdete na webu školy. Stránku otevřete přímo tady a QR kód pro telefon je vždy v horní liště.</p></div>
+  <div class="body-pad">
+    <div class="cat-panel glass">
+      <div class="cat-bar orange"><i class="fas fa-clipboard-list"></i>Přijímací řízení</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/uchazeci/prijimaci-rizeni/" data-title="Přijímací řízení – přehled"><span class="tag">Uchazeči</span><h3>Přijímací řízení – přehled</h3><p>Termíny, požadavky a postup přihlášení.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/pro-uchazece/prijimaci-rizeni/#ss" data-title="Přijímací řízení – střední škola"><span class="tag">Střední škola</span><h3>Přijímací řízení – střední škola</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/pro-uchazece/prijimaci-rizeni/#vos" data-title="Přijímací řízení – vyšší odborná škola"><span class="tag">VOŠ</span><h3>Přijímací řízení – vyšší odborná škola</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+    <div class="cat-panel glass">
+      <div class="cat-bar blue"><i class="fas fa-comments"></i>Informační schůzky</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/informacni-schuzky/" data-title="Informační schůzky – střední škola"><span class="tag">Střední škola</span><h3>Informační schůzky – střední škola</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/informacni-schuzky-vos/" data-title="Informační schůzky – vyšší odborná škola"><span class="tag">VOŠ</span><h3>Informační schůzky – vyšší odborná škola</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/uchazeci/dny-otevrenych-dveri/" data-title="Dny otevřených dveří"><span class="tag">Termíny</span><h3>Dny otevřených dveří</h3><p>Všechny termíny na webu školy.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="scr-zivot">
+  <div class="pagehead"><div class="eyebrow">Co u nás zažiješ</div><h1>Život na škole</h1><p>Škola je víc než hodiny ve třídě – programy, kurzy, studentské aktivity i domov mládeže.</p></div>
+  <div class="body-pad">
+    <div class="cat-panel glass">
+      <div class="cat-bar orange"><i class="fas fa-certificate"></i>Programy a kurzy</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/studenti/programy/cisco-networking-academy/" data-title="Cisco Networking Academy"><span class="tag">Program</span><h3>Cisco Networking Academy</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/studenti/programy/red-hat-academy/" data-title="Red Hat Academy"><span class="tag">Program</span><h3>Red Hat Academy</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/studenti/programy/ecdl/" data-title="ICDL"><span class="tag">Program</span><h3>ICDL</h3><p>Jsme akreditovaným ICDL střediskem – zlepšujeme digitální kompetence studentů dle mezinárodních standardů.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/studenti/kurzy/mezinarodni-jazykove-zkousky/" data-title="Mezinárodní jazykové zkoušky"><span class="tag">Kurz</span><h3>Mezinárodní jazykové zkoušky</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/skola/podnikava-skola/" data-title="Podnikavá škola"><span class="tag">Škola</span><h3>Podnikavá škola</h3><p>Rozvíjíme podnikavost ve vzdělávání.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+    <div class="cat-panel glass">
+      <div class="cat-bar teal"><i class="fas fa-users"></i>Studentské aktivity</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://cichnoviny.substack.com" data-title="ČichNoviny"><span class="tag">Časopis</span><h3>ČichNoviny</h3><p>Časopis, který píšou naši studenti.</p><div class="more"><i class="fas fa-qrcode"></i>QR do telefonu</div></button>
+        <button type="button" class="card" data-url="https://parlamentcichnova.cz" data-title="Studentský parlament"><span class="tag">Studenti</span><h3>Studentský parlament</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://ctrleurope.com" data-title="CTRL Europe"><span class="tag">Studenti</span><h3>CTRL Europe</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/euroklub/" data-title="Čichna Euro Klub"><span class="tag">Studenti</span><h3>Čichna Euro Klub</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/redakce/" data-title="Školní redakce"><span class="tag">Studenti</span><h3>Školní redakce</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+    <div class="cat-panel glass">
+      <div class="cat-bar blue"><i class="fas fa-bed"></i>Domov mládeže</div>
+      <div class="grid">
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/domov-mladeze/" data-title="Domov mládeže"><span class="tag">Ubytování</span><h3>Domov mládeže</h3><p>Jak to u nás vypadá, volnočasové aktivity, ceník a přihláška.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="scr-prohlidka">
+  <div class="pagehead"><div class="eyebrow">Škola z pohodlí domova</div><h1>Virtuální prohlídka školy</h1><p>Naskenujte QR kód a projděte si budovu online – před návštěvou i po ní.</p></div>
+  <div class="body-pad">
+    <div class="glass" style="border-radius:22px;padding:34px;display:flex;flex-wrap:wrap;gap:34px;align-items:center;">
+      <div style="background:#fff;border-radius:22px;padding:22px;width:290px;height:290px;flex-shrink:0;box-shadow:0 12px 36px rgba(0,0,0,.4)" id="big-qr"></div>
+      <div style="flex:1;min-width:240px">
+        <h2 style="margin:0 0 10px;font-size:24px;color:#fff;font-weight:800">Prohlédněte si školu online</h2>
+        <p style="color:#94a3b8;line-height:1.6;font-size:15px;margin:0 0 20px">Otevřete fotoaparát v telefonu, namiřte ho na QR kód a vydejte se na 3D prohlídku školy. Prohlídka se na kiosku nezobrazuje, jen v telefonu.</p>
+        
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="scr-kontakt">
+  <div class="pagehead"><div class="eyebrow">Jak se k nám dostat</div><h1>Kontakt</h1><p>Střední škola a vyšší odborná škola informatiky a financí Brno, příspěvková organizace.</p></div>
+  <div class="body-pad">
+    <div class="cat-panel glass">
+      <div class="cat-bar slate"><i class="fas fa-location-dot"></i>Škola</div>
+      <div class="info-grid">
+        <div class="info-row"><i class="fas fa-location-dot ic"></i><div><b>Adresa</b><span>Čichnova 982/23, 624 00 Brno</span></div></div>
+        <div class="info-row"><i class="fas fa-phone ic"></i><div><b>Telefon</b><span>Rychlý kontakt: +420 541 123 110<br>Sekretariát: 541 123 222</span></div></div>
+        <div class="info-row"><i class="fas fa-envelope ic"></i><div><b>E-mail</b><span>info@cichnovabrno.cz</span></div></div>
+        <div class="info-row"><i class="fas fa-inbox ic"></i><div><b>Datová schránka</b><span>zy7n8wa</span></div></div>
+      </div>
+      <div class="grid" style="padding-top:0">
+        <button type="button" class="card" data-url="https://maps.app.goo.gl/kgVaFkRMkhaQYSKH9" data-title="Zobrazit na mapě"><span class="tag">Mapa</span><h3>Zobrazit na mapě</h3><p>Otevřít polohu školy v telefonu.</p><div class="more"><i class="fas fa-qrcode"></i>QR do telefonu</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/parkoviste/" data-title="Parkoviště"><span class="tag">Web školy</span><h3>Parkoviště</h3><p>Informace o parkování u školy.</p><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+        <button type="button" class="card" data-url="https://www.cichnovabrno.cz/kontakty/" data-title="Všechny kontakty"><span class="tag">Web školy</span><h3>Všechny kontakty</h3><div class="more"><i class="fas fa-up-right-from-square"></i>Otevřít</div></button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="frame-view">
+  <div class="fv-bar">
+    <button class="fv-btn" id="fv-back" type="button"><i class="fas fa-arrow-left"></i>Zpět</button>
+    <div class="fv-title" id="fv-title"></div>
+    <button class="fv-btn primary" id="fv-qr" type="button"><i class="fas fa-qrcode"></i>QR do telefonu</button>
+  </div>
+  <iframe id="frame-iframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads"></iframe>
+</div>
+
+<div id="qr-modal" role="dialog" aria-modal="true">
+  <div class="qr-box">
+    <h3 id="qr-title">Otevřít v telefonu</h3>
+    <p>Naskenujte QR kód fotoaparátem telefonu.</p>
+    <div class="qr-svg" id="qr-svg"></div>
+    <div class="qr-url" id="qr-url"></div>
+    <div class="qr-btns"><button class="qr-close" id="qr-close" type="button"><i class="fas fa-xmark"></i>Zavřít</button></div>
+  </div>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* přepínání obrazovek */
+function go(id){
+  closeFrame();
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + id));
+  $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+  $('#main').scrollTop = 0;
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const n = e.target.closest('.navbtn[data-screen]'); if (n) { go(n.dataset.screen); return; }
+  const q = e.target.closest('[data-url]'); if (q) { openLink(q.dataset.url, q.dataset.title || ''); return; }
+});
+
+/* QR do telefonu (na kiosku se odkazy neotevírají, jen se nabídne QR) */
+function openQr(url, title){
+  let svg = '';
+  try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); svg = qr.createSvgTag({cellSize:4, margin:0, scalable:true}); } catch(e) {}
+  $('#qr-title').textContent = title || 'Otevřít v telefonu';
+  $('#qr-svg').innerHTML = svg;
+  $('#qr-url').textContent = url;
+  $('#qr-modal').classList.add('open');
+}
+$('#qr-close').addEventListener('click', () => $('#qr-modal').classList.remove('open'));
+$('#qr-modal').addEventListener('click', e => { if (e.target.id === 'qr-modal') e.target.classList.remove('open'); });
+
+
+/* Weby školy a spřátelené weby se vždy otevřou v iframe (QR je tam navíc), ostatní odkazy jen přes QR */
+const FRAME_HOSTS = ['snxz.cz', 'parlamentcichnova.cz', 'ctrleurope.com', 'cichnovabrno.cz'];
+function isFrameUrl(url){
+  try { const h = new URL(url).hostname.toLowerCase(); return FRAME_HOSTS.some(d => h === d || h.endsWith('.' + d)); } catch(e) { return false; }
+}
+let frameUrl = '', frameTitle = '';
+/* Uvnitř kiosku (iframe režimu) se vše řeší přes okno kiosku: iframe / QR, PIN, nečinnost. Samostatně (test) platí vlastní varianta níže. */
+function kiosk(){ try { return (window.parent !== window && typeof window.parent.openLinkFrame === 'function') ? window.parent : null; } catch(e) { return null; } }
+function openLink(url, title){
+  const k = kiosk();
+  if (k) { k.openLinkFrame(url, title); return; }
+  isFrameUrl(url) ? openFrame(url, title) : openQr(url, title);
+}
+/* aktivita v režimu = reset časovače nečinnosti kiosku */
+['pointerdown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { const k = kiosk(); if (k && typeof k.resetIdle === 'function') k.resetIdle(); }, true));
+/* 5x rychle klepnout na logo -> PIN -> servisní menu kiosku (změna režimu, administrace) */
+(function(){
+  let taps = 0, last = 0;
+  const lg = document.querySelector('.logo-plate'); if (!lg) return;
+  lg.addEventListener('click', () => {
+    const now = Date.now(); taps = (now - last > 1500) ? 1 : taps + 1; last = now;
+    if (taps >= 5) { taps = 0; const k = kiosk(); if (k && typeof k.openPin === 'function') k.openPin(); }
+  });
+})();
+function openFrame(url, title){
+  frameUrl = url; frameTitle = title || url;
+  $('#fv-title').textContent = frameTitle;
+  $('#frame-iframe').src = url;
+  $('#frame-view').classList.add('open');
+}
+function closeFrame(){
+  const v = $('#frame-view'); if (!v || !v.classList.contains('open')) return;
+  v.classList.remove('open'); $('#frame-iframe').src = 'about:blank'; frameUrl = '';
+}
+$('#fv-back').addEventListener('click', closeFrame);
+$('#fv-qr').addEventListener('click', () => { if (frameUrl) openQr(frameUrl, frameTitle); });
+
+/* hodiny (v testu lze čas přepsat: ?now=2026-11-28T10:00) */
+const NOW_OVERRIDE = new URLSearchParams(location.search).get('now');
+const nowDate = () => NOW_OVERRIDE ? new Date(NOW_OVERRIDE) : new Date();
+function tick(){
+  const d = nowDate();
+  $('#clk-time').textContent = d.toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'});
+  $('#clk-date').textContent = d.toLocaleDateString('cs-CZ', {weekday:'short', day:'numeric', month:'numeric'});
+}
+tick(); setInterval(tick, 15000);
+
+
+/* ---- Termíny Dnů otevřených dveří (upravitelné) ---- */
+const DOD = [
+  {from:'2026-11-28T09:00', to:'2026-11-28T15:00'},
+  {from:'2027-01-09T09:00', to:'2027-01-09T15:00'},
+  {from:'2027-01-23T09:00', to:'2027-01-23T15:00'}
+];
+const DOW = ['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
+function renderDod(){
+  const now = nowDate();
+  const nextIdx = DOD.findIndex(d => new Date(d.to) > now);
+  $('#dates').innerHTML = DOD.map((d, i) => {
+    const f = new Date(d.from), t = new Date(d.to);
+    const cls = 'datepill' + (i < nextIdx || nextIdx === -1 ? ' past' : (i === nextIdx ? ' next' : ''));
+    const hm = x => x.toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'});
+    return `<div class="${cls}"><i class="fas fa-calendar-check"></i><div><b>${f.getDate()}. ${f.getMonth()+1}. ${f.getFullYear()}</b><small>${DOW[f.getDay()]}, ${hm(f)}–${hm(t)}</small></div></div>`;
+  }).join('');
+  const el = $('#countdown');
+  if (nextIdx === -1) { el.innerHTML = '<i class="fas fa-circle-info"></i>&nbsp; Další termíny oznámíme na webu školy.'; return; }
+  const d = DOD[nextIdx], f = new Date(d.from), t = new Date(d.to);
+  if (now >= f && now < t) { el.innerHTML = '<i class="fas fa-circle" style="color:#7CFFB2"></i>&nbsp; Dnes máme otevřeno – vítejte!'; return; }
+  const ms = f - now, days = Math.floor(ms / 864e5), hrs = Math.floor(ms % 864e5 / 36e5);
+  el.innerHTML = '<i class="fas fa-hourglass-half"></i>&nbsp; Nejbližší den otevřených dveří za ' + (days > 0 ? days + ' ' + (days === 1 ? 'den' : days < 5 ? 'dny' : 'dní') : hrs + ' hod.');
+}
+renderDod(); setInterval(renderDod, 60000);
+
+const MARQUEE = [
+  'Vítejte na Dni otevřených dveří!',
+  'Prohlídky školy, ukázky oborů a rozhovory s učiteli i studenty',
+  'Přijímací řízení: informace najdete v sekci Přijímací řízení',
+  'Virtuální prohlídku školy si otevřete přes QR kód',
+  'Čichnova 982/23, Brno'
+];
+const one = MARQUEE.map(t => '<i class="fas fa-star"></i>' + esc(t)).join('');
+$('#marquee').innerHTML = one + one;
+
+/* velký QR kód virtuální prohlídky */
+(function(){
+  try { const qr = qrcode(0, 'M'); qr.addData('https://my.matterport.com/models/Z5fLJNh1HBX?cta_origin=last_modified_space&section=media&mediasection=showcase'); qr.make(); $('#big-qr').innerHTML = qr.createSvgTag({cellSize:4, margin:0, scalable:true}); } catch(e) {}
+  const svg = $('#big-qr svg'); if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; }
+})();
+
+</script>
+</body>
+</html>

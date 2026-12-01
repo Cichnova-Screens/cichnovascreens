@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Pozvánka — Infokiosek Čichnova Brno</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;background:linear-gradient(135deg,#0a0a2a,#1a1a3a);color:#e2e8f0}
+.box{width:100%;max-width:400px;background:rgba(20,20,50,.6);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:30px 26px}
+h1{font-size:20px;margin:0 0 6px;color:#fff}p{color:#94a3b8;font-size:13px;margin:0 0 18px}label{display:block;font-size:11.5px;color:#94a3b8;font-weight:700;text-transform:uppercase;margin:0 0 5px}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;margin-bottom:13px}
+button{width:100%;border:0;border-radius:10px;padding:12px;background:linear-gradient(135deg,#ED6B06,#ff8c3d);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+.err{background:rgba(248,113,113,.15);color:#f87171;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}a{color:#38bdf8}small{color:#64748b;display:block;margin:-8px 0 13px}
+</style></head><body><div class="box">
+<h1 id="t">Ověřuji pozvánku…</h1><p id="s"></p><div class="err" id="e"></div>
+<form id="f" style="display:none">
+<label>E-mail</label><input type="email" id="email" autocomplete="username" required>
+<label>Heslo do administrace</label><input type="password" id="pw" minlength="8" autocomplete="new-password" required><small>Alespoň 8 znaků.</small>
+<label>PIN do servisního menu kiosku</label><input type="password" id="pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required><small>4–8 číslic. Zadáváte ho po 5× klepnutí na logo na kiosku.</small>
+<label>Zopakujte PIN</label><input type="password" id="pin2" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required>
+<button id="b">Vytvořit účet</button></form></div>
+<script>
+const $=i=>document.getElementById(i),tok=new URLSearchParams(location.search).get('t')||'';
+const api=async(op,body)=>{const r=await fetch('api.php?resource=invite&op='+op+'&t='+encodeURIComponent(tok),{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(Object.assign({token:tok},body)):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Chyba serveru.');return d};
+const bad=m=>{$('t').textContent='Pozvánka nefunguje';$('s').textContent='';$('e').textContent=m;$('e').style.display='block';$('f').style.display='none'};
+api('check').then(d=>{$('t').textContent='Vítejte v administraci kiosku';$('s').textContent=(d.label?d.label+' — ':'')+'vytvořte si účet a PIN.';if(d.email){$('email').value=d.email;$('email').readOnly=true}$('f').style.display='block'}).catch(e=>bad(e.message));
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('e').style.display='none';
+ if($('pin').value!==$('pin2').value){$('e').textContent='PINy se neshodují.';$('e').style.display='block';return}
+ $('b').disabled=true;
+ try{await api('redeem',{email:$('email').value.trim(),password:$('pw').value,pin:$('pin').value});$('f').style.display='none';$('t').textContent='Hotovo ✓';$('s').innerHTML='Účet i PIN jsou vytvořené. <a href="https://cichnovabrno.papousek.eu/admin/login.html">Přihlásit se do administrace</a>'}
+ catch(err){$('e').textContent=err.message;$('e').style.display='block';$('b').disabled=false}});
+</script></body></html>

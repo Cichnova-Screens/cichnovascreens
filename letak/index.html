@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Leták – Čichnova Brno</title>
+<!--
+  Listovací leták pro panely Áčko / Extra touch (na výšku).
+  Vkládá se do playlistu jako modul „Webová stránka“:   /letak/
+  Parametry v adrese:
+    ?auto=12   automatické listování po 12 s (výchozí 12; ?auto=0 = vypnuto)
+    ?p=5       začít na straně 5
+  Dotyk: tažení prstem, tlačítka ‹ ›, klepnutí na okraj, tlačítko „Obsah“.
+  Po dotyku se automatické listování na 40 s pozastaví.
+-->
+<style>
+:root{
+  --u:min(calc(100vw/1080),calc(100vh/1500));
+  --blue:#0d9fda;--orange:#eb6b08;--ink:#0f172a;--grey:#cbd5e1;
+  --bar:calc(var(--u)*150);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#fff;font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+.app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg,#fff);transition:background .35s}
+
+/* ---------- scéna ---------- */
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.strip{position:absolute;inset:0;display:flex;width:100%;height:100%;will-change:transform;transition:transform .38s cubic-bezier(.22,.8,.3,1)}
+.strip.drag{transition:none}
+.pg{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center}
+.pg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;pointer-events:none;
+  -webkit-user-drag:none;opacity:0;transition:opacity .3s}
+.pg img.ok{opacity:1}
+
+/* klepací okraje (jen neviditelné zóny) */
+.zone{position:absolute;top:0;bottom:0;width:18%;z-index:2}
+.zone.l{left:0}.zone.r{right:0}
+
+/* ---------- ovládací lišta ---------- */
+.bar{height:var(--bar);flex:none;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;
+  gap:calc(var(--u)*22);padding:0 calc(var(--u)*34);background:#fff;border-top:1px solid #e5e9f0;
+  box-shadow:0 calc(var(--u)*-8) calc(var(--u)*30) rgba(15,23,42,.06);position:relative;z-index:3}
+.nb{width:calc(var(--u)*100);height:calc(var(--u)*100);border-radius:50%;background:#f1f5f9;display:grid;place-items:center;
+  transition:transform .12s,background .15s}
+.nb:active{transform:scale(.92);background:#e2e8f0}
+.nb svg{width:46%;height:46%}
+.nb[disabled]{opacity:.35;pointer-events:none}
+.mid{min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*12)}
+.label{font-size:calc(var(--u)*34);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
+.label small{font-weight:500;color:#64748b;margin-left:calc(var(--u)*10);font-size:.8em}
+.segs{display:flex;gap:calc(var(--u)*5);width:100%;height:calc(var(--u)*16);align-items:center}
+.seg{flex:1;height:calc(var(--u)*8);border-radius:99px;background:var(--c);opacity:.35;transition:opacity .2s,height .2s;padding:0;min-width:0}
+.seg.on{opacity:1;height:calc(var(--u)*16)}
+.seg.past{opacity:.7}
+.menu{height:calc(var(--u)*100);padding:0 calc(var(--u)*34);border-radius:99px;background:var(--ink);color:#fff;
+  font-weight:700;font-size:calc(var(--u)*32);display:flex;align-items:center;gap:calc(var(--u)*14);transition:transform .12s}
+.menu:active{transform:scale(.95)}
+.menu svg{width:calc(var(--u)*38);height:calc(var(--u)*38)}
+
+/* ---------- obsah ---------- */
+.ov{position:fixed;inset:0;background:#0f172a;z-index:10;display:flex;flex-direction:column;
+  padding:calc(var(--u)*40) calc(var(--u)*44) calc(var(--u)*40);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.ov.show{opacity:1;visibility:visible;transition:opacity .25s}
+.ovh{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:calc(var(--u)*26)}
+.ovh h2{font-size:calc(var(--u)*54);font-weight:800}
+.x{width:calc(var(--u)*100);height:calc(var(--u)*100);border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
+.x svg{width:44%;height:44%}
+.grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*24);align-content:start;padding-bottom:calc(var(--u)*20)}
+.grp{grid-column:1/-1;color:#fff;font-weight:800;font-size:calc(var(--u)*34);display:flex;align-items:center;gap:calc(var(--u)*16);margin-top:calc(var(--u)*14)}
+.grp i{display:block;width:calc(var(--u)*14);height:calc(var(--u)*40);border-radius:99px;background:var(--c)}
+.th{display:flex;flex-direction:column;gap:calc(var(--u)*10);text-align:left;color:#fff;font-size:calc(var(--u)*24);font-weight:600;line-height:1.2}
+.th img{width:100%;aspect-ratio:419/595.5;object-fit:cover;border-radius:calc(var(--u)*14);background:#fff;border:calc(var(--u)*5) solid transparent;display:block}
+.th.cur img{border-color:var(--orange)}
+.th:active img{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" id="stage">
+    <div class="strip" id="strip"></div>
+    <button class="zone l" id="zl" aria-label="Předchozí strana"></button>
+    <button class="zone r" id="zr" aria-label="Další strana"></button>
+  </div>
+  <div class="bar">
+    <button class="nb" id="prev" aria-label="Předchozí strana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></button>
+    <div class="mid"><div class="label" id="label"></div><div class="segs" id="segs"></div></div>
+    <button class="menu" id="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>Obsah</button>
+    <button class="nb" id="next" aria-label="Další strana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg></button>
+  </div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Obsah letáku">
+  <div class="ovh"><h2>Obsah letáku</h2><button class="x" id="ovx" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+(function(){
+  var BLUE='#0d9fda',ORANGE='#eb6b08',GREY='#cbd5e1';
+  /* [název, barva sekce, barva pozadí stránky] */
+  var P=[
+    ['Čichnova Brno',GREY,'#ffffff'],
+    ['10 důvodů, proč jít k nám',GREY,'#ffffff'],
+    ['Vyber si obor',GREY,'#ffffff'],
+    ['Technické obory',BLUE,'#0d9fda'],
+    ['Informační technologie',BLUE,'#ffffff'],
+    ['Kybernetická bezpečnost',BLUE,'#ffffff'],
+    ['Technické lyceum',BLUE,'#ffffff'],
+    ['Informační a zabezpečovací technika',BLUE,'#ffffff'],
+    ['Inteligentní sítě a zařízení',BLUE,'#ffffff'],
+    ['Zařízení sdělovací techniky',BLUE,'#ffffff'],
+    ['Kybernetická bezpečnost pro kritickou infrastrukturu',BLUE,'#ffffff'],
+    ['Finanční a logistické obory',ORANGE,'#eb6b08'],
+    ['Bankovnictví a pojišťovnictví',ORANGE,'#ffffff'],
+    ['Bezpečnost dat',ORANGE,'#ffffff'],
+    ['Logistika',ORANGE,'#ffffff'],
+    ['Logistika a přeprava',ORANGE,'#ffffff'],
+    ['Logistické a finanční služby',ORANGE,'#ffffff'],
+    ['Domov mládeže',GREY,'#ffffff'],
+    ['Dny otevřených dveří',ORANGE,'#eb6b08'],
+    ['Studijní oddělení – kontakt',BLUE,'#0d9fda']
+  ];
+  var GROUPS={0:['Úvod',GREY],3:['Technické obory',BLUE],11:['Finanční a logistické obory',ORANGE],17:['Domov mládeže a kontakt',GREY]};
+  var N=P.length;
+  var q=new URLSearchParams(location.search);
+  var AUTO=q.has('auto')?Math.max(0,+q.get('auto')||0):12;
+  var PAUSE=40; /* s po dotyku */
+  var cur=Math.min(N-1,Math.max(0,(+q.get('p')||1)-1));
+  var $=function(i){return document.getElementById(i)};
+  var strip=$('strip'),app=$('app');
+  function pad(n){return (n<10?'0':'')+n}
+
+  /* stránky */
+  P.forEach(function(p,i){
+    var d=document.createElement('div');d.className='pg';d.dataset.i=i;
+    var im=document.createElement('img');im.alt=p[0];im.decoding='async';
+    im.onload=function(){im.classList.add('ok')};
+    d.appendChild(im);strip.appendChild(d);
+  });
+  var imgs=[].slice.call(strip.querySelectorAll('img'));
+  function load(i){
+    for(var k=i-2;k<=i+2;k++){ if(k<0||k>=N) continue; var im=imgs[k];
+      if(!im.src){im.src='p-'+pad(k+1)+'.jpg'} }
+  }
+
+  /* segmenty */
+  var segs=$('segs');
+  P.forEach(function(p,i){
+    var b=document.createElement('button');b.className='seg';b.style.setProperty('--c',p[1]);
+    b.setAttribute('aria-label','Strana '+(i+1)+': '+p[0]);
+    b.addEventListener('click',function(){touch();go(i)});
+    segs.appendChild(b);
+  });
+  var segEls=[].slice.call(segs.children);
+
+  /* obsah */
+  var grid=$('grid');
+  P.forEach(function(p,i){
+    if(GROUPS[i]){var g=document.createElement('div');g.className='grp';g.style.setProperty('--c',GROUPS[i][1]);g.innerHTML='<i></i>'+GROUPS[i][0];grid.appendChild(g)}
+    var b=document.createElement('button');b.className='th';b.dataset.i=i;
+    b.innerHTML='<img alt="" loading="lazy" src="t-'+pad(i+1)+'.jpg"><span>'+(i+1)+'. '+p[0]+'</span>';
+    b.addEventListener('click',function(){closeOv();touch();go(i)});
+    grid.appendChild(b);
+  });
+
+  var dx=0,animTimer=null;
+  function paint(){
+    strip.style.transform='translate3d('+(-cur*100)+'%,0,0)';
+    var p=P[cur];
+    app.style.setProperty('--bg',p[2]);
+    $('label').innerHTML=p[0]+'<small>'+(cur+1)+' / '+N+'</small>';
+    segEls.forEach(function(s,i){s.classList.toggle('on',i===cur);s.classList.toggle('past',i<cur)});
+    $('prev').disabled=cur===0;$('next').disabled=cur===N-1;
+    [].forEach.call(grid.querySelectorAll('.th'),function(t){t.classList.toggle('cur',+t.dataset.i===cur)});
+    load(cur);
+  }
+  function go(i){cur=Math.max(0,Math.min(N-1,i));strip.classList.remove('drag');strip.style.transform='';paint()}
+  function next(){go(cur+1)}function prev(){go(cur-1)}
+
+  /* tažení prstem / myší */
+  var sx=0,sy=0,t0=0,drag=false,lock=null,w=1;
+  var stage=$('stage');
+  stage.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.zone')&&false)return;
+    drag=true;lock=null;sx=e.clientX;sy=e.clientY;t0=Date.now();w=stage.clientWidth||1;
+    touch();
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var mx=e.clientX-sx,my=e.clientY-sy;
+    if(lock===null&&(Math.abs(mx)>10||Math.abs(my)>10)){lock=Math.abs(mx)>Math.abs(my)?'x':'y';if(lock==='x'){strip.classList.add('drag');try{stage.setPointerCapture(e.pointerId)}catch(_){}}}
+    if(lock==='x'){
+      var k=mx; if((cur===0&&mx>0)||(cur===N-1&&mx<0))k=mx/3;
+      strip.style.transform='translate3d(calc('+(-cur*100)+'% + '+k+'px),0,0)';
+    }
+  });
+  function end(e){
+    if(!drag)return;drag=false;
+    var mx=e.clientX-sx,dt=Date.now()-t0;
+    strip.classList.remove('drag');
+    if(lock==='x'){
+      var fast=Math.abs(mx)/Math.max(dt,1)>0.45;
+      if(mx<-w*0.18||(fast&&mx<-30))next();
+      else if(mx>w*0.18||(fast&&mx>30))prev();
+      else go(cur);
+    }
+  }
+  window.addEventListener('pointerup',end);
+  window.addEventListener('pointercancel',function(){if(drag){drag=false;go(cur)}});
+  $('zl').addEventListener('click',function(){touch();prev()});
+  $('zr').addEventListener('click',function(){touch();next()});
+  $('prev').addEventListener('click',function(){touch();prev()});
+  $('next').addEventListener('click',function(){touch();next()});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){touch();next()}else if(e.key==='ArrowLeft'){touch();prev()}
+    else if(e.key==='Escape')closeOv();
+  });
+
+  /* obsah */
+  function openOv(){$('ov').classList.add('show')}
+  function closeOv(){$('ov').classList.remove('show')}
+  $('menu').addEventListener('click',function(){touch();openOv()});
+  $('ovx').addEventListener('click',function(){closeOv()});
+  $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeOv()});
+
+  /* automatické listování */
+  var last=0,hold=0;
+  function touch(){hold=Date.now()+PAUSE*1000}
+  if(AUTO>0){
+    setInterval(function(){
+      if(document.hidden||$('ov').classList.contains('show'))return;
+      if(Date.now()<hold)return;
+      var now=Date.now();
+      if(now-last<AUTO*1000)return;
+      last=now;
+      go(cur===N-1?0:cur+1);
+    },500);
+    /* ruční změna restartuje odpočet */
+    var _go=go;go=function(i){last=Date.now();_go(i)};
+  }
+  last=Date.now();
+  paint();
+})();
+</script>
+</body>
+</html>
