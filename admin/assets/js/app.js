@@ -83,6 +83,13 @@
   if (sidebar) {
     try { localStorage.removeItem(COLLAPSE_KEY); } catch (e) {}
     sidebar.classList.remove("is-collapsed");
+    /* Dočasný přístup k původním modulům, dokud nejsou plně převedeny do nového UI. */
+    var nav = sidebar.querySelector('[aria-labelledby="nav-provoz"] .nav-list');
+    if (nav && !nav.querySelector('[data-nav="legacy-tv"]')) {
+      var legacyItem = document.createElement('li');
+      legacyItem.innerHTML = '<a class="nav-item" data-nav="legacy-tv" href="legacy.html"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>TV, novinky a HitParáda</span></a>';
+      nav.appendChild(legacyItem);
+    }
     /* popisky u ikon ve sbaleném menu */
     $$(".nav-item").forEach(function (a) {
       var sp = a.querySelector("span");
