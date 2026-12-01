@@ -54,6 +54,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/../shared/audit.php';
 require_once __DIR__ . '/../shared/central-maintenance.php';
+require_once __DIR__ . '/../shared/submissions.php';
 
 /* CORS: administrace (cichnovabrno.papousek.eu) a televize volají toto API z jiné subdomény.
    Povolené jsou jen tyto původy; session cookie (SameSite=Lax) putuje v rámci stejného webu papousek.eu. */
@@ -352,6 +353,7 @@ $op = $_GET['op'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 $pdo = db();
 $central=cs_central_state($pdo);
+if($resource==='cs_submissions')cs_submission_handle($pdo,$op,$method,$central);
 if($resource==='app' && in_array('app',$central['targets'],true))fail('Aplikace je v režimu údržby.',503);
 if(in_array('admin',$central['targets'],true)&&in_array($resource,['users','invites','diag','app_users','settings','tiles','cards','contacts','teachers','modes','mode_buttons','kiosk_pin','flappy_admin','hitparada_admin','tvs','tv_modes','news','photos','profile','notifs','notes'],true)&&!cs_developer($pdo))fail('Administrace je v režimu údržby.',503);
 
