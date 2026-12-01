@@ -32,7 +32,7 @@
     news: { add: d => { const { tvIds, ...r } = clean(d); return call('news', 'create', { ...r, tv_ids: tvIds || [] }); },
       update: (id, d) => call('news', 'update', { id: +id, title: d.title, body: d.body, image: d.image || '', type: d.type || '', tv_ids: d.tvIds || [] }),
       delete: id => call('news', 'delete', { id: +id }) },
-    photos: { add: d => d.desc === '__album_placeholder__' ? call('photos', 'album_create', { name: d.album }) : call('photos', 'create', clean(d)), delete: id => call('photos', 'delete', { id: +id }) },
+    photos: { add: d => d.desc === '__album_placeholder__' ? call('photos', 'album_create', { name: d.album }) : call('photos', 'create', clean(d)), update: (id,d) => call('photos','update',{...clean(d),id:+id}), delete: id => call('photos', 'delete', { id: +id }) },
     modes: { add: d => call('tv_modes', 'create', { name: d.name, url: d.url }), delete: id => call('tv_modes', 'delete', { id: +id }) },
     users: { delete: id => call('users', 'delete', { id: +id }),
       set: (id, d) => call('users', 'update_access', { id: +id, role: d.role === 'superadmin' ? 'superadmin' : 'admin', devices: d.managedTvs || [] }) }

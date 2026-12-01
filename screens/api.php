@@ -8,11 +8,17 @@ const MAX_UPLOAD = 25 * 1024 * 1024;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-require_once __DIR__ . '/../kiosk/db.php';   // ukládání do databáze (tabulka settings) – žádná práva na složky nejsou potřeba
+require_once __DIR__ . '/../kiosk/db.php';
+require_once __DIR__ . '/../shared/audit.php';   // ukládání do databáze (tabulka settings) – žádná práva na složky nejsou potřeba
 $DIR = __DIR__ . '/data'; $LEGACY = $DIR . '/state.json';
 @mkdir(__DIR__ . '/media', 0775, true);
 function kv_get(string $k): ?string { $q = db()->prepare('SELECT `value` FROM settings WHERE `key` = ?'); $q->execute([$k]); $v = $q->fetchColumn(); return $v === false ? null : (string)$v; }
-function kv_set(string $k, string $v): void { db()->prepare('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)')->execute([$k, $v]); }
+function kv_set(string $k, string $v): void {
+    $pdo=db(); $audit=$pdo->inTransaction() && !empty($_SESSION['admin_user_id']) && in_array($k,cs_audit_keys(),true);
+    $before=$audit?cs_audit_setting($pdo,$k):null;
+    $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)')->execute([$k,$v]);
+    if($audit)cs_audit_write($pdo,'settings:'.$k,(string)($_GET['op']??'save'),['value'=>$before],['value'=>$v]);
+}
 
 function out($d, $c = 200) { http_response_code($c); echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 function is_admin(): bool {
@@ -22,6 +28,7 @@ function is_admin(): bool {
 }
 function need_admin() {
     if (!is_admin()) out(['error' => 'Nejste přihlášen. Přihlaste se v /admin/login.html a obnovte stránku.'], 401);
+    cs_audit_init(db());
     // CSRF: vlastní hlavička se z cizího webu bez CORS neodešle
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'screens') out(['error' => 'Chybí hlavička požadavku.'], 403);
 }
@@ -34,6 +41,28 @@ function load_state(): array {
 }
 $op = $_GET['op'] ?? '';
 $cur = load_state();
+if ($op === 'history' || $op === 'restore') {
+    if(!is_admin())out(['error'=>'Přihlaste se.'],401);
+    if(!cs_audit_super(db()))out(['error'=>'Historii smí spravovat pouze superadmin.'],403);
+    cs_audit_init(db());
+    if($op==='history'&&$_SERVER['REQUEST_METHOD']==='GET'){
+        $rows=db()->query('SELECT id,actor,scope,action,created_at,(before_data IS NOT NULL AND after_data IS NOT NULL) AS reversible FROM cs_audit ORDER BY id DESC LIMIT 200')->fetchAll();out(['rows'=>$rows]);
+    }
+    if($op==='restore'&&$_SERVER['REQUEST_METHOD']==='POST'){need_admin();$in=json_decode((string)file_get_contents('php://input'),true);try{cs_audit_restore(db(),(int)($in['id']??0));out(['ok'=>true]);}catch(RuntimeException $e){out(['error'=>$e->getMessage()],409);}}
+    out(['error'=>'Neplatná metoda.'],405);
+}
+if($op==='dod'||$op==='dodsave'){
+    $raw=kv_get('dod_content');$cfg=json_decode((string)$raw,true)?:['rev'=>0,'cfg'=>null];
+    if($op==='dod')out($cfg);
+    if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Neplatná metoda.'],405);
+    need_admin(); if(!cs_audit_super(db()))out(['error'=>'DOD smí měnit pouze superadmin.'],403);
+    $in=json_decode((string)file_get_contents('php://input'),true);if(!is_array($in['cfg']??null))out(['error'=>'Neplatný obsah.'],400);
+    $clean=[];foreach(['title','body','image','caption'] as $k){$clean[$k]=cut_u(trim((string)($in['cfg'][$k]??'')),$k==='body'?3000:500);}
+    if($clean['image']!==''&&panel_url($clean['image'])==='')out(['error'=>'Obrázek musí být HTTPS nebo lokální cesta.'],400);
+    $pdo=db();$pdo->beginTransaction();$old=json_decode((string)cs_audit_setting($pdo,'dod_content'),true)?:['rev'=>0];
+    if((int)($in['base']??-1)!==(int)$old['rev']){$pdo->rollBack();out(['error'=>'Obsah byl mezitím změněn. Obnovte stránku.'],409);}
+    $new=['rev'=>(int)$old['rev']+1,'cfg'=>$clean];kv_set('dod_content',cs_audit_json($new));$pdo->commit();out($new);
+}
 
 if ($op === 'poll') {                       // přehrávač i admin: jen rev + stav obrazovek; data jen když se změnila
     $since = (int)($_GET['since'] ?? -1); $s = preg_replace('/[^a-z0-9_-]/i', '', (string)($_GET['s'] ?? ''));
@@ -67,7 +96,7 @@ if ($op === 'night') {   // veřejné: noční režim televizí (kioskové panel
         foreach (db()->query('SELECT id, current_mode, settings FROM tvs ORDER BY sort_order, id')->fetchAll() as $r) {
             $set = json_decode((string)$r['settings'], true);
             $m = is_array($set) ? (string)($set['nightMode'] ?? 'auto') : 'auto';
-            $o[] = ['id' => $r['id'], 'mode' => (string)$r['current_mode'], 'nightMode' => in_array($m, ['auto', 'on', 'off'], true) ? $m : 'auto'];
+            $o[] = ['id' => $r['id'], 'mode' => (string)$r['current_mode'], 'nightMode' => in_array($m, ['auto', 'on', 'off'], true) ? $m : 'auto','weekendMode'=>$set['weekendMode']??'auto','nightStart'=>(int)($set['nightStart']??18),'nightEnd'=>(int)($set['nightEnd']??6)];
         }
     } catch (Throwable $e) {}
     out(['tvs' => $o]);

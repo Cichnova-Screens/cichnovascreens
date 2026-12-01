@@ -52,6 +52,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/../shared/audit.php';
 
 /* CORS: administrace (cichnovabrno.papousek.eu) a televize volají toto API z jiné subdomény.
    Povolené jsou jen tyto původy; session cookie (SameSite=Lax) putuje v rámci stejného webu papousek.eu. */
@@ -101,6 +102,15 @@ function input(): array {
 }
 
 function respond($data, int $code = 200): void {
+    if(isset($GLOBALS['cs_audit_context'])){
+        [$p,$scope,$action,$before]=$GLOBALS['cs_audit_context'];unset($GLOBALS['cs_audit_context']);
+        if($code>=200&&$code<300){
+            if($scope==='hitparada_admin')cs_audit_write($p,$scope,$action,null,null);
+            elseif($scope==='settings:hitparada_schedule')cs_audit_write($p,$scope,$action,['value'=>$before],['value'=>cs_audit_setting($p,'hitparada_schedule')]);
+            else {[$b,$a]=cs_audit_diff($before,cs_audit_rows($p,$scope));if($b)cs_audit_write($p,$scope,$action,$b,$a);}
+            $p->commit();
+        }elseif($p->inTransaction())$p->rollBack();
+    }
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
@@ -1366,6 +1376,13 @@ require_login();
 $perm = current_perms($pdo);
 if ($perm['role'] === '') { $_SESSION = []; fail('Účet už neexistuje, přihlaste se znovu.', 401); }
 if (in_array($resource, ['users', 'invites', 'diag', 'app_users'], true)) require_super($perm);
+/* Explicit audit scope after login; authorization failures roll back. */
+if($method==='POST' && (isset(cs_audit_tables()[$resource]) || ($resource==='settings' && $op==='update' && array_keys(input())===['hitparada_schedule']) || $resource==='hitparada_admin')){
+    cs_audit_init($pdo);$pdo->beginTransaction();
+    $scope=$resource==='settings'?'settings:hitparada_schedule':$resource;
+    $before=$scope==='hitparada_admin'?null:($scope==='settings:hitparada_schedule'?cs_audit_setting($pdo,'hitparada_schedule'):cs_audit_rows($pdo,$scope));
+    $GLOBALS['cs_audit_context']=[$pdo,$scope,(string)$op,$before];
+}
 /* Účet jen na HitParádu smí z nastavení číst a měnit pouze rozpis HitParády (settings.hitparada_schedule). */
 if ($resource === 'settings' && hit_only($perm)) {
     if ($op === 'list' && $method === 'GET') {
@@ -1929,6 +1946,8 @@ if ($resource === 'tvs') {
             if (array_key_exists('current_mode', $d)) { $sets[] = '`current_mode` = ?'; $vals[] = mb_substr(str_field($d, 'current_mode'), 0, 32); }
             if (array_key_exists('custom_url', $d))   { $sets[] = '`custom_url` = ?';   $vals[] = str_field($d, 'custom_url'); }
             if (isset($d['settings']) && is_array($d['settings'])) {
+                foreach(['nightMode','weekendMode'] as $m)if(isset($d['settings'][$m])&&!in_array($d['settings'][$m],['auto','on','off'],true))fail('Neplatný režim.');
+                foreach(['nightStart','nightEnd'] as $m)if(isset($d['settings'][$m])&&filter_var($d['settings'][$m],FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>23]])===false)fail('Čas musí být 0–23.');
                 $cur = $pdo->prepare('SELECT settings FROM tvs WHERE id = ?');
                 $cur->execute([$id]);
                 $old = json_decode((string)$cur->fetchColumn(), true);
@@ -1990,6 +2009,10 @@ function news_tv_ids(PDO $pdo, array $d, array $perm): string {
     return implode(',', $ids);
 }
 
+function cs_news_write_guard(PDO $pdo,int $id,array $perm): void {
+    $q=$pdo->prepare('SELECT tv_ids FROM news WHERE id=?');$q->execute([$id]);$v=$q->fetchColumn();if($v===false)fail('Novinka nenalezena.',404);
+    if(!$perm['super']&&($v===''||array_diff(explode(',',(string)$v),$perm['devices'])))fail('Novinku může měnit pouze správce všech cílových televizí.',403);
+}
 if ($resource === 'news') {
     if ($op === 'list' && $method === 'GET') {
         $limit = max(1, min(200, (int)($_GET['limit'] ?? 50)));
@@ -2015,12 +2038,13 @@ if ($resource === 'news') {
         $d = input();
         $id = int_field($d, 'id');
         if (!$id) fail('Chybí id.');
+        cs_news_write_guard($pdo,$id,$perm); if(str_field($d,'title')===''||trim((string)($d['body']??''))==='')fail('Vyplňte nadpis a text.');
         $pdo->prepare('UPDATE news SET title = ?, body = ?, image = ?, type = ?, tv_ids = ? WHERE id = ?')
             ->execute([str_field($d, 'title'), (string)($d['body'] ?? ''), str_field($d, 'image'), str_field($d, 'type'), news_tv_ids($pdo, $d, $perm), $id]);
         respond(['ok' => true]);
     }
     if ($op === 'delete' && $method === 'POST') {
-        $pdo->prepare('DELETE FROM news WHERE id = ?')->execute([int_field(input(), 'id')]);
+        $id=int_field(input(),'id');cs_news_write_guard($pdo,$id,$perm);$pdo->prepare('DELETE FROM news WHERE id = ?')->execute([$id]);
         respond(['ok' => true]);
     }
     fail('Neznámá operace.', 404);
@@ -2030,6 +2054,12 @@ if ($resource === 'news') {
    FOTOGALERIE (alba jsou jen hodnota sloupce album; prázdné album drží zástupný řádek)
    ============================================================ */
 if ($resource === 'photos') {
+    if($op==='update' && $method==='POST'){
+        $d=input();$id=int_field($d,'id');$album=str_field($d,'album');$url=str_field($d,'url');$desc=str_field($d,'desc');
+        if(!$id||$album===''||$url===''||$desc==='__album_placeholder__')fail('Vyplňte album a URL.');
+        if(!preg_match('~^(https?://|/(?!/))~i',$url))fail('Neplatná URL.');
+        $pdo->prepare("UPDATE photos SET album=?,url=?,`desc`=? WHERE id=? AND `desc` <> '__album_placeholder__'")->execute([$album,$url,$desc,$id]);respond(['ok'=>true]);
+    }
     if ($op === 'list' && $method === 'GET') {
         respond($pdo->query('SELECT id, album, url, `desc`, UNIX_TIMESTAMP(created_at) AS ts FROM photos ORDER BY created_at DESC, id DESC')->fetchAll());
     }
