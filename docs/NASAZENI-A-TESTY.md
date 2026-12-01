@@ -22,3 +22,6 @@
 
 ## Rozsah auditu
 Podporované admin API operace: TV nastavení, aktuality, fotografie, vlastní TV režimy, smyčky, údržba, panel_cfg, prez_cfg, DOD a rozpis HitParády. HitParáda operace jsou logovány bez osobních údajů a bez vratných hlasů. Nejde o kompletní audit všech modulů (např. účty, 2FA, veřejné hlasování ani mobilní app admin nejsou zahrnuty). Historie obsahuje dříve publikovaný obsah; nastavte školou schválenou dobu uchování a omezený přístup.
+
+## Automatická kontrola
+V kořeni repozitáře spusťte `node tests/check.mjs` a `php -l screens/api.php`, `php -l kiosk/api.php`, `php -l shared/audit.php`. Tyto kontroly nenahrazují test s databází ani fyzickým displejem.
