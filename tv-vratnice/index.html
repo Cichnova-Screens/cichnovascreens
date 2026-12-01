@@ -769,12 +769,14 @@
         }
         
         function applyNightMode() {
-            const hour = new Date().getHours(), isWeekend = [0,6].includes(new Date().getDay());
+            const now = new Date(); const hour = Number(now.toLocaleString('en-GB',{timeZone:'Europe/Prague',hour:'2-digit',hourCycle:'h23'})), isWeekend = ['Sat','Sun'].includes(now.toLocaleString('en-GB',{timeZone:'Europe/Prague',weekday:'short'}));
             let shouldBeNight;
-            if (state.mode === 'hovorove') shouldBeNight = false;
+            if (state.mode !== 'standard') shouldBeNight = false;
             else if (state.settings.nightMode === 'on') shouldBeNight = true;
             else if (state.settings.nightMode === 'off') shouldBeNight = false;
-            else shouldBeNight = isWeekend || hour >= 18 || hour < 6;
+            else if (isWeekend && state.settings.weekendMode === 'on') shouldBeNight = true;
+            else if (isWeekend && state.settings.weekendMode === 'off') shouldBeNight = false;
+            else { const from=Number(state.settings.nightStart ?? 18), to=Number(state.settings.nightEnd ?? 6); shouldBeNight = isWeekend || (from===to ? false : from<to ? hour>=from && hour<to : hour>=from || hour<to); }
             const overlay = document.getElementById('nightOverlay');
             if (shouldBeNight) overlay.classList.add('active'); else overlay.classList.remove('active');
         }
@@ -785,7 +787,7 @@
             customOverlay.classList.remove('active'); display.classList.remove('hidden');
             if (state.mode === 'custom' && state.customUrl && (function(){ try { return new URL(state.customUrl, location.href).origin === location.origin; } catch (e) { return false; } })()) { customFrame.src = state.customUrl; customOverlay.classList.add('active'); display.classList.add('hidden'); }
             else if (state.mode === 'hovorove') { customFrame.src = '../hovorove-hodiny.html?view=tv'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
-            else if (state.mode === 'dod') { customFrame.src = 'dod.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+            else if (state.mode === 'dod') { customFrame.src = '/prezentace/tv.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
             else if (state.mode === 'udrzba') { customFrame.src = 'udrzba.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
         }
         

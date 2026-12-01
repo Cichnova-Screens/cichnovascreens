@@ -2,5 +2,7 @@
 /* Infocentrum se vždy přehrává přehrávačem (smyčka z administrace, stav online/offline) – žádné přesměrování na /tv-infocentrum/. */
 window.SCREEN_ID='infocentrum';window.SCREENS_BASE='/screens/';
 var s=document.createElement('script');s.src="/screens/player.js?h="+Date.now();
+s.onerror=function(){location.replace('/tv-infocentrum/')};
 document.body.appendChild(s);
+setTimeout(function(){if(!document.getElementById('stage'))location.replace('/tv-infocentrum/')},12000);
 </script></body></html>

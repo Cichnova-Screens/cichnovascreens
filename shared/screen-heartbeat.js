@@ -2,6 +2,7 @@
    Přehrávač (/screens/player.js) to dělá sám; tento skript je pro stránky otevřené přímo, bez přehrávače.
    Použití: <script src="../shared/screen-heartbeat.js" data-screen="infocentrum"></script> */
 (function () {
+  if (new URLSearchParams(location.search).get("pv")==="1") return;
   try { if (window.top !== window) return; } catch (e) { return; }   // uvnitř přehrávače hlásí stav přehrávač
   var me = document.currentScript, ID = (me && me.getAttribute('data-screen')) || window.SCREEN_ID || '';
   if (!ID) return;
