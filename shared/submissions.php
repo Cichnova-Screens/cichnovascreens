@@ -43,7 +43,7 @@ function cs_submission_handle(PDO $pdo,string $op,string $method,array $central)
         if(!is_string($_POST['token']??null)||empty($_SESSION['cs_submission_token'])||!hash_equals($_SESSION['cs_submission_token'],$_POST['token']))fail('Formulář vypršel. Obnovte stránku.',403);
         if(!empty($_POST['website']))fail('Podání nebylo přijato.',400);
         if(time()-(int)($_SESSION['cs_submission_last']??0)<20)fail('Mezi podáními počkejte alespoň 20 sekund.',429);
-        $sender=cs_submission_text($_POST,'sender',150,true);$email=cs_submission_text($_POST,'email',190);
+        $sender=cs_submission_text($_POST,'sender',150,true);$email=cs_submission_text($_POST,'email',190,$kind==='request');
         if($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))fail('Zadejte platný e-mail.');
         $title=cs_submission_text($_POST,'title',180,true);$body=cs_submission_text($_POST,'body',5000,true);
         $category=cs_submission_text($_POST,'category',32,true);
