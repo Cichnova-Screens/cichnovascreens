@@ -1,2 +1,0 @@
-# Staging pilot (read-only)
-Vercel: import repository, Root Directory migration/pilot, framework Other, bez build command. Supabase: nový testovací projekt, spusťte supabase.sql v SQL editoru. Otevřete nasazený pilot a zadejte URL a publishable/anon key testovacího projektu. Testuje pouze veřejný read-only přístup k publikované konfiguraci. Žádné skutečné údaje žáků, produkční klíče, cookies ani data. PHP systém dále běží na původním hostingu.
