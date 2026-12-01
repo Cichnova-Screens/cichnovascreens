@@ -2095,6 +2095,13 @@ if ($resource === 'photos') {
         $pdo->prepare("INSERT INTO photos (album, url, `desc`) VALUES (?, '', '__album_placeholder__')")->execute([$name]);
         respond(['ok' => true]);
     }
+    if ($op === 'album_rename' && $method === 'POST') {
+        $d=input();$old=str_field($d,'album');$name=str_field($d,'name');
+        if($old===''||$name===''||mb_strlen($name,'UTF-8')>255)fail('Zadejte platný název alba.');
+        $q=$pdo->prepare('SELECT COUNT(*) FROM photos WHERE album=?');$q->execute([$old]);if(!(int)$q->fetchColumn())fail('Album neexistuje.',404);
+        if($old!==$name){$q->execute([$name]);if((int)$q->fetchColumn())fail('Album s tímto názvem již existuje.',409);}
+        $pdo->prepare('UPDATE photos SET album=? WHERE album=?')->execute([$name,$old]);respond(['ok'=>true]);
+    }
     if ($op === 'album_delete' && $method === 'POST') {
         $pdo->prepare('DELETE FROM photos WHERE album = ?')->execute([str_field(input(), 'album')]);
         respond(['ok' => true]);

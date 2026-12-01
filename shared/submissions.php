@@ -90,10 +90,11 @@ function cs_submission_handle(PDO $pdo,string $op,string $method,array $central)
     if($op==='update'&&$method==='POST'){
         $d=input();$id=(int)($d['id']??0);$status=cs_submission_text($d,'status',16,true);$note=cs_submission_text($d,'admin_note',2000);
         if(!in_array($status,$kind==='feedback'?['new','working','done','rejected']:['new','working','approved','published','rejected'],true))fail('Neplatný stav.');
+        $check=$pdo->prepare('SELECT id FROM cs_submissions WHERE id=? AND kind=?');$check->execute([$id,$kind]);if(!$check->fetchColumn())fail('Podání nebylo nalezeno.',404);
         $q=$pdo->prepare('UPDATE cs_submissions SET status=?,admin_note=?,reviewed_by=? WHERE id=? AND kind=?');$q->execute([$status,$note,(int)$_SESSION['admin_user_id'],$id,$kind]);respond(['ok'=>true]);
     }
     if($op==='delete'&&$method==='POST'){
-        $d=input();$q=$pdo->prepare('DELETE FROM cs_submissions WHERE id=? AND kind=?');$q->execute([(int)($d['id']??0),$kind]);respond(['ok'=>true]);
+        $d=input();$q=$pdo->prepare('DELETE FROM cs_submissions WHERE id=? AND kind=?');$q->execute([(int)($d['id']??0),$kind]);if(!$q->rowCount())fail('Podání nebylo nalezeno.',404);respond(['ok'=>true]);
     }
     fail('Neznámá operace.',404);
 }
