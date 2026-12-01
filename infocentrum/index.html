@@ -1,6 +1,13 @@
 <!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infocentrum</title></head><body style="margin:0;background:#000"><script>
-/* Infocentrum se vždy přehrává přehrávačem (smyčka z administrace, stav online/offline) – žádné přesměrování na /tv-infocentrum/. */
 window.SCREEN_ID='infocentrum';window.SCREENS_BASE='/screens/';
 var s=document.createElement('script');s.src="/screens/player.js?h="+Date.now();
+s.onerror=function(){location.replace('/tv-infocentrum/')};
 document.body.appendChild(s);
+/* Pojistka: když se do 12 s nevykreslí plátno (chyba sítě, blokovaný rám, stará cache),
+   otevře se plná TV stránka, která funguje samostatně. Bílá obrazovka tak nenastane. */
+setTimeout(function(){
+  var st=document.getElementById('stage');
+  var ok=st&&(st.querySelector('.cell')||st.querySelector('#ov iframe')||st.querySelector('#cv'));
+  if(!ok)location.replace('/tv-infocentrum/');
+},12000);
 </script></body></html>
