@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>HitParáda – Střední škola a vyšší odborná škola informatiky a financí Brno</title>
+<style>
+  :root{--bg:#0b1020;--card:#141a33;--line:#262e57;--txt:#eef1ff;--mut:#9aa4d4;--org:#ED6B06;--org2:#ff8c3d;--ok:#22c55e;--bad:#ef4444;color-scheme:dark}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{background:var(--bg);background-image:radial-gradient(circle at 0 0,rgba(237,107,6,.16),transparent 40%),radial-gradient(circle at 100% 100%,rgba(37,99,235,.14),transparent 40%);background-attachment:fixed;color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  header img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff}
+  header h1{margin:0;font-size:24px;line-height:1.1}
+  header p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:16px;overflow:hidden}
+  .card h2{margin:0;padding:14px 18px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
+  .pad{padding:16px 18px}
+  label{display:block;margin-bottom:12px;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0c1226;color:var(--txt);font:inherit;font-size:16px;text-transform:none;letter-spacing:0}
+  input:focus{outline:none;border-color:var(--org)}
+  button{font:inherit;cursor:pointer}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--org),var(--org2));color:#fff;font-weight:800;font-size:16px}
+  .btn:disabled{opacity:.55}
+  .btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);font-size:14px;padding:9px 16px;width:auto;display:inline-block}
+  .gc{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:12.5px;line-height:1.45;font-weight:600;color:var(--txt);text-transform:none;letter-spacing:0;cursor:pointer}
+  .gc input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0;accent-color:var(--org);cursor:pointer}
+  .gn{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--mut);font-weight:500}
+  .gn b{color:var(--txt)}
+  .note{margin:10px 0 0;color:var(--mut);font-size:12.5px}
+  .msg{display:none;margin:0 18px 16px;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600}
+  .msg.ok{background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .msg.err{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .who{display:flex;align-items:center;gap:12px;padding:16px 18px 0}
+  .who .av{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--org),var(--org2));display:flex;align-items:center;justify-content:center;font-weight:800}
+  .who div.t{flex:1;min-width:0}
+  .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who span{color:var(--mut);font-size:13px}
+  .days{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 0;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .day{flex:none;padding:9px 16px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cbd5f5;font-weight:700;font-size:14px}
+  .day.on{background:linear-gradient(135deg,var(--org),var(--org2));border-color:transparent;color:#fff}
+  .day small{margin-left:5px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+  .sched{padding:6px 18px 14px}
+  .sched .r{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14.5px;font-weight:600}
+  .sched .r:last-child{border-bottom:0}
+  .sched .r b{min-width:96px;color:var(--org)}
+  .empty{padding:22px 18px;color:var(--mut);font-weight:600;font-size:14px}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .row:last-child{border-bottom:0}
+  .rank{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:800;color:#cbd5f5;font-size:14px}
+  .row:nth-child(1) .rank{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1300}
+  .row:nth-child(2) .rank{background:linear-gradient(135deg,#e2e8f0,#94a3b8);color:#0f172a}
+  .row:nth-child(3) .rank{background:linear-gradient(135deg,#f59e6b,#c2410c);color:#fff}
+  .song{flex:1;min-width:0}
+  .song b{display:block;overflow-wrap:anywhere}
+  .song span{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+  .heart{flex:none;display:flex;align-items:center;gap:7px;min-width:70px;justify-content:center;padding:10px 14px;border-radius:26px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font-weight:800;font-size:15px}
+  .heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+  .heart.on{background:linear-gradient(135deg,#ef4444,#f43f5e);border-color:transparent;color:#fff}
+  .heart.on svg{fill:currentColor}
+  .heart:active{transform:scale(.93)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+  .tab{flex:1;min-width:0;padding:11px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cbd5f5;font-weight:800;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tab .n{font-size:11px;font-weight:700;opacity:.8}.tab .n:empty{display:none}
+  .tab.on{background:linear-gradient(135deg,var(--org),var(--org2));border-color:transparent;color:#fff}
+  .tab:active{transform:scale(.96)}
+  .count{flex:none;display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:800;font-size:14px}
+  .count svg{width:16px;height:16px;fill:#f43f5e;stroke:#f43f5e;stroke-width:2;stroke-linejoin:round}
+  .row.plain .rank{background:rgba(255,255,255,.08)!important;color:#cbd5f5!important}
+  .when{display:block;color:var(--mut);font-size:12px;font-weight:700;margin-top:1px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.jpg" alt="">
+    <div><h1>🎵 HitParáda</h1><p>Navrhni písničku a dej srdíčko těm, které chceš slyšet.</p></div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" class="tab on" role="tab" data-tab="vote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Hlasování<span class="n" id="nVote"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Hraje tento týden<span class="n" id="nWeek"></span></button>
+    <button type="button" class="tab" role="tab" data-tab="played"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Už hrálo<span class="n" id="nPlayed"></span></button>
+  </div>
+
+  <!-- 1) HLASOVÁNÍ -->
+  <div id="pane-vote">
+    <div class="card">
+      <h2>Tvoje jméno a nový návrh</h2>
+      <div id="loginBox" class="pad">
+        <label>Jméno a příjmení<input id="user" type="text" maxlength="60" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="např. Jan Novák"></label>
+        <label class="gc"><input type="checkbox" id="ga"><span>Je mi 15 let nebo více.</span></label>
+        <label class="gc"><input type="checkbox" id="gc"><span>Souhlasím se zpracováním osobních údajů a s pravidly používání aplikace (GDPR).</span></label>
+        <div class="gn" id="gcNote"></div>
+        <button class="btn" id="signin">Pokračovat</button>
+        <p class="note">Stačí jméno a příjmení, žádné heslo. U navržené písničky ho uvidí správce HitParády. Každý může dát jedno srdíčko jedné písničce.</p>
+      </div>
+      <div id="userBox" class="hidden">
+        <div class="who"><div class="av" id="av"></div><div class="t"><b id="whoName"></b><span id="whoClass"></span></div><button class="btn ghost" id="signout">Změnit jméno</button></div>
+        <div class="pad">
+          <label>Název písničky<input id="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="next"></label>
+          <label>Interpret<input id="artist" type="text" maxlength="120" autocomplete="off" enterkeyhint="send"></label>
+          <button class="btn" id="add">Odeslat ke schválení</button>
+        </div>
+      </div>
+      <div class="msg" id="msg" style="margin-top:0"></div>
+    </div>
+
+    <div class="card">
+      <h2>Žebříček – o čem se hlasuje</h2>
+      <div id="list"><div class="empty">Načítám žebříček…</div></div>
+    </div>
+  </div>
+
+  <!-- 2) HRAJE TENTO TÝDEN -->
+  <div id="pane-week" class="hidden">
+    <div class="card">
+      <h2>Tento týden hraje</h2>
+      <div id="weekList"><div class="empty">Načítám…</div></div>
+    </div>
+    <div class="card" id="schedCard" style="display:none">
+      <h2>Co kdy hraje</h2>
+      <div class="days" id="days"></div>
+      <div class="sched" id="sched"></div>
+    </div>
+  </div>
+
+  <!-- 3) UŽ HRÁLO -->
+  <div id="pane-played" class="hidden">
+    <div class="card">
+      <h2>Už hrálo</h2>
+      <div id="playedList"><div class="empty">Načítám…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/kiosk/api.php';
+const DAYS = [['po','Pondělí'],['ut','Úterý'],['st','Středa'],['ct','Čtvrtek'],['pa','Pátek']];
+const SS = 'hitparada_session', SN = 'hitparada_name';   // SS = relace (token), SN = zapamatované jméno na tomto telefonu
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = '', me = null, voted = new Set(), songs = [], sched = null, day = 'po', week = [], played = [], curTab = 'vote';
+const TABS = ['vote', 'week', 'played'];
+
+/* token přežije obnovení stránky v této kartě; jméno si telefon pamatuje, takže po vypršení tokenu se obnoví samo */
+function saveSession(ttl){ try{ sessionStorage.setItem(SS, JSON.stringify({token, me, exp: Date.now() + ttl * 1000})); }catch(e){} }
+function loadSession(){
+  try{
+    const d = JSON.parse(sessionStorage.getItem(SS) || 'null');
+    if(d && d.token && d.exp > Date.now()){ token = d.token; me = d.me; return true; }
+    sessionStorage.removeItem(SS);
+  }catch(e){}
+  return false;
+}
+function say(t, ok){ const m = $('msg'); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.style.display = t ? 'block' : 'none'; }
+function showState(){
+  $('loginBox').classList.toggle('hidden', !!token);
+  $('userBox').classList.toggle('hidden', !token);
+  if(token && me){ $('whoName').textContent = me.name || ''; $('whoClass').textContent = me.class ? 'třída ' + me.class : ''; $('av').textContent = (me.name || '?').trim().charAt(0).toUpperCase(); }
+}
+function logout(note, forget){
+  token = ''; me = null; voted = new Set();
+  try{ sessionStorage.removeItem(SS); if(forget) localStorage.removeItem(SN); }catch(e){}
+  $('user').value = ''; $('title').value = ''; $('artist').value = '';
+  showState(); say(note || '', true); render();
+}
+async function api(op, body, retried){
+  const o = {cache:'no-store', credentials:'omit'};
+  if(body){ o.method = 'POST'; o.headers = {'Content-Type':'application/json'}; o.body = JSON.stringify(op === 'login' ? Object.assign({consent:gcOK()}, body) : Object.assign({token}, body)); }
+  const r = await fetch(API + '?resource=hitparada&op=' + op, o);
+  let d = {}; try{ d = await r.json(); }catch(e){}
+  if(r.status === 401 && op !== 'login' && token){
+    let nm = ''; try{ nm = localStorage.getItem(SN) || ''; }catch(e){}
+    if(nm && !retried){   // token vypršel -> tiše ho obnovíme uloženým jménem a zkusíme znovu
+      try{ const l = await api('login', {name: nm}); token = l.token; me = {name: l.name, class: ''}; saveSession(l.ttl || 1800); return api(op, body, true); }catch(e){}
+    }
+    logout(''); throw new Error(d.error || 'Platnost vypršela, zadej prosím znovu své jméno.');
+  }
+  if(!r.ok) throw new Error(d.error || 'Něco se nepovedlo, zkus to prosím znovu.');
+  return d;
+}
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+function render(){
+  if(!songs.length){ $('list').innerHTML = '<div class="empty">Žebříček je zatím prázdný. Přidej první písničku!</div>'; return; }
+  $('list').innerHTML = songs.map((s, i) => {
+    const on = voted.has(s.id);
+    return '<div class="row"><div class="rank">' + (i + 1) + '</div><div class="song"><b>' + esc(s.title) + '</b><span>' + esc(s.artist) + '</span></div>' +
+      '<button class="heart' + (on ? ' on' : '') + '" data-vote="' + s.id + '" aria-label="Srdíčko">' + HEART + s.votes + '</button></div>';
+  }).join('');
+}
+function setTab(t){
+  if(TABS.indexOf(t) < 0) t = 'vote';
+  curTab = t;
+  document.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  TABS.forEach(x => $('pane-' + x).classList.toggle('hidden', x !== t));
+  try{ sessionStorage.setItem('hitparada_tab', t); }catch(e){}
+  window.scrollTo({top: 0});
+}
+function fmtDate(v){ const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(v || ''); return m ? (+m[3]) + '. ' + (+m[2]) + '.' : ''; }
+const HEART_SM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+function renderWeek(){
+  $('weekList').innerHTML = week.length ? week.map((s, i) =>
+    '<div class="row"><div class="rank">' + (i + 1) + '</div><div class="song"><b>' + esc(s.title) + '</b><span>' + esc(s.artist) + '</span></div><div class="count">' + HEART_SM + s.votes + '</div></div>').join('')
+    : '<div class="empty">Tento týden zatím nic nehraje. Písničky, které správce vybere, se objeví tady.</div>';
+}
+function renderPlayed(){
+  $('playedList').innerHTML = played.length ? played.map(s => {
+    const d = fmtDate(s.played_at);
+    return '<div class="row plain"><div class="rank">♪</div><div class="song"><b>' + esc(s.title) + '</b><span>' + esc(s.artist) + '</span>' + (d ? '<span class="when">Hrálo ' + d + '</span>' : '') + '</div><div class="count">' + HEART_SM + s.votes + '</div></div>';
+  }).join('') : '<div class="empty">Zatím nic neodehráno.</div>';
+}
+function renderCounts(){ $('nVote').textContent = songs.length || ''; $('nWeek').textContent = week.length || ''; $('nPlayed').textContent = played.length || ''; }
+function renderSched(){
+  if(!sched) return;
+  const any = DAYS.some(([k]) => (sched.schedule[k] || []).length);
+  $('schedCard').style.display = any ? '' : 'none';
+  $('days').innerHTML = DAYS.map(([k, n]) => '<button class="day' + (k === day ? ' on' : '') + '" data-day="' + k + '">' + n + (k === sched.today ? '<small>dnes</small>' : '') + '</button>').join('');
+  const rows = sched.schedule[day] || [];
+  $('sched').innerHTML = rows.length ? rows.map(r => '<div class="r"><b>' + esc(r.time) + '</b><span>' + esc(r.text) + '</span></div>').join('') : '<div class="empty" style="padding:14px 0">Na tento den zatím nic není zadáno.</div>';
+}
+async function load(){
+  try{
+    const d = await api('list');
+    const first = !sched;
+    sched = {schedule: d.schedule || {}, today: d.today || 'po'};
+    if(first) day = sched.today;
+    songs = d.songs || [];
+    week = d.week || []; played = d.played || [];
+    renderSched(); render(); renderWeek(); renderPlayed(); renderCounts();
+  }catch(e){ const m = '<div class="empty">Žebříček se nepodařilo načíst.</div>'; $('list').innerHTML = m; $('weekList').innerHTML = m; $('playedList').innerHTML = m; }
+}
+async function myVotes(){
+  if(!token) return;
+  try{ const d = await api('my_votes', {}); voted = new Set((d.ids || []).map(Number)); }catch(e){ voted = new Set(); }
+  render();
+}
+/* GDPR souhlas – sdílený s aplikací (stejný klíč v localStorage) */
+const GC_V = 1, GC_K = 'gdpr_consent';
+const gaOK = () => { try{ return localStorage.getItem('gdpr_age15') === '1'; }catch(e){ return false; } };
+const gcOK = () => { try{ const o = JSON.parse(localStorage.getItem(GC_K) || 'null'); return !!o && o.v === GC_V && gaOK(); }catch(e){ return false; } };
+const gcHas = () => { try{ const o = JSON.parse(localStorage.getItem(GC_K) || 'null'); return !!o && o.v === GC_V; }catch(e){ return false; } };
+$('gcNote').innerHTML = 'Používáním aplikace souhlasíte se zpracováním dat nutných ke správné funkci aplikace a zároveň se zavazujete, že zadáváte správné a pravdivé informace. Provozovatel nenese odpovědnost za špatně spočítaný průměr nebo zmeškání hodiny, např. kvůli nefunkčnímu upozornění.<br><b>Pravidla:</b> Zavazujete se, že nebudete zadávat nepravdivý, vulgární, rasistický nebo protiprávní obsah. Správci mají v takovém případě právo obsah smazat a předat k prozkoumání či dořešení vedení školy.';
+$('gc').checked = gcHas(); $('ga').checked = gaOK();
+$('ga').addEventListener('change', () => {
+  try{ if($('ga').checked) localStorage.setItem('gdpr_age15','1'); else localStorage.removeItem('gdpr_age15'); }catch(e){}
+  if(!$('ga').checked && token) logout('', true);
+});
+$('gc').addEventListener('change', () => {
+  try{ if($('gc').checked) localStorage.setItem(GC_K, JSON.stringify({v:GC_V, t:new Date().toISOString()})); else localStorage.removeItem(GC_K); }catch(e){}
+  if(!$('gc').checked && token) logout('', true);
+});
+async function signIn(){
+  const u = $('user').value.trim();
+  if(!gcOK()){ say('Nejdřív potvrď věk (15+) a souhlas se zpracováním údajů.'); return; }
+  if(u.split(/\s+/).filter(Boolean).length < 2){ say('Napiš jméno i příjmení (např. Jan Novák).'); $('user').focus(); return; }
+  $('signin').disabled = true; say('');
+  try{
+    const d = await api('login', {name: u});
+    token = d.token; me = {name: d.name, class: ''}; $('user').value = '';
+    try{ localStorage.setItem(SN, d.name); }catch(e){}
+    saveSession(d.ttl || 1800); showState(); say(''); await myVotes();
+  }catch(e){ say(e.message); }
+  $('signin').disabled = false;
+}
+$('signin').addEventListener('click', signIn);
+$('user').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); signIn(); } });
+$('signout').addEventListener('click', () => logout('', true));
+async function addSong(){
+  if(!token){ say('Nejdřív zadej své jméno.'); return; }
+  if(!$('title').value.trim()){ say('Napiš název písničky.'); $('title').focus(); return; }
+  $('add').disabled = true;
+  try{ const d = await api('add', {title: $('title').value, artist: $('artist').value}); $('title').value = ''; $('artist').value = ''; say(d.message || 'Písnička byla odeslána ke schválení.', true); }
+  catch(e){ say(e.message); }
+  $('add').disabled = false;
+}
+$('add').addEventListener('click', addSong);
+$('title').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('artist').focus(); } });
+$('artist').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addSong(); } });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); });
+$('days').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if(b){ day = b.dataset.day; renderSched(); } });
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-vote]'); if(!b) return;
+  if(!token){ say('Nejdřív zadej své jméno a příjmení, pak můžeš dát srdíčko.'); $('user').scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  const id = Number(b.dataset.vote); b.disabled = true;
+  try{
+    const d = await api('vote', {song_id: id});
+    if(d.voted) voted.add(id); else voted.delete(id);
+    say(''); await load();
+  }catch(err){ say(err.message); b.disabled = false; }
+});
+document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
+setInterval(() => { if(!document.hidden) load(); }, 30000);
+
+(async function start(){
+  try{ setTab(sessionStorage.getItem('hitparada_tab') || 'vote'); }catch(e){}
+  if(!loadSession()){
+    let nm = ''; try{ nm = localStorage.getItem(SN) || ''; }catch(e){}
+    if(nm){ try{ const l = await api('login', {name: nm}); token = l.token; me = {name: l.name, class: ''}; saveSession(l.ttl || 1800); }catch(e){} }
+  }
+  showState(); await load(); if(token) myVotes();
+})();
+</script>
+</body>
+</html>

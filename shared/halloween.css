@@ -1,0 +1,129 @@
+/* shared/halloween.css – Halloween šablona pro TV (vratnice, infocentrum, domov mládeže) i kiosek.
+   Zapíná se přidáním <link> + <script src="halloween.js"> do stránky; vypnutí: ?halloween=off v URL nebo smazat oba řádky.
+   Paleta: dýňová oranžová #ff7a18, fialová #7c3aed, slizká zelená #a3e635, noční černá. */
+:root{
+  --hw-orange:#ff7a18; --hw-orange2:#ffa24c; --hw-purple:#7c3aed; --hw-purple2:#a78bfa; --hw-green:#a3e635;
+  --hw-bg1:#07030f; --hw-bg2:#1b0a33;
+}
+
+/* ---------- pozadí ---------- */
+html.halloween body{
+  background:linear-gradient(135deg,var(--hw-bg1) 0%,var(--hw-bg2) 100%) !important;
+  background-attachment:fixed;
+}
+html.halloween body::before{
+  background:
+    radial-gradient(ellipse at 18% 28%, rgba(255,122,24,.32) 0%, transparent 50%),
+    radial-gradient(ellipse at 82% 62%, rgba(124,58,237,.38) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 90%, rgba(163,230,53,.14) 0%, transparent 60%) !important;
+}
+html.halloween .fluid-1{background:#ff7a18 !important;}
+html.halloween .fluid-2{background:#7c3aed !important;}
+html.halloween .fluid-3{background:#a3e635 !important; opacity:.18 !important;}
+
+/* ---------- skleněné panely, hlavička, patička ---------- */
+html.halloween .glass-header{
+  background:rgba(14,6,26,.95) !important;
+  border-bottom:2px solid rgba(255,122,24,.55) !important;
+  box-shadow:0 4px 34px rgba(255,122,24,.22), 0 4px 30px rgba(0,0,0,.5) !important;
+}
+html.halloween .glass-panel{
+  background:rgba(26,12,48,.62) !important;
+  border:1px solid rgba(167,139,250,.22) !important;
+  box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 0 40px rgba(124,58,237,.08) !important;
+}
+html.halloween footer.bg-slate-900\/95{
+  background:rgba(14,6,26,.96) !important;
+  border-top:2px solid rgba(255,122,24,.45) !important;
+}
+
+/* ---------- akcenty: modrá/azurová -> fialová/zelená ---------- */
+html.halloween .text-\[\#00A0DD\]{color:var(--hw-green) !important; text-shadow:0 0 12px rgba(163,230,53,.45);}
+html.halloween .text-\[\#ED6B06\]{color:var(--hw-orange) !important;}
+html.halloween .border-\[\#ED6B06\]{border-color:var(--hw-orange) !important;}
+html.halloween .bg-blue-500\/20,html.halloween .bg-blue-900\/30,html.halloween .bg-blue-950\/40{background-color:rgba(124,58,237,.25) !important;}
+html.halloween .border-blue-500\/30,html.halloween .border-blue-400\/30{border-color:rgba(167,139,250,.4) !important;}
+html.halloween .calendar-card.tomorrow h3{color:var(--hw-purple2) !important;}
+html.halloween .calendar-card.today h3{color:var(--hw-orange) !important;}
+html.halloween .calendar-card{background:rgba(26,12,48,.5) !important; border-color:rgba(167,139,250,.18) !important;}
+html.halloween .event-item{border-left-color:var(--hw-orange) !important; background:rgba(60,28,100,.38) !important;}
+html.halloween .event-item.ongoing{border-left-color:var(--hw-green) !important; background:rgba(163,230,53,.1) !important;}
+html.halloween .time-badge{background:var(--hw-orange) !important; color:#1b0a33 !important;}
+html.halloween .ongoing-badge{background:var(--hw-green) !important; color:#1b0a33 !important;}
+html.halloween .all-day-badge{background:var(--hw-purple) !important;}
+html.halloween .weather-card{background:linear-gradient(135deg,rgba(124,58,237,.28),rgba(76,29,149,.3)) !important;}
+html.halloween .quote-card{background:linear-gradient(135deg,rgba(255,122,24,.25),rgba(194,65,12,.25)) !important;}
+html.halloween .nameday-card{background:linear-gradient(135deg,rgba(163,230,53,.16),rgba(124,58,237,.22)) !important;}
+html.halloween .bg-blue-500,html.halloween .bg-blue-600{background-color:var(--hw-purple) !important;}
+html.halloween .text-blue-400,html.halloween .text-sky-400,html.halloween .text-cyan-400{color:var(--hw-purple2) !important;}
+html.halloween .from-blue-600\/20,html.halloween .from-sky-600\/20{--tw-gradient-from:rgba(124,58,237,.25) !important;}
+html.halloween ::-webkit-scrollbar-thumb{background:rgba(255,122,24,.35) !important;}
+
+/* titulek hlavičky s dýňovou září */
+html.halloween .glass-header h1{text-shadow:0 0 18px rgba(255,122,24,.35);}
+html.halloween #currentTime{text-shadow:0 0 18px rgba(255,122,24,.55);}
+
+/* noční režim zůstává čistě černý (úspora displeje), jen s jemným oranžovým číslem */
+html.halloween #nightClock{color:#ff9a3c !important; text-shadow:0 0 40px rgba(255,122,24,.35);}
+html.halloween #nightDate{color:#c4b5fd !important;}
+
+/* ---------- dekorace (vytváří halloween.js) ---------- */
+#hw-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40;}
+#hw-layer *{pointer-events:none;user-select:none;-webkit-user-select:none;}
+#hw-layer svg{display:block;}
+.hw-web{position:absolute;width:min(17vh,180px);opacity:.45;}
+.hw-web.tl{top:0;left:0;} .hw-web.tr{top:0;right:0;transform:scaleX(-1);}
+.hw-web.bl{bottom:0;left:0;transform:scaleY(-1);} .hw-web.br{bottom:0;right:0;transform:scale(-1,-1);}
+.hw-pumpkin{position:absolute;bottom:2.2vh;width:min(11vh,110px);filter:drop-shadow(0 0 14px rgba(255,122,24,.75));animation:hwGlow 2.6s ease-in-out infinite;}
+.hw-pumpkin.p1{left:1.2vw;} .hw-pumpkin.p2{right:1.2vw;animation-delay:-1.3s;width:min(8.5vh,86px);}
+@keyframes hwGlow{0%,100%{filter:drop-shadow(0 0 10px rgba(255,122,24,.55));}45%{filter:drop-shadow(0 0 22px rgba(255,170,60,.95));}60%{filter:drop-shadow(0 0 8px rgba(255,122,24,.5));}}
+.hw-ghost{position:absolute;width:min(9vh,90px);opacity:.82;filter:drop-shadow(0 0 16px rgba(196,181,253,.7));animation:hwFloat 7s ease-in-out infinite;}
+@keyframes hwFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-2.4vh) rotate(3deg);}}
+.hw-bat{position:absolute;left:-12vh;width:min(5vh,54px);fill:#0b0316;filter:drop-shadow(0 0 5px rgba(124,58,237,.9));animation:hwFly linear infinite;}
+.hw-bat .wing{transform-origin:50% 55%;animation:hwFlap .38s ease-in-out infinite alternate;}
+@keyframes hwFlap{from{transform:scaleY(1);}to{transform:scaleY(.45);}}
+@keyframes hwFly{
+  0%{transform:translate(0,0) rotate(6deg);}
+  25%{transform:translate(32vw,-5vh) rotate(-5deg);}
+  50%{transform:translate(64vw,4vh) rotate(5deg);}
+  75%{transform:translate(98vw,-4vh) rotate(-4deg);}
+  100%{transform:translate(135vw,2vh) rotate(4deg);}
+}
+.hw-spider{position:absolute;top:0;width:3.4vh;}
+.hw-spider .thread{stroke:rgba(255,255,255,.55);stroke-width:1.2;}
+.hw-spider-wrap{position:absolute;top:0;animation:hwDrop 9s ease-in-out infinite;transform-origin:50% 0;}
+@keyframes hwDrop{0%,100%{transform:translateY(-4vh);}50%{transform:translateY(8vh);}}
+
+/* slabý hardware (?lite) a omezený pohyb: bez animací a netopýrů */
+html.lite .hw-bat,html.lite .hw-ghost,html.lite .hw-spider-wrap{display:none !important;}
+html.lite .hw-pumpkin{animation:none;}
+@media (prefers-reduced-motion:reduce){.hw-bat,.hw-ghost,.hw-spider-wrap,.hw-pumpkin{animation:none !important;}}
+
+/* ---------- KIOSEK ---------- */
+html.halloween nav.side{
+  background:rgba(14,6,26,.97) !important;
+  border-right:2px solid rgba(255,122,24,.4) !important;
+  box-shadow:6px 0 30px rgba(124,58,237,.18);
+}
+html.halloween .navbtn.active{
+  background:linear-gradient(135deg,#ff7a18,#ffa24c) !important; color:#1b0a33 !important;
+  box-shadow:0 6px 22px rgba(255,122,24,.55) !important;
+}
+html.halloween .glass{background:rgba(26,12,48,.9) !important; border-color:rgba(167,139,250,.25) !important;}
+html.halloween #idle{background:radial-gradient(ellipse at center, rgba(40,14,70,.92) 0%, rgba(7,3,15,.96) 75%) !important;}
+html.halloween #idle .tap{text-shadow:0 0 20px rgba(255,122,24,.6);}
+html.halloween #idle .tap span{color:var(--hw-orange) !important;}
+html.halloween .pulse{border-color:var(--hw-orange) !important;}
+html.halloween .idle-logo{box-shadow:0 0 50px rgba(255,122,24,.45), 0 16px 50px rgba(0,0,0,.5) !important;}
+html.halloween .logo-plate{box-shadow:0 0 20px rgba(255,122,24,.4), 0 6px 18px rgba(0,0,0,.35) !important;}
+html.halloween .brand{color:#c4b5fd !important;}
+html.halloween .navbtn{color:#c4b5fd;}
+/* kiosek: dekorace pod ovládacími prvky, ať nezakrývají nic důležitého */
+html.halloween.hw-kiosk #hw-layer{z-index:4;}
+html.halloween.hw-kiosk #idle ~ #hw-layer{z-index:4;}
+html.halloween.hw-kiosk .hw-web{width:min(16vh,160px);opacity:.4;}
+html.halloween.hw-kiosk .hw-pumpkin.p1{left:calc(130px + 1vw);}
+
+/* ---------- stránky režimů kiosku (rezim-*.html, rozvrh.html běží v iframe) ---------- */
+html.halloween.hw-mode body{background:linear-gradient(135deg,var(--hw-bg1) 0%,var(--hw-bg2) 100%) !important;}
+html.halloween.hw-mode .hw-ghost,html.halloween.hw-mode .hw-pumpkin.p2{display:none;}

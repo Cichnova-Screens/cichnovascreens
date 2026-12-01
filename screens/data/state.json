@@ -1,0 +1,711 @@
+{
+ "rev": 1,
+ "state": {
+  "lists": [
+   {
+    "id": "infocentrum",
+    "name": "Infocentrum",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "78gcaa",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/tv-infocentrum/",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "vratnice",
+    "name": "Vrátnice",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "gsziaa",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/tv-vratnice/",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "domovmladeze",
+    "name": "Domov mládeže",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "edntze",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/tv-domovmladeze/",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "inavi",
+    "name": "iNavi – Vaňkovka",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "4polye",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/kiosk/",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "acko",
+    "name": "Áčko",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "ackdash",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/screens/dash/acko.html",
+         "bg": "#0b1020"
+        }
+       }
+      }
+     }
+    ],
+    "mig": 4
+   },
+   {
+    "id": "extratouch",
+    "name": "Extra touch",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "extdash",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/screens/dash/extratouch.html",
+         "bg": "#0b1020"
+        }
+       }
+      }
+     }
+    ],
+    "mig": 4
+   },
+   {
+    "id": "hovorove",
+    "name": "Hovorové hodiny (TV)",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "55yqk7",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/hovorove-hodiny.html?view=tv",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "dod",
+    "name": "Den otevřených dveří",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "kfx4pl",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/kiosk/rezim-den-otevrenych-dveri.html",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "verejnost",
+    "name": "Veřejnost",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "iob37l",
+      "dur": 60,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/kiosk/rezim-verejnost.html",
+         "bg": "#26262c"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "letak",
+    "name": "Leták – nábor",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Dole (nad footerem)",
+     "clock": "Zobrazit",
+     "weather": "Zobrazit",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#d7267c",
+     "acc": "#d7267c",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Zobrazit",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "z2quep",
+      "dur": 10,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "image",
+        "d": {
+         "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%233b1d3a%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ELet%C3%A1k%20%E2%80%93%20n%C3%A1bor%3C%2Ftext%3E%3C%2Fsvg%3E",
+         "fit": "contain",
+         "cap": ""
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "pruvodce",
+    "name": "Průvodce obory (dotyk)",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "pruvsl",
+      "dur": 120,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/pruvodce-obory.html",
+         "bg": "#ffffff"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "letak-pdf",
+    "name": "Leták – listovací",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "letksl",
+      "dur": 120,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/letak/",
+         "bg": "#ffffff"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "prez-tv",
+    "name": "Prezentace školy – TV (slide to slide)",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "przt",
+      "dur": 600,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/prezentace/tv.html",
+         "bg": "#0b1730"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "prez-inavi",
+    "name": "Prezentace školy – iNavi (dotyk na šířku)",
+    "pub": true,
+    "ori": "land",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "przi",
+      "dur": 600,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/prezentace/inavi.html",
+         "bg": "#0b1730"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "prez-acko",
+    "name": "Prezentace školy – Áčko / Extra touch (dotyk na výšku)",
+    "pub": true,
+    "ori": "port",
+    "set": {
+     "tpl": "Educo",
+     "tz": "Europe/Prague (CET)",
+     "pag": "Skrytá",
+     "clock": "Skrýt",
+     "weather": "Skrýt",
+     "lat": "49.1913",
+     "lon": "16.5849",
+     "main": "#ed6b06",
+     "acc": "#f29100",
+     "bg": "#e8edf4",
+     "tx": "#0f172a",
+     "foot": "Střední škola a vyšší odborná škola informatiky a financí Brno",
+     "footShow": "Skrýt",
+     "ss": "Vypnuto",
+     "idle": "30",
+     "hide": "5"
+    },
+    "slides": [
+     {
+      "id": "prza",
+      "dur": 600,
+      "layout": "single",
+      "cells": {
+       "a": {
+        "k": "embed",
+        "d": {
+         "url": "/prezentace/acko.html",
+         "bg": "#0b1730"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "media": [
+   {
+    "id": "4avesa",
+    "name": "dod-plakat.png",
+    "size": 842417,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%231d2a44%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Edod-plakat.png%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": "acko",
+    "type": "image"
+   },
+   {
+    "id": "ni2zwj",
+    "name": "logo-skoly.png",
+    "size": 913078,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%23ed6b06%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Elogo-skoly.png%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": null,
+    "type": "image"
+   },
+   {
+    "id": "ksua42",
+    "name": "qr-web.png",
+    "size": 483873,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%23222%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Eqr-web.png%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": "letak",
+    "type": "image"
+   },
+   {
+    "id": "fu01z0",
+    "name": "tym-ucitelu.jpg",
+    "size": 759723,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%232a6f4f%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Etym-ucitelu.jpg%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": "acko",
+    "type": "image"
+   },
+   {
+    "id": "pnlnbn",
+    "name": "sklad.jpg",
+    "size": 921474,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%236b3fa0%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Esklad.jpg%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": null,
+    "type": "image"
+   },
+   {
+    "id": "lzgpjj",
+    "name": "jidelna.jpg",
+    "size": 976939,
+    "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%3E%3Crect%20width%3D%22640%22%20height%3D%22400%22%20fill%3D%22%23a05a1f%22%2F%3E%3Ctext%20x%3D%22320%22%20y%3D%22210%22%20font-size%3D%2242%22%20font-family%3D%22sans-serif%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3Ejidelna.jpg%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "pl": "letak",
+    "type": "image"
+   }
+  ],
+  "em": {
+   "on": false,
+   "title": "NOUZOVÝ STAV",
+   "msg": "Opusťte prosím budovu nejbližším nouzovým východem.",
+   "num": "112",
+   "contact": "Recepce: +420 123 456 789"
+  },
+  "scr": [
+   {
+    "id": "infocentrum",
+    "name": "Infocentrum",
+    "type": "tv",
+    "ori": "land",
+    "pl": "infocentrum"
+   },
+   {
+    "id": "vratnice",
+    "name": "Vrátnice",
+    "type": "tv",
+    "ori": "land",
+    "pl": "vratnice"
+   },
+   {
+    "id": "domovmladeze",
+    "name": "Domov mládeže",
+    "type": "tv",
+    "ori": "land",
+    "pl": "domovmladeze"
+   },
+   {
+    "id": "inavi",
+    "name": "iNavi – Vaňkovka",
+    "type": "kiosk",
+    "ori": "land",
+    "pl": "inavi"
+   },
+   {
+    "id": "acko",
+    "name": "Áčko",
+    "type": "kiosk",
+    "ori": "port",
+    "pl": "acko"
+   },
+   {
+    "id": "extratouch",
+    "name": "Extra touch",
+    "type": "kiosk",
+    "ori": "port",
+    "pl": "extratouch"
+   }
+  ]
+ }
+}

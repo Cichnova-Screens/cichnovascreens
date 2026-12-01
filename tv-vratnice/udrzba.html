@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Údržba - SŠ a VOŠ informatiky a financí Brno</title>
+    <!-- Pojistky: když se styl nenačte, zkusí se to znovu (s odstupem); plná logika je v shared/tv-boot.js -->
+    <script>
+    window.tvCssErr = function (l) {
+        var n = (+l.getAttribute('data-n') || 0) + 1;
+        setTimeout(function () {
+            var c = l.cloneNode(), u = l.getAttribute('href').replace(/([?&])_r=\d+&?/, '$1').replace(/[?&]$/, '');
+            c.setAttribute('data-n', Math.min(n, 12));
+            c.setAttribute('href', u + (u.indexOf('?') < 0 ? '?' : '&') + '_r=' + Date.now());
+            if (l.parentNode) { l.parentNode.insertBefore(c, l.nextSibling); l.parentNode.removeChild(l); }
+        }, Math.min(1500 * n, 20000));
+    };
+    window.tvFetchJson = window.tvFetchJson || function (u, o) { return fetch(u, o).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    window.tvSave = window.tvSave || function () {}; window.tvLoad = window.tvLoad || function () { return null; };
+    window.tvRetryLater = window.tvRetryLater || function (k, f, ms) { setTimeout(f, ms || 30000); };
+    window.tvHealth = window.tvHealth || { ok: function () {} };
+    </script>
+    <link rel="preload" href="../shared/vendor/fa/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../shared/vendor/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../shared/tv-tailwind.css?v=20261013" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/fa/css/fontawesome.min.css" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/fa/css/solid.min.css" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/inter.css" data-tv-css onerror="tvCssErr(this)">
+    <script src="../shared/tv-boot.js"></script>
+    <style>
+        * { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        body {
+            background: #020617;
+            overflow: hidden;
+            margin: 0;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+        .spin-slow { animation: spin-slow 8s linear infinite; }
+        .float { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-center relative">
+
+    <!-- Background -->
+    <div class="fixed inset-0">
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"></div>
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pulse-glow"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pulse-glow" style="animation-delay: -1.5s;"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 text-center px-8 max-w-4xl">
+        
+        <!-- Logo -->
+        <div class="mb-8 flex justify-center">
+            <div class="bg-white p-4 rounded-2xl shadow-2xl shadow-orange-500/20">
+                <img src="../logo.jpg" alt="Logo" class="h-24 w-auto">
+            </div>
+        </div>
+
+        <!-- Ikona údržby -->
+        <div class="mb-8 flex justify-center">
+            <div class="relative">
+                <div class="w-32 h-32 bg-gradient-to-br from-orange-500 to-amber-600 rounded-full flex items-center justify-center shadow-2xl shadow-orange-500/30">
+                    <i class="fas fa-tools text-white text-5xl float"></i>
+                </div>
+                <div class="absolute -top-2 -right-2 w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                    <i class="fas fa-cog text-white text-lg spin-slow"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text -->
+        <h1 class="text-6xl font-black text-white mb-4 tracking-tight">
+            Zablokováno <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-500">administrátorem</span>
+        </h1>
+        <p class="text-2xl text-slate-300 font-light mb-2">
+            Omlouváme se za nepříjemnosti, byla odhalena bezpečnostní chyba v systému, pracujeme na její opravě.
+        </p>
+
+        <!-- Indikátor -->
+        <div class="flex items-center justify-center gap-3 text-orange-400">
+            <div class="w-3 h-3 bg-orange-500 rounded-full animate-pulse"></div>
+            <span class="text-sm font-mono font-bold uppercase tracking-widest">Údržba probíhá</span>
+            <div class="w-3 h-3 bg-orange-500 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
+        </div>
+
+        <!-- Čas -->
+        <div class="mt-12 text-slate-600 text-sm font-mono" id="clock"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="absolute bottom-8 text-center text-slate-600 text-sm">
+        <p>SŠ a VOŠ informatiky a financí Brno</p>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const date = now.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('clock').textContent = `${date} • ${time}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>

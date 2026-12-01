@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SŠ a VOŠ informatiky a financí Brno - Vrátnice | Informační systém</title>
+    <!-- Pojistky: když se styl nenačte, zkusí se to znovu (s odstupem); plná logika je v shared/tv-boot.js -->
+    <script>
+    window.tvCssErr = function (l) {
+        var n = (+l.getAttribute('data-n') || 0) + 1;
+        setTimeout(function () {
+            var c = l.cloneNode(), u = l.getAttribute('href').replace(/([?&])_r=\d+&?/, '$1').replace(/[?&]$/, '');
+            c.setAttribute('data-n', Math.min(n, 12));
+            c.setAttribute('href', u + (u.indexOf('?') < 0 ? '?' : '&') + '_r=' + Date.now());
+            if (l.parentNode) { l.parentNode.insertBefore(c, l.nextSibling); l.parentNode.removeChild(l); }
+        }, Math.min(1500 * n, 20000));
+    };
+    window.tvFetchJson = window.tvFetchJson || function (u, o) { return fetch(u, o).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    window.tvSave = window.tvSave || function () {}; window.tvLoad = window.tvLoad || function () { return null; };
+    window.tvRetryLater = window.tvRetryLater || function (k, f, ms) { setTimeout(f, ms || 30000); };
+    window.tvHealth = window.tvHealth || { ok: function () {} };
+    </script>
+    <link rel="preload" href="../shared/vendor/fa/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../shared/vendor/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../shared/tv-tailwind.css?v=20261013" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/fa/css/fontawesome.min.css" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/fa/css/solid.min.css" data-tv-css onerror="tvCssErr(this)">
+    <link rel="stylesheet" href="../shared/vendor/inter.css" data-tv-css onerror="tvCssErr(this)">
+    <script src="../shared/tv-boot.js"></script>
+    
+    <script src="../shared/tv-api.js"></script>
+
+    <style>
+        * { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 100%);
+            color: #e2e8f0;
+            cursor: none;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Fluidní abstraktní pozadí - organické tvary */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(237, 107, 6, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 60%, rgba(0, 160, 221, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(0, 200, 210, 0.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 30% 70%, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+            z-index: -2;
+        }
+        
+        .fluid-1, .fluid-2, .fluid-3 {
+            position: fixed;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.45;
+            animation: floatShape 20s infinite ease-in-out;
+        }
+        .fluid-1 { width: 55vh; height: 55vh; background: #ED6B06; top: -15%; right: -10%; animation-delay: 0s; }
+        .fluid-2 { width: 65vh; height: 65vh; background: #00A0DD; bottom: -20%; left: -10%; animation-delay: -7s; }
+        .fluid-3 { width: 45vh; height: 45vh; background: #00C8D2; top: 30%; left: 15%; animation-delay: -14s; opacity: 0.3; }
+        
+        @keyframes floatShape {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            33% { transform: translate3d(20px, -30px, 0) rotate(5deg); }
+            66% { transform: translate3d(-15px, 20px, 0) rotate(-3deg); }
+        }
+        .fluid-1, .fluid-2, .fluid-3 { will-change: transform; }
+        /* ?lite v URL: bez rozostření a animací pozadí (slabší HW) */
+        html.lite .fluid-1, html.lite .fluid-2, html.lite .fluid-3 { display: none; }
+        html.lite .glass-header, html.lite .glass-panel, html.lite .album-header, html.lite .lightbox { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        html.lite .marquee-content { animation-duration: 60s; }
+        
+        .slide {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: marquee 45s linear infinite; }
+        .marquee-content:hover { animation-play-state: paused; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        .glass-header { background: rgba(10, 10, 42, 0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
+        .glass-panel { background: rgba(20, 20, 50, 0.5); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+        #nightOverlay { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; flex-direction: column; align-items: center; justify-content: center; }
+        #nightOverlay.active { display: flex; }
+        #nightClock { font-size: clamp(8rem, 22vw, 20rem); font-weight: 900; color: #fff; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+        #nightDate { font-size: clamp(1.5rem, 3.5vw, 3.5rem); font-weight: 400; color: #fff; margin-top: 1.5rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+
+        .event-item { background: rgba(51,65,85,0.5); border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.75rem; border-left: 3px solid #f97316; }
+        .event-item.ongoing { border-left-color: #22c55e; background: rgba(34,197,94,0.1); }
+        .time-badge { background: #f97316; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 0.5rem; }
+        .ongoing-badge { background: #22c55e; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 0.5rem; }
+        .all-day-badge { background: #8b5cf6; color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 0.5rem; }
+
+        .news-card { background: white; border-radius: 0.75rem; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); }
+        .news-card img { width: 100%; height: 130px; object-fit: cover; }
+        .news-card .news-content { padding: 0.75rem; flex: 1; }
+
+        /* Aktuality: max. 3 karty roztažené přes celou plochu slidu */
+        #slide-news > .flex-grow { display: flex !important; flex-direction: column; overflow: hidden !important; min-height: 0; padding: 1.2vw !important; }
+        #newsContainer { flex: 1 1 auto; min-height: 0; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 1.2vw !important; }
+        #newsContainer .news-card { min-height: 0; border-radius: 1vw; }
+        #newsContainer .news-card img { flex: 0 0 40%; height: 40%; min-height: 0; width: 100%; object-fit: cover; }
+        #newsContainer .news-card .news-content { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 1.1vw 1.3vw; display: flex; flex-direction: column; }
+        #newsContainer .news-content > span { align-self: flex-start; font-size: clamp(.8rem, 1vw, 1.5rem) !important; padding: .25em .8em !important; margin-bottom: .6vw !important; border-radius: .4vw !important; }
+        #newsContainer .news-content h3 { font-size: clamp(1.15rem, 1.7vw, 2.6rem) !important; line-height: 1.15; margin-bottom: .5vw !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        #newsContainer .news-content p { font-size: clamp(.9rem, 1.15vw, 1.8rem) !important; line-height: 1.35; flex: 1 1 0; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+        #slide-news > div:first-child { padding: .7vw 1.6vw !important; }
+        #slide-news > div:first-child h2 { font-size: clamp(1.3rem, 1.8vw, 2.8rem) !important; }
+        
+        /* ===== FOTOGALERIE - 2x4 GRID (8 FOTEK) S DOSTATEČNÝM OKRAJEM ===== */
+        .photos-grid-2x4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            padding: 1.5rem;
+            height: 100%;
+            align-items: stretch;
+        }
+        .photo-card {
+            background: transparent;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .photo-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .photo-card:hover img {
+            transform: scale(1.03);
+        }
+        .photo-card .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+            padding: 0.75rem;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .photo-card:hover .photo-caption {
+            opacity: 1;
+        }
+        
+        .album-header {
+            background: linear-gradient(135deg, rgba(237,107,6,0.85), rgba(0,160,221,0.85));
+            padding: 0.75rem 1.5rem;
+            flex-shrink: 0;
+            backdrop-filter: blur(4px);
+        }
+        .album-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+        }
+        .photos-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .photo-counter {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem;
+            background: rgba(0,0,0,0.6);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+        }
+        .counter-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .counter-dot.active {
+            background: #ED6B06;
+            width: 1.5rem;
+            border-radius: 0.25rem;
+        }
+        
+        #slide-meme .flex-grow { display: flex; align-items: center; justify-content: center; }
+        #memeImage { max-height: 58vh; max-width: 90%; object-fit: contain; }
+        
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 1rem;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+        }
+        .lightbox-caption {
+            position: absolute;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem;
+            margin: 0 auto;
+            width: fit-content;
+            border-radius: 2rem;
+        }
+        
+        .custom-url-overlay { display: none; position: fixed; inset: 0; z-index: 10000; background: black; }
+        .custom-url-overlay.active { display: block; }
+        .custom-url-overlay iframe { width: 100%; height: 100%; border: none; }
+        
+        /* Responzivní úpravy pro menší obrazovky */
+        @media (max-width: 1400px) {
+            .photos-grid-2x4 { gap: 1rem; padding: 1rem; }
+            .album-header { padding: 0.6rem 1.2rem; }
+            .album-title { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="fluid-1"></div>
+    <div class="fluid-2"></div>
+    <div class="fluid-3"></div>
+
+    <div id="nightOverlay">
+        <div id="nightClock">--:--</div>
+        <div id="nightDate">---</div>
+    </div>
+
+    <div id="customUrlOverlay" class="custom-url-overlay">
+        <iframe id="customUrlFrame" src=""></iframe>
+    </div>
+
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-close">&times;</div>
+        <img id="lightboxImage" src="">
+        <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+
+    <div id="displayView" class="h-screen flex flex-col relative z-10">
+        
+        <header class="glass-header text-white px-6 py-3 flex items-center justify-between z-50 flex-shrink-0 gap-6">
+            <div class="flex items-center space-x-4 flex-shrink-0">
+                <div class="bg-white p-1.5 rounded-xl shadow-lg">
+                    <img src="../logo.jpg" alt="Logo školy" class="h-12 w-auto">
+                </div>
+                <div class="border-l-2 border-[#ED6B06] pl-4">
+                    <h1 class="text-xl font-bold leading-tight tracking-tight text-white">Střední škola a vyšší odborná škola informatiky a financí Brno - VRÁTNICE</h1>
+                    <p class="text-[#ED6B06] font-medium text-xs mt-0.5 tracking-wide">Čichnova 23, 624 00 Brno-Komín</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3 border-l border-r border-white/10 px-6 self-stretch flex-shrink-0">
+                <div class="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: rgba(237,107,6,0.15); border: 1px solid rgba(237,107,6,0.3);">
+                    <i class="fas fa-calendar-week text-[#ED6B06] text-xl"></i>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mb-0.5">Školní týden</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl font-black tabular-nums tracking-tighter text-white leading-none" id="weekNumber">--</span>
+                        <div class="flex flex-col gap-0.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md" id="weekParity">---</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right flex-shrink-0">
+                <div class="text-3xl font-bold tabular-nums tracking-tighter" id="currentTime">--:--</div>
+                <div class="text-[#00A0DD] text-sm font-medium mt-0.5 uppercase tracking-wider" id="currentDate">---</div>
+            </div>
+        </header>
+
+        <main class="flex-grow p-4 overflow-hidden relative">
+            
+            <div id="slide-calendar" class="slide active h-full flex-col glass-panel rounded-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#ED6B06] to-red-600 text-white px-5 py-3 shadow-lg">
+                    <h2 class="text-xl font-bold flex items-center"><i class="fas fa-calendar-alt mr-2 text-2xl"></i>Program akcí</h2>
+                </div>
+                <div class="flex-grow p-5 overflow-y-auto">
+                    <div class="grid grid-cols-2 gap-5 h-full">
+                        <div class="flex flex-col h-full bg-slate-800/40 rounded-xl border border-white/5 overflow-hidden">
+                            <div class="bg-orange-500/20 px-3 py-2 border-b border-orange-500/30">
+                                <h3 class="text-lg font-bold text-orange-400"><i class="fas fa-sun mr-2"></i>Dnes</h3>
+                            </div>
+                            <div id="eventsToday" class="p-3 space-y-2 overflow-y-auto flex-grow"></div>
+                        </div>
+                        <div class="flex flex-col h-full bg-slate-800/40 rounded-xl border border-white/5 overflow-hidden">
+                            <div class="bg-blue-500/20 px-3 py-2 border-b border-blue-500/30">
+                                <h3 class="text-lg font-bold text-blue-400"><i class="fas fa-clock mr-2"></i>Zítra</h3>
+                            </div>
+                            <div id="eventsTomorrow" class="p-3 space-y-2 overflow-y-auto flex-grow"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="slide-news" class="slide h-full flex-col glass-panel rounded-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-3 shadow-lg">
+                    <h2 class="text-xl font-bold flex items-center"><i class="fas fa-newspaper mr-2 text-2xl"></i>Aktuality</h2>
+                </div>
+                <div class="flex-grow p-5 overflow-y-auto">
+                    <div id="newsContainer" class="grid gap-4"></div>
+                    <div id="noNews" class="hidden text-center py-20 text-slate-500">Žádné aktuality</div>
+                </div>
+            </div>
+
+            <div id="slide-photos-container"></div>
+
+            <div id="slide-meme" class="slide h-full flex-col glass-panel rounded-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-yellow-500 to-amber-600 text-white px-5 py-3 shadow-lg">
+                    <h2 class="text-xl font-bold flex items-center"><i class="fas fa-face-laugh-squint mr-2 text-2xl"></i>Meme týdne</h2>
+                </div>
+                <div class="flex-grow p-4 flex flex-col items-center justify-center overflow-hidden">
+                    <img id="memeImage" src="" class="max-h-[58vh] max-w-full object-contain rounded-xl shadow-2xl border-2 border-white/10">
+                    <div id="memeAuthor" class="mt-4 text-white/70 text-base"></div>
+                </div>
+            </div>
+
+            <div id="slide-custom" class="slide h-full flex-col glass-panel rounded-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-5 py-3 shadow-lg">
+                    <h2 id="customSlideTitle" class="text-xl font-bold flex items-center"><i class="fas fa-image mr-2 text-2xl"></i>Vlastní slide</h2>
+                </div>
+                <div class="flex-grow p-4 flex items-center justify-center overflow-hidden">
+                    <img id="customSlideImage" src="" class="max-h-[65vh] max-w-full object-contain rounded-xl shadow-2xl border border-white/10">
+                </div>
+            </div>
+
+            <div id="slide-info" class="slide h-full flex-col glass-panel rounded-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-5 py-2 border-b border-white/10 flex justify-between items-center">
+                    <h2 class="text-lg font-bold flex items-center"><i class="fas fa-info-circle mr-2 text-orange-500"></i>Informační servis</h2>
+                    <span class="text-xs font-mono text-slate-400">Aktualizace každých 30s</span>
+                </div>
+                <div class="flex-grow p-3 grid grid-cols-5 gap-3">
+                    <div class="col-span-2 bg-gradient-to-br from-blue-600/20 to-indigo-900/40 rounded-xl p-3 border border-white/5 flex flex-col">
+                        <div class="flex justify-between items-start">
+                            <div><p class="text-sky-400 text-xs font-bold">Počasí Brno</p><h3 class="text-xl font-bold text-white">Komín</h3></div>
+                            <i id="weatherIcon" class="fas fa-sun text-3xl text-orange-400"></i>
+                        </div>
+                        <div class="flex items-center my-3">
+                            <span id="weatherTemp" class="text-5xl font-black text-white tracking-tighter">--°</span>
+                            <div class="ml-3"><p id="weatherDesc" class="text-md text-white font-semibold">Načítání...</p></div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 mt-auto">
+                            <div id="forecast0" class="text-center bg-white/5 rounded-lg py-1 text-xs"></div>
+                            <div id="forecast1" class="text-center bg-white/5 rounded-lg py-1 text-xs"></div>
+                            <div id="forecast2" class="text-center bg-white/5 rounded-lg py-1 text-xs"></div>
+                            <div id="forecast3" class="text-center bg-white/5 rounded-lg py-1 text-xs"></div>
+                        </div>
+                    </div>
+                    <div class="col-span-3 flex flex-col gap-3">
+                        <div class="flex-1 bg-gradient-to-br from-rose-600/20 to-pink-900/40 rounded-xl p-3 border border-white/5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center"><i class="fas fa-birthday-cake text-white text-xl"></i></div>
+                                <div><p class="text-rose-400 text-[10px] font-bold">Dnes má svátek</p><p id="namedayToday" class="text-2xl font-bold text-white">---</p></div>
+                                <div class="ml-auto text-right"><p class="text-rose-400/60 text-[10px] font-bold">Zítra</p><p id="namedayTomorrow" class="text-md font-medium text-white/70">---</p></div>
+                            </div>
+                        </div>
+                        <div class="flex-1 bg-gradient-to-br from-amber-600/20 to-orange-900/40 rounded-xl p-3 border border-white/5">
+                            <div class="flex gap-3">
+                                <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center"><i class="fas fa-quote-left text-white text-xl"></i></div>
+                                <div class="flex-grow"><p class="text-amber-400 text-[10px] font-bold mb-1">Citát dne</p><p id="quoteText" class="text-md text-white font-medium italic">"Vzdělání je nejsilnější zbraň..."</p><p id="quoteAuthor" class="text-amber-400/70 text-xs mt-1 text-right">— Nelson Mandela</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-900/95 border-t border-white/10 py-2 overflow-hidden z-50 flex-shrink-0">
+            <div class="marquee-container">
+                <div id="marqueeText" class="marquee-content text-base font-medium flex items-center"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const TV_ID = 'vratnice';
+        
+        
+        const TEAMUP_API_KEY = '4338bc585ba8c2ca24980982ad31b6121467e46650ed36c9acd3ec07f78dc87f';
+        const TEAMUP_CALENDAR_ID = 'ks8dj7yj9dknc72wca';
+        
+        let state = {
+            mode: 'standard', customUrl: '',
+            settings: { marqueeText: '', memeUrl: '', memeAuthor: '', customSlideTitle: '', customSlideImageUrl: '', autoQuote: true, manualQuote: { text: '', author: '' }, nightMode: 'auto' },
+            news: [], photos: [],
+            hasNews: false, hasMeme: false, hasCustomSlide: false
+        };
+        
+        let slides = [], currentSlideIndex = 0, slideshowInterval = null;
+        
+        const quotes = [
+            { text: "Vzdělání je nejsilnější zbraň, kterou můžete použít ke změně světa.", author: "Nelson Mandela" },
+            { text: "Investice do vzdělání přináší nejlepší úroky.", author: "Benjamin Franklin" },
+            { text: "Kdo se přestane učit, je starý, ať je mu dvacet nebo osmdesát.", author: "Henry Ford" },
+            { text: "Budoucnost patří těm, kteří věří v krásu svých snů.", author: "Eleanor Roosevelt" },
+            { text: "Úspěch není konečný, neúspěch není fatální: je to odvaha pokračovat.", author: "Winston Churchill" }
+        ];
+        
+        const namedays = {
+            "1.1": "Nový rok", "2.1": "Karina", "3.1": "Radmila", "4.1": "Diana", "5.1": "Dalimil",
+            "6.1": "Tři králové", "7.1": "Vilma", "8.1": "Čestmír", "9.1": "Vladan", "10.1": "Břetislav",
+            "11.1": "Bohdana", "12.1": "Pravoslav", "13.1": "Edita", "14.1": "Radovan", "15.1": "Alice",
+            "16.1": "Ctirad", "17.1": "Drahoslav", "18.1": "Vladislav", "19.1": "Doubravka", "20.1": "Ilona",
+            "21.1": "Běla", "22.1": "Slavomír", "23.1": "Zdeněk", "24.1": "Milena", "25.1": "Miloš",
+            "26.1": "Zora", "27.1": "Ingrid", "28.1": "Otýlie", "29.1": "Zdislava", "30.1": "Robin",
+            "31.1": "Marika", "1.2": "Hynek", "2.2": "Nela", "3.2": "Blažej", "4.2": "Jarmila",
+            "5.2": "Dobromila", "6.2": "Vanda", "7.2": "Veronika", "8.2": "Milada", "9.2": "Apolena",
+            "10.2": "Mojmír", "11.2": "Božena", "12.2": "Slavěna", "13.2": "Věnceslav", "14.2": "Valentýn",
+            "15.2": "Jiřina", "16.2": "Ljuba", "17.2": "Miloslava", "18.2": "Gizela", "19.2": "Patrik",
+            "20.2": "Oldřich", "21.2": "Lenka", "22.2": "Petr", "23.2": "Svatopluk", "24.2": "Matěj",
+            "25.2": "Liliana", "26.2": "Dorota", "27.2": "Alexandr", "28.2": "Lumír", "29.2": "Horymír",
+            "1.3": "Bedřich", "2.3": "Anežka", "3.3": "Kamil", "4.3": "Stela", "5.3": "Kazimír",
+            "6.3": "Miroslav", "7.3": "Tomáš", "8.3": "Gabriela", "9.3": "Františka", "10.3": "Viktorie",
+            "11.3": "Anděla", "12.3": "Řehoř", "13.3": "Růžena", "14.3": "Rút", "15.3": "Ida",
+            "16.3": "Elena", "17.3": "Vlastimil", "18.3": "Eduard", "19.3": "Josef", "20.3": "Světlana",
+            "21.3": "Radek", "22.3": "Leona", "23.3": "Ivona", "24.3": "Gabriel", "25.3": "Marián",
+            "26.3": "Emanuel", "27.3": "Dita", "28.3": "Soňa", "29.3": "Taťána", "30.3": "Arnošt",
+            "31.3": "Kvido", "1.4": "Hugo", "2.4": "Erika", "3.4": "Richard", "4.4": "Ivana",
+            "5.4": "Miroslava", "6.4": "Vendula", "7.4": "Heřman", "8.4": "Ema", "9.4": "Dušan",
+            "10.4": "Darja", "11.4": "Izabela", "12.4": "Julius", "13.4": "Aleš", "14.4": "Vincenc",
+            "15.4": "Anastázie", "16.4": "Irena", "17.4": "Rudolf", "18.4": "Valérie", "19.4": "Rostislav",
+            "20.4": "Marcela", "21.4": "Alexandra", "22.4": "Evženie", "23.4": "Vojtěch", "24.4": "Jiří",
+            "25.4": "Marek", "26.4": "Oto", "27.4": "Jaroslav", "28.4": "Vlastislav", "29.4": "Robert",
+            "30.4": "Blahoslav", "1.5": "Svátek práce", "2.5": "Zikmund", "3.5": "Alexej", "4.5": "Květoslav",
+            "5.5": "Klaudie", "6.5": "Radoslav", "7.5": "Stanislav", "8.5": "Den vítězství", "9.5": "Ctibor",
+            "10.5": "Blažena", "11.5": "Svatava", "12.5": "Pankrác", "13.5": "Servác", "14.5": "Bonifác",
+            "15.5": "Žofie", "16.5": "Přemysl", "17.5": "Aneta", "18.5": "Nataša", "19.5": "Ivo",
+            "20.5": "Zbyšek", "21.5": "Monika", "22.5": "Emil", "23.5": "Vladimír", "24.5": "Jana",
+            "25.5": "Viola", "26.5": "Filip", "27.5": "Valdemar", "28.5": "Vilém", "29.5": "Maxmilián",
+            "30.5": "Ferdinand", "31.5": "Kamila", "1.6": "Laura", "2.6": "Jarmil", "3.6": "Tamara",
+            "4.6": "Dalibor", "5.6": "Dobroslav", "6.6": "Norbert", "7.6": "Iveta", "8.6": "Medard",
+            "9.6": "Stanislava", "10.6": "Gita", "11.6": "Bruno", "12.6": "Antonie", "13.6": "Antonín",
+            "14.6": "Roland", "15.6": "Vít", "16.6": "Zbyněk", "17.6": "Adolf", "18.6": "Milan",
+            "19.6": "Leoš", "20.6": "Květa", "21.6": "Alois", "22.6": "Pavla", "23.6": "Zdeňka",
+            "24.6": "Jan", "25.6": "Ivan", "26.6": "Adriana", "27.6": "Ladislav", "28.6": "Lubomír",
+            "29.6": "Petr a Pavel", "30.6": "Šárka", "1.7": "Jaroslava", "2.7": "Patricie", "3.7": "Radomír",
+            "4.7": "Prokop", "5.7": "Cyril a Metoděj", "6.7": "Jan Hus", "7.7": "Bohuslava", "8.7": "Nora",
+            "9.7": "Drahoslava", "10.7": "Libuše", "11.7": "Olga", "12.7": "Bořek", "13.7": "Markéta",
+            "14.7": "Karolína", "15.7": "Jindřich", "16.7": "Luboš", "17.7": "Martina", "18.7": "Drahomíra",
+            "19.7": "Čeněk", "20.7": "Ilja", "21.7": "Vítězslav", "22.7": "Magdaléna", "23.7": "Libor",
+            "24.7": "Kristýna", "25.7": "Jakub", "26.7": "Anna", "27.7": "Věroslav", "28.7": "Viktor",
+            "29.7": "Marta", "30.7": "Bořivoj", "31.7": "Ignác", "1.8": "Oskar", "2.8": "Gustav",
+            "3.8": "Miluše", "4.8": "Dominik", "5.8": "Kristián", "6.8": "Oldřiška", "7.8": "Lada",
+            "8.8": "Soběslav", "9.8": "Roman", "10.8": "Vavřinec", "11.8": "Zuzana", "12.8": "Klára",
+            "13.8": "Alena", "14.8": "Alan", "15.8": "Hana", "16.8": "Jáchym", "17.8": "Petra",
+            "18.8": "Helena", "19.8": "Ludvík", "20.8": "Bernard", "21.8": "Johana", "22.8": "Bohuslav",
+            "23.8": "Sandra", "24.8": "Bartoloměj", "25.8": "Radim", "26.8": "Luděk", "27.8": "Otakar",
+            "28.8": "Augustýn", "29.8": "Evelína", "30.8": "Vladěna", "31.8": "Pavlína", "1.9": "Linda",
+            "2.9": "Adéla", "3.9": "Bronislav", "4.9": "Jindřiška", "5.9": "Boris", "6.9": "Boleslav",
+            "7.9": "Regína", "8.9": "Mariana", "9.9": "Daniela", "10.9": "Irma", "11.9": "Denisa",
+            "12.9": "Marie", "13.9": "Lubor", "14.9": "Radka", "15.9": "Jolana", "16.9": "Ludmila",
+            "17.9": "Naděžda", "18.9": "Kryštof", "19.9": "Zita", "20.9": "Oleg", "21.9": "Matouš",
+            "22.9": "Darina", "23.9": "Berta", "24.9": "Jaromír", "25.9": "Zlata", "26.9": "Andrea",
+            "27.9": "Jonáš", "28.9": "Václav", "29.9": "Michal", "30.9": "Jeroným", "1.10": "Igor",
+            "2.10": "Olivie", "3.10": "Bohumil", "4.10": "František", "5.10": "Eliška", "6.10": "Hanuš",
+            "7.10": "Justýna", "8.10": "Věra", "9.10": "Štefan", "10.10": "Marina", "11.10": "Andrej",
+            "12.10": "Marcel", "13.10": "Renáta", "14.10": "Agáta", "15.10": "Tereza", "16.10": "Havel",
+            "17.10": "Hedvika", "18.10": "Lukáš", "19.10": "Michaela", "20.10": "Vendelín", "21.10": "Brigita",
+            "22.10": "Sabina", "23.10": "Teodor", "24.10": "Nina", "25.10": "Beáta", "26.10": "Erik",
+            "27.10": "Šarlota", "28.10": "Státní svátek", "29.10": "Silvie", "30.10": "Tadeáš", "31.10": "Štěpánka",
+            "1.11": "Felix", "2.11": "Památka zesnulých", "3.11": "Hubert", "4.11": "Karel", "5.11": "Miriam",
+            "6.11": "Liběna", "7.11": "Saskie", "8.11": "Bohumír", "9.11": "Bohdan", "10.11": "Evžen",
+            "11.11": "Martin", "12.11": "Benedikt", "13.11": "Tibor", "14.11": "Sáva", "15.11": "Leopold",
+            "16.11": "Otmar", "17.11": "Den boje za svobodu", "18.11": "Romana", "19.11": "Alžběta", "20.11": "Nikola",
+            "21.11": "Albert", "22.11": "Cecílie", "23.11": "Klement", "24.11": "Emílie", "25.11": "Kateřina",
+            "26.11": "Artur", "27.11": "Xenie", "28.11": "René", "29.11": "Zina", "30.11": "Ondřej",
+            "1.12": "Iva", "2.12": "Blanka", "3.12": "Svatoslav", "4.12": "Barbora", "5.12": "Jitka",
+            "6.12": "Mikuláš", "7.12": "Ambrož", "8.12": "Květoslava", "9.12": "Vratislav", "10.12": "Julie",
+            "11.12": "Dana", "12.12": "Simona", "13.12": "Lucie", "14.12": "Lýdie", "15.12": "Radana",
+            "16.12": "Albína", "17.12": "Daniel", "18.12": "Miloslav", "19.12": "Ester", "20.12": "Dagmar",
+            "21.12": "Natálie", "22.12": "Šimon", "23.12": "Vlasta", "24.12": "Adam a Eva", "25.12": "1. svátek vánoční",
+            "26.12": "Štěpán", "27.12": "Žaneta", "28.12": "Bohumila", "29.12": "Judita", "30.12": "David", "31.12": "Silvestr"
+        };
+        
+        function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        
+        function escapeAttr(t) { return escapeHtml(t == null ? '' : String(t)).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        
+        function getWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const day = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - day);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+        
+        function openLightbox(url, caption) {
+            document.getElementById('lightboxImage').src = url;
+            document.getElementById('lightboxCaption').textContent = caption || '';
+            document.getElementById('lightbox').classList.add('active');
+        }
+        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+        
+        function startClock() {
+            function update() {
+                const now = new Date();
+                const time = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+                const date = now.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+                document.getElementById('currentTime').textContent = time;
+                document.getElementById('currentDate').textContent = date;
+                document.getElementById('nightClock').textContent = time;
+                document.getElementById('nightDate').textContent = date;
+                const wn = getWeekNumber(now);
+                const isEven = wn % 2 === 0;
+                document.getElementById('weekNumber').textContent = wn;
+                const wp = document.getElementById('weekParity');
+                wp.textContent = isEven ? 'Sudý' : 'Lichý';
+                wp.style.background = isEven ? 'rgba(59,130,246,0.2)' : 'rgba(234,88,12,0.2)';
+                wp.style.color = isEven ? '#93c5fd' : '#fb923c';
+            }
+            update(); setInterval(update, 1000);
+        }
+        
+        async function fetchWeather(cachedData) {
+            try {
+                const data = cachedData || await tvFetchJson('https://api.open-meteo.com/v1/forecast?latitude=49.2197&longitude=16.5599&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max&timezone=auto', {}, { timeout: 10000, retries: 2 });
+                if (!cachedData) tvSave('weather', data);
+                const icons = { 0: 'fa-sun', 1: 'fa-cloud-sun', 2: 'fa-cloud-sun', 3: 'fa-cloud', 45: 'fa-smog', 51: 'fa-cloud-rain', 61: 'fa-cloud-showers-heavy', 71: 'fa-snowflake', 95: 'fa-bolt' };
+                const names = { 0: 'Jasno', 1: 'Polojasno', 2: 'Polojasno', 3: 'Zataženo', 45: 'Mlha', 51: 'Mrholení', 61: 'Déšť', 71: 'Sníh', 95: 'Bouřka' };
+                const code = data.current.weather_code;
+                document.getElementById('weatherTemp').textContent = Math.round(data.current.temperature_2m) + '°';
+                document.getElementById('weatherDesc').textContent = names[code] || 'Oblačno';
+                document.getElementById('weatherIcon').className = `fas ${icons[code] || 'fa-cloud'} text-3xl text-orange-400`;
+                const days = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+                for (let i = 0; i < 4; i++) {
+                    const date = new Date(data.daily.time[i]);
+                    const dayCode = data.daily.weather_code[i];
+                    const temp = Math.round(data.daily.temperature_2m_max[i]);
+                    document.getElementById(`forecast${i}`).innerHTML = `<div class="text-[10px] text-sky-200">${days[date.getDay()]}</div><i class="fas ${icons[dayCode] || 'fa-cloud'} text-sm my-1"></i><div class="font-bold text-xs">${temp}°</div>`;
+                }
+                if (!cachedData) window.__weatherOk = true;
+            } catch(e) {
+                console.error('Weather error:', e);
+                if (!cachedData) { const c = tvLoad('weather'); if (c && !window.__weatherOk) fetchWeather(c); tvRetryLater('weather', () => fetchWeather(), 30000); }
+            }
+        }
+        
+        async function loadCalendar(cachedData) {
+            try {
+                const today = new Date(), tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+                const startDate = new Date(today); startDate.setDate(startDate.getDate() - 7);
+                const url = `https://api.teamup.com/${TEAMUP_CALENDAR_ID}/events?startDate=${startDate.toISOString().split('T')[0]}&endDate=${tomorrow.toISOString().split('T')[0]}`;
+                const data = cachedData || await tvFetchJson(url, { headers: { 'Teamup-Token': TEAMUP_API_KEY } }, { timeout: 12000, retries: 2 });
+                if (!cachedData) tvSave('calendar', data);
+                const events = data.events || [];
+                const todayEvents = [], tomorrowEvents = [];
+                events.forEach(event => {
+                    const start = new Date(event.start_dt), end = new Date(event.end_dt);
+                    const isToday = start.toDateString() === today.toDateString() || (start <= today && end >= today);
+                    const isTomorrow = start.toDateString() === tomorrow.toDateString();
+                    const isAllDay = (end - start) >= 82800000 && start.getHours() === 0;
+                    const isOngoing = start <= today && end >= today;
+                    if (isToday) {
+                        let badge = '';
+                        if (isAllDay) badge = '<span class="all-day-badge"><i class="fas fa-sun"></i> Celodenní</span>';
+                        else if (isOngoing) badge = `<span class="ongoing-badge"><i class="fas fa-play"></i> Probíhá do ${end.toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' })}</span>`;
+                        else badge = `<span class="time-badge">${start.toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' })}</span>`;
+                        todayEvents.push(`<div class="event-item ${isOngoing ? 'ongoing' : ''}">${badge}<div><strong>${escapeHtml(event.title)}</strong></div>${event.location ? `<div class="text-xs text-slate-400 mt-1"><i class="fas fa-map-marker-alt mr-1"></i>${escapeHtml(event.location)}</div>` : ''}</div>`);
+                    }
+                    if (isTomorrow) {
+                        const badge = isAllDay ? '<span class="all-day-badge"><i class="fas fa-sun"></i> Celodenní</span>' : `<span class="time-badge">${start.toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' })}</span>`;
+                        tomorrowEvents.push(`<div class="event-item">${badge}<div><strong>${escapeHtml(event.title)}</strong></div>${event.location ? `<div class="text-xs text-slate-400 mt-1"><i class="fas fa-map-marker-alt mr-1"></i>${escapeHtml(event.location)}</div>` : ''}</div>`);
+                    }
+                });
+                document.getElementById('eventsToday').innerHTML = todayEvents.length ? todayEvents.join('') : '<p class="text-slate-500 text-center py-8">Žádné akce</p>';
+                document.getElementById('eventsTomorrow').innerHTML = tomorrowEvents.length ? tomorrowEvents.join('') : '<p class="text-slate-500 text-center py-8">Žádné akce</p>';
+                if (!cachedData) window.__calOk = true;
+            } catch(e) {
+                console.error('Calendar error:', e);
+                if (!cachedData) { const c = tvLoad('calendar'); if (c && !window.__calOk) loadCalendar(c); tvRetryLater('calendar', () => loadCalendar(), 30000); }
+            }
+        }
+        
+        function renderNews() {
+            const container = document.getElementById('newsContainer');
+            const noNews = document.getElementById('noNews');
+            if (!state.news.length) { state.hasNews = false; if(container) container.innerHTML = ''; if(noNews) noNews.classList.remove('hidden'); return; }
+            state.hasNews = true; if(noNews) noNews.classList.add('hidden');
+            const colors = { 'Důležité': 'bg-green-100 text-green-700', 'Studium': 'bg-blue-100 text-blue-700', 'Akce': 'bg-orange-100 text-orange-700' };
+            container.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(3, state.news.length)) + ', minmax(0, 1fr))'; container.innerHTML = state.news.map(item => `<div class="news-card">${item.image ? `<img src="${escapeAttr(item.image)}" data-fallback="hide" alt="">` : ''}<div class="news-content"><span class="inline-block text-xs font-bold px-2 py-1 rounded mb-2 ${colors[item.type] || colors['Akce']}">${item.type}</span><h3 class="text-md font-bold text-slate-800 mb-1">${escapeHtml(item.title)}</h3><p class="text-slate-600 text-xs">${escapeHtml(item.body)}</p></div></div>`).join('');
+        }
+        
+        // ===== FOTOGALERIE - 2x4 GRID (8 fotek) S DOSTATEČNÝM OKRAJEM =====
+        function generatePhotoSlides() {
+            const container = document.getElementById('slide-photos-container');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const albums = {};
+            state.photos.forEach(photo => {
+                const albumName = photo.category || photo.album || 'Ostatní';
+                if (!albums[albumName]) albums[albumName] = [];
+                albums[albumName].push(photo);
+            });
+            
+            Object.keys(albums).forEach(albumName => {
+                const photos = albums[albumName];
+                const totalPhotos = photos.length;
+                const photosPerPage = 8; // 2x4 grid = 8 fotek
+                const pages = [];
+                for (let i = 0; i < photos.length; i += photosPerPage) {
+                    pages.push(photos.slice(i, i + photosPerPage));
+                }
+                
+                pages.forEach((pagePhotos, pageIndex) => {
+                    const slide = document.createElement('div');
+                    slide.className = 'slide h-full flex-col glass-panel rounded-2xl overflow-hidden';
+                    
+                    const photosHtml = pagePhotos.map((photo) => `
+                        <div class="photo-card" data-url="${escapeAttr(photo.url)}" data-desc="${escapeAttr(photo.desc || '')}">
+                            <img src="${escapeAttr(photo.url)}" alt="" decoding="async">
+                            ${photo.desc ? `<div class="photo-caption">${escapeHtml(photo.desc)}</div>` : ''}
+                        </div>
+                    `).join('');
+                    
+                    // Doplníme prázdná místa do 8 (aby grid zůstal 2x4)
+                    const emptySlots = 8 - pagePhotos.length;
+                    let emptyHtml = '';
+                    for (let i = 0; i < emptySlots; i++) {
+                        emptyHtml += `<div class="photo-card" style="opacity:0; pointer-events:none; background:transparent; box-shadow:none;"><div style="visibility:hidden;">&nbsp;</div></div>`;
+                    }
+                    
+                    const paginationHtml = pages.length > 1 ? `
+                        <div class="photo-counter">
+                            ${pages.map((_, idx) => `<div class="counter-dot ${idx === pageIndex ? 'active' : ''}" data-index="${idx}"></div>`).join('')}
+                        </div>
+                    ` : '';
+                    
+                    slide.innerHTML = `
+                        <div class="album-header flex justify-between items-center">
+                            <div class="album-title flex items-center gap-2">
+                                <i class="fas fa-images text-xl"></i>
+                                <span class="text-lg font-bold">${escapeHtml(albumName)}</span>
+                            </div>
+                            <span class="text-white/60 text-xs"><i class="fas fa-camera mr-1"></i>${totalPhotos} fotek</span>
+                        </div>
+                        <div class="photos-wrapper flex-1 relative overflow-auto">
+                            <div class="photos-grid-2x4">
+                                ${photosHtml}
+                                ${emptyHtml}
+                            </div>
+                            ${paginationHtml}
+                        </div>
+                    `;
+                    container.appendChild(slide);
+                });
+            });
+            
+            rebuildSlides();
+        }
+        
+        function rebuildSlides() {
+            const newSlides = [
+                { element: document.getElementById('slide-calendar'), active: true },
+                { element: document.getElementById('slide-news'), active: state.hasNews },
+                { element: document.getElementById('slide-photos-container').children.length > 0 ? document.getElementById('slide-photos-container').children[0] : null, active: state.photos.length > 0 }
+            ];
+            document.querySelectorAll('#slide-photos-container .slide').forEach(slide => {
+                if (!newSlides.find(s => s.element === slide)) newSlides.push({ element: slide, active: true });
+            });
+            newSlides.push(
+                { element: document.getElementById('slide-meme'), active: state.hasMeme },
+                { element: document.getElementById('slide-custom'), active: state.hasCustomSlide },
+                { element: document.getElementById('slide-info'), active: true }
+            );
+            const unique = [], seen = new Set();
+            for (const s of newSlides) if (s.element && !seen.has(s.element)) { seen.add(s.element); unique.push(s); }
+            slides = unique;
+            const activeSlides = slides.filter(s => s.active);
+            if (activeSlides.length === 0) return;
+            if (currentSlideIndex >= activeSlides.length) currentSlideIndex = 0;
+            slides.forEach(s => { if (s.element) s.element.classList.remove('active'); });
+            if (activeSlides[currentSlideIndex]?.element) activeSlides[currentSlideIndex].element.classList.add('active');
+            if (slideshowInterval) clearInterval(slideshowInterval);
+            slideshowInterval = setInterval(() => {
+                if (state.mode !== 'standard') return;
+                const active = slides.filter(s => s.active);
+                if (active.length === 0) return;
+                if (currentSlideIndex >= active.length) currentSlideIndex = 0;
+                if (active[currentSlideIndex]?.element) active[currentSlideIndex].element.classList.remove('active');
+                currentSlideIndex = (currentSlideIndex + 1) % active.length;
+                if (active[currentSlideIndex]?.element) active[currentSlideIndex].element.classList.add('active');
+            }, 8000);
+        }
+        
+        
+        function applySettings() {
+            const marqueeText = state.settings.marqueeText || 'Vítejte na SŠ a VOŠ informatiky a financí Brno • Sledujte aktuální informace • www.cichnovabrno.cz';
+            const parts = marqueeText.split('•').map(t => `<span class="inline-flex items-center px-8 whitespace-nowrap"><i class="fas fa-star text-[#ED6B06] mr-2 text-xs"></i>${t.trim()}</span>`).join('');
+            document.getElementById('marqueeText').innerHTML = parts + parts + parts;
+            state.hasMeme = !!state.settings.memeUrl;
+            if (state.hasMeme) { document.getElementById('memeImage').src = state.settings.memeUrl; document.getElementById('memeAuthor').innerHTML = state.settings.memeAuthor ? `<i class="fas fa-user mr-2"></i>Přidal/a: <span class="text-amber-300">${escapeHtml(state.settings.memeAuthor)}</span>` : ''; }
+            state.hasCustomSlide = !!state.settings.customSlideImageUrl;
+            if (state.hasCustomSlide) { document.getElementById('customSlideImage').src = state.settings.customSlideImageUrl; document.getElementById('customSlideTitle').innerHTML = `<i class="fas fa-image mr-2 text-2xl"></i>${state.settings.customSlideTitle || 'Vlastní slide'}`; }
+            applyNightMode();
+            if (state.settings.autoQuote !== false) { const day = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000); const quote = quotes[day % quotes.length]; document.getElementById('quoteText').textContent = `"${quote.text}"`; document.getElementById('quoteAuthor').textContent = `— ${quote.author}`; }
+            else if (state.settings.manualQuote?.text) { document.getElementById('quoteText').textContent = `"${state.settings.manualQuote.text}"`; document.getElementById('quoteAuthor').textContent = state.settings.manualQuote.author ? `— ${state.settings.manualQuote.author}` : ''; }
+            const today = new Date(), tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('namedayToday').textContent = namedays[`${today.getDate()}.${today.getMonth()+1}`] || '---';
+            document.getElementById('namedayTomorrow').textContent = namedays[`${tomorrow.getDate()}.${tomorrow.getMonth()+1}`] || '---';
+            handleModeChange(); rebuildSlides();
+        }
+        
+        function applyNightMode() {
+            const hour = new Date().getHours(), isWeekend = [0,6].includes(new Date().getDay());
+            let shouldBeNight;
+            if (state.mode === 'hovorove') shouldBeNight = false;
+            else if (state.settings.nightMode === 'on') shouldBeNight = true;
+            else if (state.settings.nightMode === 'off') shouldBeNight = false;
+            else shouldBeNight = isWeekend || hour >= 18 || hour < 6;
+            const overlay = document.getElementById('nightOverlay');
+            if (shouldBeNight) overlay.classList.add('active'); else overlay.classList.remove('active');
+        }
+        
+        function handleModeChange() {
+            applyNightMode();
+            const customOverlay = document.getElementById('customUrlOverlay'), customFrame = document.getElementById('customUrlFrame'), display = document.getElementById('displayView');
+            customOverlay.classList.remove('active'); display.classList.remove('hidden');
+            if (state.mode === 'custom' && state.customUrl && (function(){ try { return new URL(state.customUrl, location.href).origin === location.origin; } catch (e) { return false; } })()) { customFrame.src = state.customUrl; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+            else if (state.mode === 'hovorove') { customFrame.src = '../hovorove-hodiny.html?view=tv'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+            else if (state.mode === 'dod') { customFrame.src = 'dod.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+            else if (state.mode === 'udrzba') { customFrame.src = 'udrzba.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+        }
+        
+        // Data z PHP API (dřív Firestore onSnapshot): kontrola změn každých 15 s, překresluje se jen to, co se změnilo.
+        const tvSigs = {};
+        function tvChanged(key, val) { const sig = JSON.stringify(val); if (tvSigs[key] === sig) return false; tvSigs[key] = sig; return true; }
+        let tvSyncing = false;
+        async function syncTv() {
+            if (tvSyncing) return;
+            tvSyncing = true;
+            try {
+                let d;
+                try { d = await TvApi.fetch(TV_ID); tvHealth.ok(); }
+                catch (e) {
+                    console.warn('Synchronizace TV selhala, ponechávám poslední data:', e.message);
+                    d = tvSigs.tv ? null : TvApi.cached(TV_ID);
+                    if (!d) { tvRetryLater('sync', syncTv, 10000); return; }
+                }
+                if (!d || !d.tv) return;
+                if (tvChanged('tv', d.tv)) { state.mode = d.tv.current_mode || 'standard'; state.customUrl = d.tv.custom_url || ''; state.settings = d.tv.settings || {}; applySettings(); }
+                if (tvChanged('news', d.news)) { state.news = (d.news || []).slice(0, 3).map(n => ({ id: n.id, title: n.title, body: n.body, image: n.image, type: n.type })); renderNews(); rebuildSlides(); }
+                if (tvChanged('photos', d.photos)) { state.photos = (d.photos || []).filter(p => p.url && p.desc !== '__album_placeholder__').map(p => ({ id: p.id, album: p.album, url: p.url, desc: p.desc })); generatePhotoSlides(); }
+            } catch (e) { console.warn('Zpracování dat TV selhalo:', e); }
+            finally { tvSyncing = false; }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => { startClock(); fetchWeather(); loadCalendar(); syncTv(); setInterval(syncTv, 15000); setInterval(fetchWeather, 300000); setInterval(loadCalendar, 60000); setInterval(applyNightMode, 60000); });
+        window.openLightbox = openLightbox; window.closeLightbox = closeLightbox;
+        document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.photo-card[data-url]'); if (c) openLightbox(c.dataset.url, c.dataset.desc); });
+    </script>
+</body>
+</html>

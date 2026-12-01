@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b26">
+<script>
+/* po obnovení vždy čistý start nahoře (prohlížeč si jinak pamatuje pozici rolování) */
+try{ history.scrollRestoration='manual'; }catch(e){}
+(function(){
+  function top(){ try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }catch(e){} }
+  window.addEventListener('DOMContentLoaded',top); window.addEventListener('load',top); window.addEventListener('pageshow',top);
+})();
+</script>
+<title>Čichnova – Hovorové hodiny</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="shared/vendor/inter.css">
+<link rel="stylesheet" href="shared/vendor/fa/css/fontawesome.min.css">
+<link rel="stylesheet" href="shared/vendor/fa/css/solid.min.css">
+<style>
+:root{
+  --orange:#ED6B06; --blue:#00A0DD; --cyan:#00C8D2;
+  --bg1:#0a0a2a; --bg2:#1a1a3a; --txt:#e2e8f0; --mut:#94a3b8;
+  --unk:#64748b; --sz:1; --u:1px; --hdr:150px;
+}
+body.big{ --u:calc(100vw / 1000 * var(--sz)); }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+html,body{margin:0;min-height:100%;}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--txt);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  font-size:calc(var(--u)*15);
+}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 15% 20%,rgba(237,107,6,.25),transparent 55%),radial-gradient(ellipse at 85% 70%,rgba(0,160,221,.25),transparent 55%);}
+.wrap{max-width:780px;margin:0 auto;padding:0 calc(var(--u)*14) calc(var(--u)*40);}
+button{font-family:inherit;}
+
+/* ---------- hlavička ---------- */
+header.top{position:sticky;top:0;z-index:30;margin:0 calc(var(--u)*-14);padding:calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*8);
+  background:rgb(10,10,42);}
+header.top::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(var(--u)*16);background:linear-gradient(180deg,rgb(10,10,42),rgba(10,10,42,0));pointer-events:none;}
+.title{display:flex;align-items:center;gap:calc(var(--u)*12);}
+.logo{background:#fff;border-radius:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*8);display:flex;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.logo img{width:calc(var(--u)*36);height:auto;display:block;}
+.title h1{font-size:calc(var(--u)*20);line-height:1.1;margin:0;font-weight:800;color:#fff;letter-spacing:-.01em;}
+.title small{display:block;color:var(--mut);font-weight:600;font-size:calc(var(--u)*12);margin-top:calc(var(--u)*3);}
+.spacer{flex:1;}
+.clock{text-align:right;font-weight:800;font-size:calc(var(--u)*22);font-variant-numeric:tabular-nums;color:#fff;line-height:1;}
+.clock small{display:block;font-size:calc(var(--u)*11);color:var(--mut);font-weight:600;margin-top:calc(var(--u)*4);}
+.qr{display:none;align-items:center;gap:calc(var(--u)*10);padding:calc(var(--u)*7) calc(var(--u)*12) calc(var(--u)*7) calc(var(--u)*7);border-radius:calc(var(--u)*14);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.qr .code{width:calc(var(--u)*64);height:calc(var(--u)*64);background:#fff;border-radius:calc(var(--u)*9);padding:calc(var(--u)*5);flex-shrink:0;}
+.qr .code svg{width:100%;height:100%;display:block;}
+.qr b{display:block;color:#fff;font-size:calc(var(--u)*14);line-height:1.2;}
+.qr span{display:block;color:var(--mut);font-size:calc(var(--u)*11);margin-top:calc(var(--u)*3);line-height:1.3;}
+.qr span i{color:var(--orange);margin-right:calc(var(--u)*4);}
+
+.search{position:relative;margin-top:calc(var(--u)*12);}
+.search>i{position:absolute;left:calc(var(--u)*15);top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;}
+.search input{width:100%;padding:calc(var(--u)*14) calc(var(--u)*46) calc(var(--u)*14) calc(var(--u)*44);border-radius:calc(var(--u)*16);
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font:600 calc(var(--u)*16)/1.2 inherit;font-family:inherit;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;}
+.search input:focus{border-color:var(--orange);box-shadow:0 0 0 calc(var(--u)*3) rgba(237,107,6,.25);background:rgba(255,255,255,.11);}
+.search input::placeholder{color:#7d8aa3;font-weight:500;}
+.search button{position:absolute;right:calc(var(--u)*6);top:50%;transform:translateY(-50%) scale(.6);opacity:0;pointer-events:none;width:calc(var(--u)*34);height:calc(var(--u)*34);
+  border:0;border-radius:calc(var(--u)*11);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:.18s;}
+.search.has button{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1);}
+
+.tabs{display:flex;gap:calc(var(--u)*8);margin-top:calc(var(--u)*12);overflow-x:auto;scrollbar-width:none;padding-bottom:calc(var(--u)*2);}
+.tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:calc(var(--u)*9) calc(var(--u)*15);border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);
+  color:var(--mut);font-weight:700;font-size:calc(var(--u)*13);cursor:pointer;white-space:nowrap;transition:.2s;}
+.tab:active{transform:scale(.95);}
+.tab.on{background:linear-gradient(135deg,var(--orange),#ff8c3d);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(237,107,6,.45);}
+.tab .n{opacity:.75;font-weight:600;margin-left:calc(var(--u)*4);}
+
+.chips{display:flex;gap:calc(var(--u)*7);margin-top:calc(var(--u)*10);overflow-x:auto;scrollbar-width:none;align-items:center;}
+.fchip{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--u)*6);padding:calc(var(--u)*6) calc(var(--u)*11);border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:transparent;color:var(--mut);font-weight:700;font-size:calc(var(--u)*12);cursor:pointer;white-space:nowrap;transition:.2s;}
+.fchip i.d{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:var(--c,#fff);}
+.fchip.on{background:color-mix(in srgb,var(--c,#fff) 22%,transparent);border-color:var(--c,#fff);color:#fff;}
+.fchip.floor{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);}
+.tools{margin-left:auto;display:flex;gap:calc(var(--u)*6);flex:0 0 auto;}
+.tool{border:0;background:rgba(255,255,255,.06);color:var(--mut);width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:calc(var(--u)*10);cursor:pointer;font-size:calc(var(--u)*13);}
+.tool:active{transform:scale(.9);}
+.count{margin-top:calc(var(--u)*8);font-size:calc(var(--u)*12);color:#64748b;font-weight:600;}
+
+/* ---------- sekce ---------- */
+.sec{margin-top:calc(var(--u)*16);}
+.sec h2{display:flex;align-items:center;gap:calc(var(--u)*10);margin:0 0 calc(var(--u)*8);font-size:calc(var(--u)*13);font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--mut);cursor:pointer;user-select:none;padding:calc(var(--u)*6) 0;}
+.sec h2 .dot{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:var(--c,var(--unk));box-shadow:0 0 calc(var(--u)*10) var(--c,var(--unk));flex-shrink:0;}
+.sec h2 em{font-style:normal;margin-left:auto;font-weight:700;color:#64748b;letter-spacing:0;text-transform:none;}
+.sec h2 .sc{transition:transform .25s;font-size:calc(var(--u)*11);color:#64748b;}
+.sec.closed h2 .sc{transform:rotate(-90deg);}
+.sec.closed .secBody{display:none;}
+
+/* ---------- karta ---------- */
+.card{position:relative;margin-bottom:calc(var(--u)*8);border-radius:calc(var(--u)*18);overflow:hidden;
+  background:rgba(20,20,50,.58);border:1px solid rgba(255,255,255,.08);border-left:calc(var(--u)*4) solid var(--c,var(--unk));
+  scroll-margin-top:var(--hdr);transition:background .25s,border-color .25s,box-shadow .25s,transform .15s;
+  animation:cardIn .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),14)*28ms);}
+@keyframes cardIn{from{opacity:0;transform:translateY(calc(var(--u)*14)) scale(.985);}to{opacity:1;transform:none;}}
+.card .row{display:flex;align-items:center;gap:calc(var(--u)*12);padding:calc(var(--u)*12) calc(var(--u)*12) calc(var(--u)*12) calc(var(--u)*14);cursor:pointer;}
+.card .row:active{transform:scale(.985);}
+.card.open{background:rgba(28,28,66,.85);border-color:var(--c);box-shadow:0 10px 36px rgba(0,0,0,.4),0 0 0 1px var(--c) inset;}
+.room{flex:0 0 auto;min-width:calc(var(--u)*64);padding:calc(var(--u)*8) calc(var(--u)*10);border-radius:calc(var(--u)*13);text-align:center;font-weight:800;font-size:calc(var(--u)*17);color:#fff;
+  background:linear-gradient(145deg,var(--c,var(--unk)),color-mix(in srgb,var(--c,var(--unk)) 70%,#000));font-variant-numeric:tabular-nums;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+.room small{display:block;font-size:calc(var(--u)*10);font-weight:700;opacity:.92;margin-top:calc(var(--u)*2);text-transform:uppercase;letter-spacing:.03em;}
+.who{min-width:0;flex:1;}
+.who b{display:block;font-size:calc(var(--u)*15.5);color:#fff;line-height:1.25;overflow-wrap:anywhere;}
+.where{display:block;color:var(--mut);font-size:calc(var(--u)*12.5);margin-top:calc(var(--u)*3);}
+.where i{color:var(--c);margin-right:calc(var(--u)*5);}
+.cls{flex:0 0 calc(var(--u)*62);width:calc(var(--u)*62);text-align:center;font-weight:800;font-size:calc(var(--u)*16);padding:calc(var(--u)*10) calc(var(--u)*8);border-radius:calc(var(--u)*13);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#fff;}
+.star{flex:0 0 auto;border:0;background:transparent;color:#475569;font-size:calc(var(--u)*19);width:calc(var(--u)*34);height:calc(var(--u)*34);border-radius:50%;cursor:pointer;transition:.2s;}
+.star.on{color:#fbbf24;text-shadow:0 0 calc(var(--u)*12) rgba(251,191,36,.6);}
+.star:active{transform:scale(.8);}
+.chev{flex:0 0 auto;color:#64748b;font-size:calc(var(--u)*13);transition:transform .3s;}
+.card.open .chev{transform:rotate(180deg);color:#fff;}
+
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1);}
+.card.open .more{grid-template-rows:1fr;}
+.moreIn{overflow:hidden;min-height:0;}
+.detail{padding:calc(var(--u)*4) calc(var(--u)*14) calc(var(--u)*16);border-top:1px dashed rgba(255,255,255,.1);margin:0 calc(var(--u)*14);padding-left:0;padding-right:0;}
+.dtop{display:flex;gap:calc(var(--u)*16);align-items:center;padding-top:calc(var(--u)*14);}
+.bld{flex:0 0 auto;}
+.bld svg{display:block;width:calc(var(--u)*82);height:auto;overflow:visible;}
+.bld .fl{fill:rgba(255,255,255,.09);}
+.bld .fl.act{fill:var(--c);animation:glow 1.8s ease-in-out infinite;}
+.bld text{font:800 9px 'Inter',sans-serif;fill:#94a3b8;}
+.bld .fl.act+text{fill:#fff;}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px var(--c));opacity:.9;}50%{filter:drop-shadow(0 0 9px var(--c));opacity:1;}}
+.dinfo{min-width:0;flex:1;}
+.dinfo .big{font-size:calc(var(--u)*24);font-weight:800;color:#fff;line-height:1.1;}
+.dinfo .sub{font-size:calc(var(--u)*13.5);color:#cbd5e1;margin-top:calc(var(--u)*5);line-height:1.4;}
+.dinfo .sub b{color:var(--c);}
+.note{display:inline-block;margin-top:calc(var(--u)*8);padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*9);background:rgba(251,191,36,.14);color:#fbbf24;font-size:calc(var(--u)*12);font-weight:700;}
+.same{margin-top:calc(var(--u)*14);}
+.same h3{margin:0 0 calc(var(--u)*7);font-size:calc(var(--u)*11);letter-spacing:.06em;text-transform:uppercase;color:#64748b;font-weight:800;}
+.same .wrapc{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6);}
+.chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:calc(var(--u)*10);padding:calc(var(--u)*6) calc(var(--u)*10);font-size:calc(var(--u)*12.5);font-weight:700;cursor:pointer;transition:.15s;}
+.chip:active{transform:scale(.94);background:var(--c);}
+.chip i{font-style:normal;color:var(--mut);font-weight:600;margin-left:calc(var(--u)*4);}
+.acts{display:flex;gap:calc(var(--u)*8);margin-top:calc(var(--u)*14);flex-wrap:wrap;}
+.btn{border:0;border-radius:calc(var(--u)*12);padding:calc(var(--u)*10) calc(var(--u)*14);font-weight:800;font-size:calc(var(--u)*13);cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 4px 14px rgba(0,0,0,.3);}
+.btn.ghost{background:rgba(255,255,255,.09);box-shadow:none;}
+.btn:active{transform:scale(.95);}
+.btn i{margin-right:calc(var(--u)*6);}
+
+.infobox{display:flex;gap:calc(var(--u)*12);align-items:flex-start;margin-top:calc(var(--u)*18);padding:calc(var(--u)*14) calc(var(--u)*16);border-radius:calc(var(--u)*16);
+  background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#e2e8f0;font-size:calc(var(--u)*13.5);line-height:1.5;}
+.infobox>i{color:#fbbf24;font-size:calc(var(--u)*20);margin-top:calc(var(--u)*2);}
+.infobox b{color:#fff;}
+.gridspan{grid-column:1/-1;}
+.cls i{font-size:calc(var(--u)*16);color:#cbd5e1;}
+.empty{text-align:center;color:var(--mut);padding:calc(var(--u)*44) calc(var(--u)*10);animation:cardIn .4s both;}
+.empty i{font-size:calc(var(--u)*34);display:block;margin-bottom:calc(var(--u)*10);color:#475569;}
+.empty button{margin-top:calc(var(--u)*14);}
+.foot{margin-top:calc(var(--u)*26);text-align:center;font-size:calc(var(--u)*12);color:#64748b;line-height:1.6;}
+mark{background:rgba(237,107,6,.4);color:#fff;border-radius:3px;padding:0 1px;}
+
+/* ---------- TV / Panel ---------- */
+body.big .wrap{max-width:none;padding:0 calc(var(--u)*22) calc(var(--u)*20);}
+body.big header.top{margin:0 calc(var(--u)*-22);padding:calc(var(--u)*12) calc(var(--u)*22) calc(var(--u)*8);}
+body.big .qr{display:flex;}
+body.big .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*380),1fr));gap:0 calc(var(--u)*18);align-items:start;}
+body.big .logo img{width:calc(var(--u)*52);}
+body.big .title h1{font-size:calc(var(--u)*26);}
+body.big .title small{font-size:calc(var(--u)*13);}
+body.big .clock{font-size:calc(var(--u)*34);}
+body.big .clock small{font-size:calc(var(--u)*12);}
+body.tv #controls{display:none;}
+body.tv .star,body.tv .chev,body.tv .more,body.tv .sec h2 .sc{display:none;}
+body.tv .card .row,body.tv .sec h2{cursor:default;}
+body.tv,body.tv html{overflow:hidden;}
+body.tv{height:100vh;}
+body.tv .wrap{height:100vh;display:flex;flex-direction:column;padding-bottom:0;}
+body.tv header.top{position:static;flex:0 0 auto;background:none;}
+body.tv .scroller{flex:1;min-height:0;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 calc(var(--u)*14),#000 calc(100% - var(--u)*28),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 calc(var(--u)*14),#000 calc(100% - var(--u)*28),transparent);}
+body.tv .foot{display:none;}
+body.tv .qr{display:none!important;}   /* šipky se v TV ukážou jen s ?arrows=1 (body.hasArrows) */
+body.tv .scroller{-webkit-mask-image:none;mask-image:none;}
+.tvinfo{height:100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*60);padding:calc(var(--u)*10) calc(var(--u)*20);}
+.tvinfo .canteen{flex:1 1 0;max-width:calc(var(--u)*520);display:flex;gap:calc(var(--u)*22);align-items:flex-start;padding:calc(var(--u)*30) calc(var(--u)*34);border-radius:calc(var(--u)*28);
+  background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#e2e8f0;font-size:calc(var(--u)*26);line-height:1.5;}
+.tvinfo .canteen>i{color:#fbbf24;font-size:calc(var(--u)*46);margin-top:calc(var(--u)*4);}
+.tvinfo .canteen b{color:#fff;}
+.tvinfo .canteen .q{display:block;font-size:calc(var(--u)*34);font-weight:800;color:#fff;margin-bottom:calc(var(--u)*10);line-height:1.15;}
+.tvinfo .mobile{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:calc(var(--u)*18);}
+.tvinfo .mobile .code{width:calc(var(--u)*300);height:calc(var(--u)*300);background:#fff;border-radius:calc(var(--u)*24);padding:calc(var(--u)*18);box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.tvinfo .mobile .code svg{display:block;width:100%;height:100%;}
+.tvinfo .mobile b{color:#fff;font-size:calc(var(--u)*34);font-weight:800;line-height:1.1;}
+.tvinfo .mobile span{color:var(--mut);font-size:calc(var(--u)*20);font-weight:600;max-width:calc(var(--u)*340);line-height:1.35;}
+.tvinfo .mobile span i{color:var(--orange);margin-right:calc(var(--u)*8);}
+body.tv .card{animation:none;}
+body.panel .search input{font-size:calc(var(--u)*18);}
+/* kiosek: žádné „Moje“ – obrazovku používá víc lidí, nic se tu neukládá */
+body.panel .tab[data-t="fav"],body.panel .star,body.panel .btn[data-fav]{display:none!important;}
+body.panel .sec h2{font-size:calc(var(--u)*19);}
+body.panel .sec h2 .dot{width:calc(var(--u)*14);height:calc(var(--u)*14);}
+
+.arrows{display:none;flex:0 0 auto;gap:calc(var(--u)*18);padding:calc(var(--u)*8) 0 calc(var(--u)*14);}
+body.hasArrows .arrows{display:flex;}
+.arrow{flex:1;display:flex;align-items:center;gap:calc(var(--u)*18);padding:calc(var(--u)*10) calc(var(--u)*24);border-radius:calc(var(--u)*20);color:#fff;font-weight:800;
+  font-size:calc(var(--u)*26);line-height:1.1;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 62%,#000));box-shadow:0 10px 34px rgba(0,0,0,.45);}
+.arrow small{display:block;font-size:calc(var(--u)*11);font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:calc(var(--u)*4);}
+.arrow i{font-size:calc(var(--u)*40);}
+.arrow.left{justify-content:flex-start;--c:#ED6B06;}
+.arrow.right{justify-content:flex-end;text-align:right;--c:#00A0DD;}
+.arrow.left i{animation:nudgeL 1.4s ease-in-out infinite;}
+.arrow.right i{animation:nudgeR 1.4s ease-in-out infinite;}
+@keyframes nudgeL{0%,100%{transform:translateX(0);}50%{transform:translateX(calc(var(--u)*-12));}}
+@keyframes nudgeR{0%,100%{transform:translateX(0);}50%{transform:translateX(calc(var(--u)*12));}}
+
+@media (max-width:480px){ body:not(.big) .clock,body:not(.big) .count,body:not(.big) .card .row .star{display:none;} body:not(.big) .title small{font-size:11.5px;} body:not(.big) .card .row{gap:10px;padding:11px 10px 11px 12px;} body:not(.big) .room{min-width:58px;} body:not(.big) .who b{font-size:15px;} }
+@media (max-width:900px) and (orientation:portrait){ body.big .grid{grid-template-columns:1fr;} }
+/* dotaz „Stále něco hledáte?“ po 20 s nečinnosti (jen panel) */
+#still{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(5,5,20,.88);padding:calc(var(--u)*30);}
+#still.open{display:flex;}
+#still .sbox{width:100%;max-width:calc(var(--u)*520);text-align:center;background:linear-gradient(135deg,var(--bg2),var(--bg1));border:1px solid rgba(255,255,255,.14);border-radius:calc(var(--u)*28);padding:calc(var(--u)*34) calc(var(--u)*28);box-shadow:0 16px 50px rgba(0,0,0,.5);}
+#still h2{margin:0 0 calc(var(--u)*10);font-size:calc(var(--u)*34);font-weight:800;color:#fff;}
+#still p{margin:0 0 calc(var(--u)*22);font-size:calc(var(--u)*20);color:var(--mut);}
+#still p b{color:var(--orange);font-weight:800;}
+#still button{font:inherit;font-weight:800;font-size:calc(var(--u)*22);color:#fff;background:var(--orange);border:0;border-radius:calc(var(--u)*16);padding:calc(var(--u)*16) calc(var(--u)*34);cursor:pointer;}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;scroll-behavior:auto!important;} }
+</style>
+</head>
+<body>
+<div id="still"><div class="sbox"><h2>Stále něco hledáte?</h2><p>Bez dotyku se obrazovka za <b id="still-n">10</b> s obnoví.</p><button type="button">Ano, hledám dál</button></div></div>
+<div class="wrap">
+  <header class="top" id="hdr">
+    <div class="title">
+      <div class="logo"><img src="logo.jpg" alt="Čichnova" onerror="this.parentNode.style.display='none'"></div>
+      <div><h1>Hovorové hodiny</h1><small>Třídní schůzky · pátek 20. 11. 2026</small></div>
+      <div class="spacer"></div>
+      <div class="qr" id="qr"><div class="code" id="qrCode"></div>
+        <div><b>Mám to v mobilu</b><span><i class="fa-solid fa-camera"></i>Naskenujte fotoaparátem a vyhledejte učitele</span></div></div>
+      <div class="clock" id="clock">--:--<small id="date"></small></div>
+    </div>
+    <div id="controls">
+      <div class="search" id="searchBox">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jméno učitele, třída nebo učebna…">
+        <button id="clr" aria-label="Smazat hledání"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="class">Podle tříd</button>
+        <button class="tab" data-t="bld">Budovy a patra</button>
+        <button class="tab" data-t="name">A–Z</button>
+        <button class="tab" data-t="fav"><i class="fa-solid fa-star"></i> Moje<span class="n" id="favN"></span></button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+    </div>
+  </header>
+  <div class="scroller" id="scroller"><div id="out"></div></div>
+  <div class="arrows" id="arrows">
+    <div class="arrow left"><i class="fa-solid fa-arrow-left"></i><div><small>Vlevo</small>Budova Praxe</div></div>
+    <div class="arrow right"><div><small>Vpravo</small>Budova Teorie</div><i class="fa-solid fa-arrow-right"></i></div>
+  </div>
+  <div class="foot" id="foot">Klepněte na učitele pro podrobnosti · ★ si ho přidáte do „Moje“<br>Údaje podle rozdělení místností – hovorové hodiny 20. 11. 2026</div>
+</div>
+<script src="shared/qrcode.js"></script>
+<script>
+/* ================================================================
+   DATA – třída, třídní učitel, učebna  (zdroj: PDF „Rozdělení místností – hovorové hodiny 20. 11. 2026 (v3)“)
+   ================================================================ */
+var DATA = [
+ ['BD1','Ing. et Ing. Miloš Bahenský, Ph.D.','U46'],['BP1A','Mgr. Martin Hájek, Ph.D.','U48'],['BP1B','Mgr. Kristýna Jochová','U22'],
+ ['IT1A','Mgr. Markéta Cinková, DiS.','U35'],['IT1B','Mgr. Dagmar Maarová','U45'],['KB1A','Mgr. Adam Jurek','U31'],
+ ['KB1B','Ing. Jiří Brychta, MSc.','U26'],['LG1A','Mgr. Monika Orlíková','U36'],['LG1B','Ing. Michaela Ošlejšková','U24'],
+ ['TL1','Martin Kobza','U14'],['IZT1','Ing. Anton Vojtkulák','U38'],['NPZ1','Mgr. Róbert Sivák ml.','JZ6'],
+ ['IEM1','Mgr. Nikola Führlingerová','C1/308'],['VKB1','Mgr. Hana Hrádková, LL.M.','C1/431'],
+ ['BD2','Mgr. Bc. František Ondřej Dokoupil','U32'],['BP2A','Mgr. Kateřina Kuchyňková','U17'],['BP2B','Ing. Helena Nečasová','U16'],
+ ['IT2A','Bc. Jiří Láznička','U43'],['IT2B','Mgr. Dominika Pakostová','U34'],['IZT2','Mgr. Markéta Váchová','U44'],
+ ['KB2A','Mgr. Ondřej Schneider','U49'],['KB2B','Ing. Vladimír Šulc, Ph.D.','CL2'],['LG2A','Ing. Michaela Valentová','U33'],
+ ['LG2B','Mgr. Tereza Prokopová','U15'],['TL2','Mgr. Ivana Mošťková','U40'],['IEM2','Mgr. Martin Havlíček','JZ1'],
+ ['NPZ2','Mgr. Hana Trávníčková','C1/329'],
+ ['BD3','Mgr. Dagmar Dvořáková','U25'],['BP3A','Veronika Seidlová','U407'],['BP3B','Ing. Bohumíra Benešová','CL1'],
+ ['IT3A','Mgr. Lenka Buzášová','U21'],['IT3B','Mgr. Petr Dřímal','U39'],['IZT3','Ing. Martin Drábík','JZ2'],
+ ['KB3A','Mgr. Zlatuše Zbořilová','U47'],['KB3B','Ing. Jan Grossman','U23'],['LG3A','Mgr. Klára Zaplatilová','U42'],
+ ['LG3B','Mgr. Martina Malinovská','U18'],['ISE3','Mgr. Jan Miňovský','U19'],['MAP3','Mgr. Ivana Kročová','JZ3'],
+ ['TL3','Ing. Martina Haluzová','VT1'],
+ ['BD4','Mgr. Bc. Renata Skulová','VT7'],['BP4A','Ing. Miluše Theimerová','U41'],['BP4B','Mgr. Vlastimil Čech, Ph.D.','SAL3'],
+ ['IT4A','Mgr. Věra Pešlová','SAL4'],['IT4B','PhDr. Martina Kalčíková','JZ4'],['IZT4','Ing. Jiří Dlapal','LAB'],
+ ['KB4A','Mgr. Michaela Zderčíková','OU306'],['KB4B','Mgr. et Mgr. Zuzana Zoubková','video'],
+ ['LG4A','PhDr. Mgr. Helena Zelníčková, PhD., LL.M.','zasedačka'],['LG4B','Ing. Andrea Halasová','CALL'],
+ ['MOA4','Mgr. Martina Kabátová','U37'],
+ /* bez třídy: [ '', jméno, učebna, funkce ] */
+ ['','Mgr. Tetiana Brailko','C1/304','Podpora vícejazyčných žáků'],
+ ['','Ing. Olga Hölzlová','E/231','Ředitelka školy'],
+ ['','Mgr. Lenka Skřivanová','E/233','Zástupkyně ředitelky pro teoretické vyučování'],
+ ['','Mgr. Jaroslav Mašek','E/238','Zástupce ředitelky pro informační systémy'],
+ ['','Mgr. Jana Švihálková','D3/222','Zástupkyně ředitelky pro praktické vyučování']
+];
+
+/* ================================================================
+   UMÍSTĚNÍ UČEBEN
+   Pravidlo: U1x = Budova teorie 1. patro, U2x = 2. patro, U3x = 3. patro, U4x = 4. patro.
+   Výjimky a doplněné učebny se píšou sem (stačí přidat řádek):
+     'UČEBNA': ['budova', patro, 'poznámka (nepovinná)']
+   budova: 'T' teorie | 'P' praxe | 'S' spojovací | null = zatím neurčeno
+   patro: 0 = přízemí, 1..4 = patro, null = neurčeno
+   ================================================================ */
+var ROOM_EXCEPTIONS = {
+  'U24':    ['P',2],
+  'JZ1':    ['S',0],
+  'JZ6':    ['S',0],
+  'CL1':    ['P',2],
+  'CL2':    ['P',2],
+  'VT1':    ['T',2,'Chodba VT'],
+  'Kancelář':    ['S',2],
+  'E/231':  ['S',2,'Kancelář'],
+  'E/233':  ['S',2,'Kancelář'],
+  'E/238':  ['S',2,'Kancelář'],
+  'D3/222': ['P',2,'Kancelář'],
+  'Kabinet 222': ['P',2],
+  'U407':   ['P',4],
+  'JZ2':    ['T',2],
+  'JZ3':    ['T',2],
+  'JZ4':    ['T',3],
+  'VT7':    ['T',2],
+  'SAL3':   ['T',2,'Za chodbou VT u kino sálu'],
+  'SAL4':   ['T',2,'Za chodbou VT u kino sálu'],
+  'LAB':    ['T',3],
+  'OU306':  ['P',3],
+  'zasedačka': ['S',2],
+  'CALL':   ['P',2],
+  'video':  ['T',2]
+  /* zatím neurčeno: nic – nové učebny doplň sem */
+};
+var SITE_URL = 'https://cichnovabrno.papousek.eu/hovorove-hodiny.html';
+
+var BLD = {
+  T:{name:'Budova teorie',    short:'Teorie',    color:'#00A0DD', order:1, icon:'fa-book-open',   floors:[4,3,2,1]},
+  P:{name:'Budova praxe',     short:'Praxe',     color:'#ED6B06', order:2, icon:'fa-screwdriver-wrench', floors:[4,3,2]},
+  S:{name:'Spojovací budova', short:'Spojovací', color:'#00C8D2', order:3, icon:'fa-bridge',      floors:[2,1,0]},
+  X:{name:'Upřesníme',        short:'Upřesníme', color:'#64748b', order:4, icon:'fa-circle-question', floors:[]}
+};
+function floorName(f){ return f===0 ? 'přízemí' : f+'. patro'; }
+
+function locate(room){
+  var e = ROOM_EXCEPTIONS[room];
+  if(e) return {b:e[0], f:e[1], note:e[2]||''};
+  var c = /^C1\/([34])\d\d$/.exec(room);                 // C1/3xx, C1/4xx = budova teorie, kabinet vyučujícího
+  if(c) return {b:'T', f:+c[1], note:'Kabinet vyučujícího'};
+  var m = /^U([1-4])\d{1,2}$/.exec(room);
+  if(m && room.length===3) return {b:'T', f:+m[1], note:''};
+  return {b:'X', f:null, note:''};
+}
+var ITEMS = DATA.map(function(r,i){
+  var loc = locate(r[2]);
+  return {id:r[0]||('x'+i), cls:r[0], teacher:r[1], room:r[2], role:r[3]||'', b:loc.b, f:loc.f, note:loc.note, year:+(/\d/.exec(r[0])||[0])[0], idx:i};
+});
+var BYID = {}; ITEMS.forEach(function(i){ BYID[i.id]=i; });
+
+/* ================================================================ stav */
+var params = new URLSearchParams(location.search);
+var VIEW = (params.get('view')||'').toLowerCase();          // tv | panel | (prázdné = mobil)
+var IS_TV = VIEW==='tv', IS_BIG = IS_TV || VIEW==='panel';
+var body = document.body;
+if(IS_BIG) body.classList.add('big');
+if(IS_TV) body.classList.add('tv');
+if(VIEW==='panel') body.classList.add('panel');
+if(IS_TV && params.get('arrows')==='1') body.classList.add('hasArrows');
+if(params.get('zoom')){ var z = parseFloat(params.get('zoom')); if(z>0.4&&z<3) document.documentElement.style.setProperty('--sz', z); }
+if(IS_TV) document.getElementById('foot').style.display='none';
+
+var tab='class', query='', bldFilter=null, floorFilter=null, openId=null, collapsed={}, favs={};
+try{ favs = JSON.parse(localStorage.getItem('hh:favs')||'{}')||{}; }catch(e){ favs={}; }
+function saveFavs(){ try{ localStorage.setItem('hh:favs', JSON.stringify(favs)); }catch(e){} }
+function favCount(){ return Object.keys(favs).filter(function(k){return favs[k]&&BYID[k];}).length; }
+
+var out = document.getElementById('out');
+var $q = document.getElementById('q'), $box = document.getElementById('searchBox');
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function norm(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function hl(text){
+  var t=esc(text); if(!query) return t;
+  var nq=norm(query).trim(); if(!nq) return t;
+  var nt=norm(text), i=nt.indexOf(nq); if(i<0) return t;
+  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+nq.length))+'</mark>'+esc(text.slice(i+nq.length));
+}
+function matches(it){
+  if(VIEW==='panel' && /ředitel/i.test(it.role) && !/Hölzlová|Mašek|Skřivanová/.test(it.teacher)) return false;   // kiosek: vedení školy se nezobrazuje (kromě ředitelky, paní Skřivanové a pana Maška)
+  if(bldFilter && it.b!==bldFilter) return false;
+  if(floorFilter && !(it.b===floorFilter.b && it.f===floorFilter.f)) return false;
+  if(tab==='fav' && !favs[it.id]) return false;
+  if(!query) return true;
+  var hay=norm(it.cls+' '+it.teacher+' '+it.room+' '+BLD[it.b].name+' '+(it.f==null?'':floorName(it.f))+' '+it.note+' '+it.role);
+  return norm(query).split(/\s+/).filter(Boolean).every(function(w){return hay.indexOf(w)>=0;});
+}
+function whereText(it){ return it.b==='X' ? 'Umístění upřesníme' : BLD[it.b].name+' · '+floorName(it.f); }
+var TITLES=/^(Ing\.|Mgr\.|Bc\.|PhDr\.|et|DiS\.|MSc\.|Ph\.D\.|PhD\.|LL\.M\.|ml\.|st\.)$/;
+function surname(it){
+  var n=it.teacher.split(',')[0].split(/\s+/).filter(function(w){return w && !TITLES.test(w);});
+  return n.length ? n[n.length-1] : it.teacher;
+}
+function roomKey(r){ return r.replace(/(\d+)/g,function(n){return ('0000'+n).slice(-4);}); }
+
+/* mini schéma budovy se zvýrazněným patrem */
+function diagram(it){
+  var B=BLD[it.b]; if(!B.floors.length) return '';
+  var h=16, gap=3, n=B.floors.length, H=n*(h+gap)+10, W=84, s='';
+  s+='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="M4 8 L'+(W/2)+' 0 L'+(W-4)+' 8 Z" fill="rgba(255,255,255,.14)"/>';
+  B.floors.forEach(function(f,i){
+    var y=10+i*(h+gap), act=(f===it.f);
+    s+='<rect class="fl'+(act?' act':'')+'" x="6" y="'+y+'" width="'+(W-12)+'" height="'+h+'" rx="4"/>';
+    s+='<text x="'+(W/2)+'" y="'+(y+11.5)+'" text-anchor="middle">'+(f===0?'přízemí':f+'. patro')+'</text>';
+  });
+  return s+'</svg>';
+}
+
+function detail(it){
+  var c=BLD[it.b].color, same=ITEMS.filter(function(o){return o!==it && o.b===it.b && o.f===it.f && it.b!=='X';});
+  var s='<div class="detail" style="--c:'+c+'"><div class="dtop">';
+  if(it.b!=='X') s+='<div class="bld">'+diagram(it)+'</div>';
+  s+='<div class="dinfo"><div class="big">'+esc(it.room)+'</div>'
+   + '<div class="sub">'+(it.b==='X' ? 'Umístění této učebny ještě upřesníme.' : '<b>'+esc(BLD[it.b].name)+'</b>, '+esc(floorName(it.f))+'<br>'+(it.cls?'Třída <b>'+esc(it.cls)+'</b> · '+esc(it.teacher):esc(it.role||it.teacher))+'</div>')
+   + (it.note?'<span class="note"><i class="fa-solid fa-location-dot"></i> '+esc(it.note)+'</span>':'')
+   + '</div></div>';
+  if(same.length){
+    s+='<div class="same"><h3>Na stejném patře</h3><div class="wrapc">'+same.map(function(o){
+      return '<button class="chip" data-go="'+esc(o.id)+'">'+esc(o.room)+'<i>'+esc(o.cls)+'</i></button>'; }).join('')+'</div></div>';
+  }
+  s+='<div class="acts">';
+  if(it.b!=='X') s+='<button class="btn" data-floor="'+it.b+'|'+it.f+'"><i class="fa-solid fa-layer-group"></i>Celé patro</button>';
+  s+='<button class="btn ghost" data-fav="'+esc(it.id)+'"><i class="fa-solid fa-star"></i>'+(favs[it.id]?'Odebrat z „Moje“':'Přidat do „Moje“')+'</button></div>';
+  return s+'</div>';
+}
+
+function card(it,i){
+  var c=BLD[it.b].color, open=(openId===it.id);
+  return '<div class="card'+(open?' open':'')+'" id="c-'+esc(it.id)+'" data-id="'+esc(it.id)+'" style="--c:'+c+';--i:'+i+'">'
+   + '<div class="row" role="button" tabindex="0" aria-expanded="'+open+'">'
+   + '<div class="cls">'+(it.cls?hl(it.cls):'<i class="fa-solid fa-user-tie"></i>')+'</div>'
+   + '<div class="who"><b>'+hl(it.teacher)+'</b>'+(it.role?'<span class="where" style="color:#cbd5e1">'+esc(it.role)+'</span>':'')+'<span class="where"><i class="fa-solid '+BLD[it.b].icon+'"></i>'+esc(whereText(it))+'</span></div>'
+   + '<div class="room">'+hl(it.room)+(it.f!=null&&it.b!=='X'?'<small>'+(it.f===0?'přízemí':it.f+'. patro')+'</small>':'')+'</div>'
+   + '<button class="star'+(favs[it.id]?' on':'')+'" data-fav="'+esc(it.id)+'" aria-label="Moje"><i class="fa-solid fa-star"></i></button>'
+   + '<i class="chev fa-solid fa-chevron-down"></i></div>'
+   + '<div class="more"><div class="moreIn">'+(IS_TV?'':detail(it))+'</div></div></div>';
+}
+var secN=0;
+function section(key,title,color,items,hint){
+  var closed=collapsed[key]?' closed':'';
+  return '<div class="sec'+closed+'" data-k="'+esc(key)+'" style="--c:'+color+'"><h2><span class="dot"></span>'+esc(title)+'<em>'+items.length+'</em><i class="sc fa-solid fa-chevron-down"></i></h2>'
+   + '<div class="secBody">'+(hint?'<div class="note" style="margin:0 0 8px"><i class="fa-solid fa-triangle-exclamation"></i> '+esc(hint)+'</div>':'')
+   + items.map(function(it){return card(it,secN++);}).join('')+'</div></div>';
+}
+
+function render(){
+  secN=0;
+  var list=ITEMS.filter(matches), html='';
+  document.getElementById('favN').textContent = favCount()? ' '+favCount() : '';
+  renderChips(list);
+  if(!list.length){
+    var msg = tab==='fav' && !query && !bldFilter && !floorFilter
+      ? '<i class="fa-regular fa-star" style="font-family:inherit"></i>Zatím tu nic není.<br>Klepněte na ★ u učitele a najdete ho tady.'
+      : '<i class="fa-solid fa-user-slash"></i>Nic nenalezeno.<br>Zkuste jiné jméno, třídu (např. IT2A) nebo učebnu.';
+    out.innerHTML='<div class="infobox"><i class="fa-solid fa-circle-info"></i><div><b>Nemůžete někoho najít?</b><br>Třídní učitelé na vás čekají v učebnách dle rozpisu, ostatní učitele najdete v <b>jídelně</b>.</div></div>'
+      +'<div class="empty">'+msg+(query||bldFilter||floorFilter?'<br><button class="btn ghost" data-reset="1"><i class="fa-solid fa-rotate-left"></i>Zrušit filtry</button>':'')+'</div>';
+    return;
+  }
+  if(tab==='class'){
+    [1,2,3,4].forEach(function(y){
+      var g=list.filter(function(i){return i.year===y;});
+      if(g.length) html+=section('y'+y,y+'. ročník','#ED6B06',g);
+    });
+    var oth=list.filter(function(i){return i.year===0;});
+    oth=oth.filter(function(i){return !/Brailko/.test(i.teacher);}).concat(oth.filter(function(i){return /Brailko/.test(i.teacher);}));   // Brailko vždy na konci sekce
+    if(oth.length) html+=section('y0','Vedení školy a ostatní','#00C8D2',oth);
+  } else if(tab==='bld'){
+    var groups={};
+    list.forEach(function(i){var k=i.b+'|'+(i.f==null?'':i.f);(groups[k]=groups[k]||[]).push(i);});
+    Object.keys(groups).sort(function(a,b){var A=a.split('|'),B=b.split('|');
+      return (BLD[A[0]].order-BLD[B[0]].order)||((A[1]===''?99:+A[1])-(B[1]===''?99:+B[1]));
+    }).forEach(function(k){
+      var p=k.split('|'), b=p[0], g=groups[k].sort(function(x,y){return roomKey(x.room)<roomKey(y.room)?-1:1;});
+      html+=section('b'+k, b==='X'?'Upřesníme':BLD[b].name+' – '+floorName(+p[1]), BLD[b].color, g, b==='X'?'U těchto učeben ještě není známá budova a patro.':'');
+    });
+  } else if(tab==='fav'){
+    html=section('fav','Moje',"#fbbf24",list);
+  } else {
+    var g2=list.slice().sort(function(a,b){ return surname(a).localeCompare(surname(b),'cs') || a.teacher.localeCompare(b.teacher,'cs'); });
+    var byL={}, order=[];
+    g2.forEach(function(i){ var sn=surname(i), L=sn.charAt(0).toUpperCase(); if(/^ch/i.test(sn)) L='Ch'; if(!byL[L]){byL[L]=[];order.push(L);} byL[L].push(i); });
+    order.forEach(function(L){ html+=section('az'+L,L,'#00A0DD',byL[L]); });
+  }
+  var info='<div class="infobox"><i class="fa-solid fa-circle-info"></i><div><b>Nemůžete někoho najít?</b><br>Třídní učitelé na vás čekají v učebnách dle rozpisu, ostatní učitele najdete v <b>jídelně</b>.</div></div>';
+  if(VIEW==='panel' || IS_BIG) out.innerHTML = '<div class="grid"><div class="gridspan">'+info+'</div>'+html+'</div>';   // info o jídelně vždy úplně nahoře
+  else out.innerHTML = info+html;
+  if(IS_BIG && !IS_TV){ /* panel: sekce do mřížky, ať se karty nelámou */ }
+  measure();
+}
+function renderChips(list){
+  var el=document.getElementById('chips'); if(IS_TV){ el.innerHTML=''; return; }
+  var base=ITEMS.filter(function(it){ var b=bldFilter, f=floorFilter; bldFilter=null; floorFilter=null; var r=matches(it); bldFilter=b; floorFilter=f; return r; });
+  function cnt(b){ return base.filter(function(i){return i.b===b;}).length; }
+  var s='<button class="fchip'+(!bldFilter?' on':'')+'" data-b="" style="--c:#fff">Vše<span style="opacity:.6">'+base.length+'</span></button>';
+  ['T','P','S'].forEach(function(b){
+    s+='<button class="fchip'+(bldFilter===b?' on':'')+'" data-b="'+b+'" style="--c:'+BLD[b].color+'"><i class="d"></i>'+BLD[b].short+'<span style="opacity:.6">'+cnt(b)+'</span></button>';
+  });
+  if(floorFilter) s+='<button class="fchip floor" data-unfloor="1"><i class="fa-solid fa-layer-group"></i>'+esc(BLD[floorFilter.b].short+' · '+floorName(floorFilter.f))+' <i class="fa-solid fa-xmark"></i></button>';
+  s+='<div class="tools"><button class="tool" data-all="open" title="Rozbalit sekce"><i class="fa-solid fa-angles-down"></i></button><button class="tool" data-all="close" title="Sbalit sekce"><i class="fa-solid fa-angles-up"></i></button></div>';
+  el.innerHTML=s;
+  document.getElementById('count').textContent = list.length+' '+(list.length===1?'třída':(list.length>=2&&list.length<=4?'třídy':'tříd'));
+}
+function measure(){ var h=document.getElementById('hdr'); if(h && !IS_TV) document.documentElement.style.setProperty('--hdr',(h.offsetHeight+6)+'px'); }
+window.addEventListener('resize',measure);
+
+/* ================================================================ ovládání */
+function toggleOpen(id){
+  var prev=document.querySelector('.card.open');
+  if(prev){ prev.classList.remove('open'); prev.querySelector('.row').setAttribute('aria-expanded','false'); }
+  if(openId===id){ openId=null; return; }
+  openId=id; var el=document.getElementById('c-'+id); if(!el) return;
+  el.classList.add('open'); el.querySelector('.row').setAttribute('aria-expanded','true');
+  setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
+}
+function goTo(id){
+  var it=BYID[id]; if(!it) return;
+  if(!matches(it)){ query=''; $q.value=''; $box.classList.remove('has'); bldFilter=null; floorFilter=null; if(tab==='fav') tab='class'; syncTabs(); }
+  openId=id; collapsed={}; render();
+  var el=document.getElementById('c-'+id); if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); },80);
+}
+function syncTabs(){ [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x.dataset.t===tab);}); }
+function buzz(){ try{ navigator.vibrate && navigator.vibrate(8); }catch(e){} }
+
+out.addEventListener('click',function(e){
+  if(IS_TV) return;
+  var t;
+  if((t=e.target.closest('[data-fav]'))){ e.stopPropagation(); var id=t.dataset.fav; favs[id]=!favs[id]; if(!favs[id]) delete favs[id]; saveFavs(); buzz();
+    if(tab==='fav'){ render(); } else { render(); }
+    return; }
+  if((t=e.target.closest('[data-go]'))){ goTo(t.dataset.go); return; }
+  if((t=e.target.closest('[data-floor]'))){ var p=t.dataset.floor.split('|'); floorFilter={b:p[0],f:+p[1]}; openId=null; render(); window.scrollTo({top:0}); return; }
+  if((t=e.target.closest('[data-reset]'))){ query=''; $q.value=''; $box.classList.remove('has'); bldFilter=null; floorFilter=null; render(); return; }
+  if((t=e.target.closest('.sec h2'))){ var sec=t.parentNode, k=sec.dataset.k; collapsed[k]=!collapsed[k]; sec.classList.toggle('closed',!!collapsed[k]); return; }
+  if((t=e.target.closest('.row'))){ toggleOpen(t.parentNode.dataset.id); return; }
+});
+out.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('row')){ e.preventDefault(); toggleOpen(e.target.parentNode.dataset.id); } });
+
+document.getElementById('chips').addEventListener('click',function(e){
+  var t;
+  if((t=e.target.closest('[data-b]'))){ bldFilter=t.dataset.b||null; openId=null; render(); return; }
+  if(e.target.closest('[data-unfloor]')){ floorFilter=null; render(); return; }
+  if((t=e.target.closest('[data-all]'))){ var close=t.dataset.all==='close';
+    [].forEach.call(document.querySelectorAll('.sec'),function(s){ collapsed[s.dataset.k]=close; s.classList.toggle('closed',close); }); }
+});
+$q.addEventListener('input',function(){ query=$q.value; $box.classList.toggle('has',!!query); openId=null; render(); });
+document.getElementById('clr').addEventListener('click',function(){ $q.value=''; query=''; $box.classList.remove('has'); render(); $q.focus(); });
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(!b) return; tab=b.dataset.t; openId=null; syncTabs(); render(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* hodiny */
+function tick(){
+  var d=new Date(), p=function(n){return ('0'+n).slice(-2);};
+  var days=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
+  document.getElementById('clock').firstChild.nodeValue=p(d.getHours())+':'+p(d.getMinutes());
+  document.getElementById('date').textContent=days[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.';
+}
+tick(); setInterval(tick,10000);
+
+/* QR kód do mobilu (TV a Panel) */
+(function(){
+  if(!IS_BIG) return;
+  try{ var qr=qrcode(0,'M'); qr.addData(SITE_URL); qr.make();
+    var host=document.getElementById('qrCode'); host.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); }
+  catch(e){ document.getElementById('qr').style.display='none'; }
+})();
+
+/* TV: jen informace o jídelně + velký QR kód na stránku pro telefony */
+function renderTv(){
+  var qrSvg='';
+  try{ var q=qrcode(0,'M'); q.addData(SITE_URL); q.make(); qrSvg=q.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch(e){}
+  out.innerHTML='<div class="tvinfo">'
+    +'<div class="canteen"><i class="fa-solid fa-utensils"></i><div><span class="q">Nemůžete někoho najít?</span>Třídní učitelé na vás čekají v učebnách dle rozpisu, ostatní učitele najdete v <b>jídelně</b>.</div></div>'
+    +(qrSvg?'<div class="mobile"><div class="code">'+qrSvg+'</div><b>Mám to v mobilu</b><span><i class="fa-solid fa-camera"></i>Naskenujte fotoaparátem a vyhledejte učitele</span></div>':'')
+    +'</div>';
+}
+
+/* TV: automatické posouvání a střídání pohledů */
+var TV_TABS=['class','bld'], tvIdx=0, rafId=null;
+function autoScroll(){
+  var sc=document.getElementById('scroller'), speed=parseFloat(params.get('speed')||'40'), pause=6000;
+  var y=0,last=0,state='wait',until=performance.now()+pause; sc.scrollTop=0;
+  function step(t){
+    if(state==='wait'){ if(t>=until){ if(sc.scrollHeight-sc.clientHeight<=4){nextView();return;} state='run'; last=t; } }
+    else if(state==='run'){ y+=(t-last)/1000*speed; last=t; sc.scrollTop=y; if(y>=sc.scrollHeight-sc.clientHeight){state='end';until=t+pause;} }
+    else if(t>=until){ nextView(); return; }
+    rafId=requestAnimationFrame(step);
+  }
+  rafId=requestAnimationFrame(step);
+}
+function nextView(){ tvIdx=(tvIdx+1)%TV_TABS.length; tab=TV_TABS[tvIdx]; render(); autoScroll(); }
+
+/* TV a Panel nikdy neusínají: Wake Lock + nenápadné „přehrávané video“ jako záloha */
+(function(){
+  if(!IS_BIG) return;
+  var lock=null;
+  function req(){ try{ if('wakeLock' in navigator){ navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){lock=null;}); }).catch(function(){}); } }catch(e){} }
+  req();
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') req(); });
+  setInterval(function(){ if(!lock) req(); },30000);
+  try{
+    var c=document.createElement('canvas'); c.width=c.height=16; var x=c.getContext('2d');
+    if(c.captureStream){
+      var v=document.createElement('video'); v.muted=true; v.loop=true; v.setAttribute('playsinline','');
+      v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1;';
+      v.srcObject=c.captureStream(4); document.body.appendChild(v);
+      var n=0; setInterval(function(){ x.fillStyle=(n++%2)?'#000':'#020202'; x.fillRect(0,0,16,16); },1000);
+      var pl=function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }; pl();
+      document.addEventListener('pointerdown',pl,{once:true});
+    }
+  }catch(e){}
+})();
+
+/* kiosek (panel): bez „Moje“, vlastní klávesnice místo systémové */
+if(VIEW==='panel'){
+  favs = {}; saveFavs = function(){};
+  var _ft = document.getElementById('foot'); if(_ft) _ft.innerHTML = _ft.innerHTML.replace(' · ★ si ho přidáte do „Moje“','');
+  if(window.parent !== window){      /* v kiosku jsme v rámu: přidat naši klávesnici a zámek fyzické/systémové klávesnice */
+    ['kiosk-lock.js','vkeyboard.js'].forEach(function(n){
+      var sc = document.createElement('script'); sc.src = 'kiosk/' + n + '?v=3';
+      if(n === 'kiosk-lock.js') sc.setAttribute('data-framed-only','');
+      document.head.appendChild(sc);
+    });
+  }
+}
+
+/* start */
+if(IS_TV){
+  renderTv();
+  setTimeout(function(){ location.reload(); },30*60*1000);   // občasné obnovení, aby se TV nezasekla
+} else { render(); }
+/* nečinnost: mimo výchozí obrazovku se po 20 s zeptá, po dalších 10 s bez dotyku stránku obnoví (F5) a smaže filtry */
+if(VIEW==='panel'){
+  (function(){
+    var ASK_MS=20000, RELOAD_S=10, tAsk, tGo, tickT, left;
+    var box=document.getElementById('still'), num=document.getElementById('still-n');
+    function clear(){ clearTimeout(tAsk); clearTimeout(tGo); clearInterval(tickT); }
+    function arm(){ clear(); box.classList.remove('open'); tAsk=setTimeout(ask,ASK_MS); }
+    function isDefault(){
+      return tab==='class' && !query && !($q && $q.value) && !bldFilter && !floorFilter && !openId
+        && !Object.keys(collapsed).some(function(k){ return collapsed[k]; })
+        && (window.pageYOffset||document.documentElement.scrollTop||0)<=2;
+    }
+    function ask(){
+      if(isDefault()){ arm(); return; }
+      left=RELOAD_S; num.textContent=left; box.classList.add('open');
+      tickT=setInterval(function(){ left--; if(left>=0) num.textContent=left; },1000);
+      tGo=setTimeout(function(){ location.reload(); },RELOAD_S*1000);
+    }
+    function act(){ if(!box.classList.contains('open')) arm(); }
+    ['pointerdown','touchstart','mousedown','keydown','wheel','scroll'].forEach(function(ev){
+      document.addEventListener(ev,act,{capture:true,passive:true});
+    });
+    box.addEventListener('click',arm);
+    arm();
+  })();
+}
+</script>
+</body>
+</html>

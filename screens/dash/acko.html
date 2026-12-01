@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Áčko</title>
+<link rel="stylesheet" href="/shared/dash.css?v=4">
+</head><body>
+<div class="dash">
+  <header class="hd">
+    <div class="logo"><img src="/logo.jpg" alt="Čichnova"></div>
+    <div class="clock"><b id="ck">--:--</b><span id="dt">&nbsp;</span></div>
+    <div class="wx"><i id="hwi" class="fas fa-cloud-sun"></i><div><b id="hwt">--°C</b><small id="hwd">&nbsp;</small></div></div>
+  </header>
+  <main class="stage" id="stage"></main>
+  <footer class="ft">
+    <nav class="nav" aria-label="Přepínání slidů">
+      <button class="nb" id="prev" aria-label="Předchozí"><i class="fas fa-chevron-left"></i></button>
+      <div class="dots" id="dots"></div>
+      <button class="nb" id="next" aria-label="Další"><i class="fas fa-chevron-right"></i></button>
+    </nav>
+    <div class="foot">Čichnova 982/23, 624 00 Brno · +420 541 123 222 · www.cichnovabrno.cz</div>
+  </footer>
+</div>
+<script>window.DASH_MODE='acko';</script>
+<script src="/shared/panel-defaults.js?v=2"></script>
+<script src="/shared/dash.js?v=3"></script>
+</body></html>
