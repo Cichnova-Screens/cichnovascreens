@@ -85,7 +85,7 @@
     sidebar.classList.remove("is-collapsed");
     var nav=sidebar.querySelector('[aria-labelledby="nav-provoz"] .nav-list');
     if(nav&&!nav.querySelector('[data-nav="content"]')){
-      [["obsah.html","TV a obsah"],["legacy.html","HitParáda a původní moduly"],["historie.html","Historie změn"],["navod.html","Návod"]].forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.className="nav-item";a.href=x[0];a.dataset.nav="content";a.innerHTML='<svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';var sp=document.createElement("span");sp.textContent=x[1];a.appendChild(sp);li.appendChild(a);nav.appendChild(li)});
+      [["obsah.html","TV a obsah"],["hitparada-admin.html","HitParáda"],["legacy.html","Původní moduly"],["historie.html","Historie změn"],["navod.html","Návod"]].forEach(function(x){var li=document.createElement("li"),a=document.createElement("a");a.className="nav-item";a.href=x[0];a.dataset.nav="content";a.innerHTML='<svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';var sp=document.createElement("span");sp.textContent=x[1];a.appendChild(sp);li.appendChild(a);nav.appendChild(li)});
     }
     /* popisky u ikon ve sbaleném menu */
     $$(".nav-item").forEach(function (a) {

@@ -29,6 +29,7 @@
     <script src="../shared/tv-boot.js"></script>
     
     <script src="../shared/tv-api.js"></script>
+    <script src="../shared/screen-heartbeat.js" data-screen="domovmladeze"></script>
 
     <style>
         * { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
@@ -633,7 +634,7 @@
             if (!state.news.length) { state.hasNews = false; if(container) container.innerHTML = ''; if(noNews) noNews.classList.remove('hidden'); return; }
             state.hasNews = true; if(noNews) noNews.classList.add('hidden');
             const colors = { 'Důležité': 'bg-green-100 text-green-700', 'Studium': 'bg-blue-100 text-blue-700', 'Akce': 'bg-orange-100 text-orange-700' };
-            container.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(3, state.news.length)) + ', minmax(0, 1fr))'; container.innerHTML = state.news.map(item => `<div class="news-card">${item.image ? `<img src="${escapeAttr(item.image)}" data-fallback="hide" alt="">` : ''}<div class="news-content"><span class="inline-block text-xs font-bold px-2 py-1 rounded mb-2 ${colors[item.type] || colors['Akce']}">${item.type}</span><h3 class="text-md font-bold text-slate-800 mb-1">${escapeHtml(item.title)}</h3><p class="text-slate-600 text-xs">${escapeHtml(item.body)}</p></div></div>`).join('');
+            container.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(3, state.news.length)) + ', minmax(0, 1fr))'; container.innerHTML = state.news.map(item => `<div class="news-card">${item.image ? `<img src="${escapeAttr(item.image)}" data-fallback="hide" alt="">` : ''}<div class="news-content"><span class="inline-block text-xs font-bold px-2 py-1 rounded mb-2 ${colors[item.type] || colors['Akce']}">${escapeHtml(item.type)}</span><h3 class="text-md font-bold text-slate-800 mb-1">${escapeHtml(item.title)}</h3><p class="text-slate-600 text-xs">${escapeHtml(item.body)}</p></div></div>`).join('');
         }
         
         function generatePhotoSlides() {
@@ -641,7 +642,7 @@
             if (!container) return;
             container.innerHTML = '';
             
-            const albums = {};
+            const albums = Object.create(null);
             state.photos.forEach(photo => {
                 const albumName = photo.category || photo.album || 'Ostatní';
                 if (!albums[albumName]) albums[albumName] = [];
@@ -740,12 +741,12 @@
         
         function applySettings() {
             const marqueeText = state.settings.marqueeText || 'Vítejte na SŠ a VOŠ informatiky a financí Brno • Sledujte aktuální informace • www.cichnovabrno.cz';
-            const parts = marqueeText.split('•').map(t => `<span class="inline-flex items-center px-8 whitespace-nowrap"><i class="fas fa-star text-[#ED6B06] mr-2 text-xs"></i>${t.trim()}</span>`).join('');
+            const parts = marqueeText.split('•').map(t => `<span class="inline-flex items-center px-8 whitespace-nowrap"><i class="fas fa-star text-[#ED6B06] mr-2 text-xs"></i>${escapeHtml(t.trim())}</span>`).join('');
             document.getElementById('marqueeText').innerHTML = parts + parts + parts;
             state.hasMeme = !!state.settings.memeUrl;
             if (state.hasMeme) { document.getElementById('memeImage').src = state.settings.memeUrl; document.getElementById('memeAuthor').innerHTML = state.settings.memeAuthor ? `<i class="fas fa-user mr-2"></i>Přidal/a: <span class="text-amber-300">${escapeHtml(state.settings.memeAuthor)}</span>` : ''; }
             state.hasCustomSlide = !!state.settings.customSlideImageUrl;
-            if (state.hasCustomSlide) { document.getElementById('customSlideImage').src = state.settings.customSlideImageUrl; document.getElementById('customSlideTitle').innerHTML = `<i class="fas fa-image mr-2 text-2xl"></i>${state.settings.customSlideTitle || 'Vlastní slide'}`; }
+            if (state.hasCustomSlide) { document.getElementById('customSlideImage').src = state.settings.customSlideImageUrl; document.getElementById('customSlideTitle').innerHTML = `<i class="fas fa-image mr-2 text-2xl"></i>${escapeHtml(state.settings.customSlideTitle || 'Vlastní slide')}`; }
             applyNightMode();
             if (state.settings.autoQuote !== false) { const day = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000); const quote = quotes[day % quotes.length]; document.getElementById('quoteText').textContent = `"${quote.text}"`; document.getElementById('quoteAuthor').textContent = `— ${quote.author}`; }
             else if (state.settings.manualQuote?.text) { document.getElementById('quoteText').textContent = `"${state.settings.manualQuote.text}"`; document.getElementById('quoteAuthor').textContent = state.settings.manualQuote.author ? `— ${state.settings.manualQuote.author}` : ''; }
@@ -774,7 +775,7 @@
             customOverlay.classList.remove('active'); display.classList.remove('hidden');
             if (state.mode === 'custom' && state.customUrl && (function(){ try { return new URL(state.customUrl, location.href).origin === location.origin; } catch (e) { return false; } })()) { customFrame.src = state.customUrl; customOverlay.classList.add('active'); display.classList.add('hidden'); }
             else if (state.mode === 'hovorove') { customFrame.src = '../hovorove-hodiny.html?view=tv'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
-            else if (state.mode === 'dod') { customFrame.src = '/prezentace/tv.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
+            else if (state.mode === 'dod') { customFrame.src = '/prezentace/dod-tv.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
             else if (state.mode === 'udrzba') { customFrame.src = 'udrzba.html'; customOverlay.classList.add('active'); display.classList.add('hidden'); }
         }
         

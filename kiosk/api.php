@@ -105,7 +105,7 @@ function respond($data, int $code = 200): void {
     if(isset($GLOBALS['cs_audit_context'])){
         [$p,$scope,$action,$before]=$GLOBALS['cs_audit_context'];unset($GLOBALS['cs_audit_context']);
         if($code>=200&&$code<300){
-            if($scope==='hitparada_admin')cs_audit_write($p,$scope,$action,null,null);
+            if($scope==='hitparada_admin'||($scope==='tvs'&&in_array($action,['create','delete'],true)))cs_audit_write($p,$scope,$action,null,null);
             elseif($scope==='settings:hitparada_schedule')cs_audit_write($p,$scope,$action,['value'=>$before],['value'=>cs_audit_setting($p,'hitparada_schedule')]);
             else {[$b,$a]=cs_audit_diff($before,cs_audit_rows($p,$scope));if($b)cs_audit_write($p,$scope,$action,$b,$a);}
             $p->commit();
@@ -2067,6 +2067,7 @@ if ($resource === 'photos') {
         $d = input();
         $album = str_field($d, 'album'); $url = str_field($d, 'url');
         if ($album === '' || $url === '') fail('Vyplňte album i URL obrázku.');
+        if(!preg_match('~^(https?://|/(?!/))~i',$url)||preg_match('/[<>"\x00-\x1F]/',$url))fail('Neplatná URL.');
         $pdo->prepare('INSERT INTO photos (album, url, `desc`, created_at) VALUES (?, ?, ?, COALESCE(FROM_UNIXTIME(NULLIF(?, 0)), NOW()))')
             ->execute([$album, $url, str_field($d, 'desc'), $perm['super'] ? int_field($d, 'ts') : 0]);
         respond(['ok' => true, 'id' => (int)$pdo->lastInsertId()]);

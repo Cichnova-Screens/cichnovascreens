@@ -28,6 +28,7 @@ function is_admin(): bool {
 }
 function need_admin() {
     if (!is_admin()) out(['error' => 'Nejste přihlášen. Přihlaste se v /admin/login.html a obnovte stránku.'], 401);
+    if(!cs_audit_super(db()))out(['error'=>'Globální konfiguraci obrazovek smí měnit pouze superadmin.'],403);
     cs_audit_init(db());
     // CSRF: vlastní hlavička se z cizího webu bez CORS neodešle
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'screens') out(['error' => 'Chybí hlavička požadavku.'], 403);
@@ -48,7 +49,7 @@ if ($op === 'history' || $op === 'restore') {
     if($op==='history'&&$_SERVER['REQUEST_METHOD']==='GET'){
         $rows=db()->query('SELECT id,actor,scope,action,created_at,(before_data IS NOT NULL AND after_data IS NOT NULL) AS reversible FROM cs_audit ORDER BY id DESC LIMIT 200')->fetchAll();out(['rows'=>$rows]);
     }
-    if($op==='restore'&&$_SERVER['REQUEST_METHOD']==='POST'){need_admin();$in=json_decode((string)file_get_contents('php://input'),true);try{cs_audit_restore(db(),(int)($in['id']??0));out(['ok'=>true]);}catch(RuntimeException $e){out(['error'=>$e->getMessage()],409);}}
+    if($op==='restore'&&$_SERVER['REQUEST_METHOD']==='POST'){need_admin();$in=json_decode((string)file_get_contents('php://input'),true);try{cs_audit_restore(db(),(int)($in['id']??0));out(['ok'=>true]);}catch(RuntimeException $e){out(['error'=>$e instanceof PDOException?'Obnovení se nezdařilo.':$e->getMessage()],409);}}
     out(['error'=>'Neplatná metoda.'],405);
 }
 if($op==='dod'||$op==='dodsave'){
