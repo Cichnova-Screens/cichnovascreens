@@ -61,8 +61,10 @@ function cs_submission_handle(PDO $pdo,string $op,string $method,array $central)
         // HMAC IP prevents saving raw addresses. Daily rotating key limits repeat spam without a persistent identifier.
         $rate=hash_hmac('sha256',($_SERVER['REMOTE_ADDR']??'unknown').'|'.gmdate('Y-m-d'),(string)DB_PASS);
         $q=$pdo->prepare("SELECT COUNT(*) FROM cs_submissions WHERE rate_key=? AND created_at>=NOW()-INTERVAL 1 HOUR");$q->execute([$rate]);if((int)$q->fetchColumn()>=8)fail('Příliš mnoho podání. Zkuste to později.',429);
+        $pdo->exec("UPDATE cs_submissions SET rate_key='' WHERE rate_key<>'' AND created_at<NOW()-INTERVAL 2 DAY");
         if((int)$pdo->query("SELECT COUNT(*) FROM cs_submissions WHERE created_at>=NOW()-INTERVAL 1 DAY")->fetchColumn()>=250)fail('Denní kapacita podání byla vyčerpána.',429);
         $bytes=null;$mime=null;$file=$_FILES['attachment']??null;
+        if($file!==null&&(!is_array($file)||is_array($file['error']??null)||is_array($file['size']??null)||is_array($file['tmp_name']??null)))fail('Neplatná příloha.');
         if($file!==null&&($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
             if(($file['error']??-1)!==UPLOAD_ERR_OK||!is_uploaded_file($file['tmp_name'])||$file['size']>4*1024*1024)fail('Nahrání selhalo. Maximálně 4 MB.',413);
             $info=@getimagesize($file['tmp_name']);$type=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
