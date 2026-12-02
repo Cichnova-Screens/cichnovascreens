@@ -269,6 +269,20 @@
             .album-header { padding: 0.6rem 1.2rem; }
             .album-title { font-size: 1.1rem; }
         }
+            /* Custom slides: size to the remaining panel, not the unscaled viewport.
+           The TV body can be transformed by tv-boot.js (?zoom, default 1.25). */
+        #displayView > main { flex: 1 1 0%; min-height: 0; min-width: 0; }
+        #slide-custom { min-height: 0; min-width: 0; }
+        #slide-custom > :first-child { flex: 0 0 auto; }
+        #slide-custom .custom-slide-media {
+            flex: 1 1 0%; min-height: 0; min-width: 0;
+            position: relative; overflow: hidden;
+        }
+        #customSlideImage {
+            position: absolute; inset: 0; display: block;
+            width: 100%; height: 100%; max-width: none; max-height: none;
+            object-fit: contain; object-position: center; border: 0;
+        }
     </style>
 </head>
 <body>
@@ -376,8 +390,8 @@
                 <div class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-5 py-3 shadow-lg">
                     <h2 id="customSlideTitle" class="text-xl font-bold flex items-center"><i class="fas fa-image mr-2 text-2xl"></i>Vlastní slide</h2>
                 </div>
-                <div class="flex-grow p-4 flex items-center justify-center overflow-hidden">
-                    <img id="customSlideImage" src="" class="max-h-[65vh] max-w-full object-contain rounded-xl shadow-2xl border border-white/10">
+                <div class="custom-slide-media">
+                    <img id="customSlideImage" src="" alt="">
                 </div>
             </div>
 
