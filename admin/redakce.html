@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Redakce – uživatelé · Administrace</title><link rel="stylesheet" href="/redakce/redakce.css"></head><body>
+<header><b>Uživatelé redakce</b><span class="sp"></span><a href="index.html">Zpět do administrace</a><a href="/redakce/app.html">Otevřít redakci</a></header>
+<main><div class="cols"><form id="f"><h2>Přidat nebo upravit</h2><input type="hidden" name="id">
+<label>Jméno<input name="name" required></label><label>E-mail<input type="email" name="email" required></label>
+<label>Heslo (při úpravě nechte prázdné, pokud se nemění)<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+<label>Role<select name="role"><option value="redaktor">Redaktor</option><option value="sefredaktor">Šéfredaktor</option></select></label>
+<label><input type="checkbox" name="active" checked> Účet je aktivní</label>
+<button class="main">Uložit uživatele</button> <button type="reset">Nový</button><p class="err" id="e" role="alert"></p></form>
+<section><h2>Seznam</h2><div id="l"></div></section></div></main>
+<script>
+const API='/redakce/api.php?op=';let U=[];
+async function api(op,b){const r=await fetch(API+op,b?{method:'POST',headers:{'X-Redakce':'1'},body:JSON.stringify(b)}:{});const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+async function load(){U=await api('user_list');l.textContent='';for(const u of U){const b=document.createElement('button');b.className='row';b.textContent=`${u.name}, ${u.email}, ${u.role==='sefredaktor'?'šéfredaktor':'redaktor'}${+u.active?'':', vypnutý'}`;
+  b.onclick=()=>{for(const k of ['id','name','email','role'])f.elements[k].value=u[k];f.elements.password.value='';f.elements.active.checked=!!+u.active};l.append(b)}}
+f.onreset=()=>{f.elements.id.value='';e.textContent=''};
+f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';try{await api('user_save',Object.fromEntries(new FormData(f)));f.reset();await load()}catch(x){e.textContent=x.message}};
+load().catch(x=>{e.textContent=x.message});
+</script></body></html>
