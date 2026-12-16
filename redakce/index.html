@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Přihlášení · Redakce Čichnova</title><link rel="stylesheet" href="redakce.css"></head><body>
+<form class="box" id="f"><h1>Školní redakce</h1>
+<label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+<label>Heslo<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="main">Přihlásit se</button><p class="err" id="e" role="alert"></p><p><a href="/admin/">Jsem správce: přihlásit přes administraci</a> a pak znovu otevřít redakci.</p></form>
+<script>
+fetch('api.php?op=state').then(r=>{if(r.ok)location.replace('app.html')});
+f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';
+  const r=await fetch('api.php?op=login',{method:'POST',headers:{'X-Redakce':'1'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+  if(r.ok)location.href='app.html';else e.textContent=(await r.json().catch(()=>({}))).error||'Přihlášení se nezdařilo.';};
+</script></body></html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Redakce Čichnova</title><link rel="stylesheet" href="redakce.css"></head><body>
+<header><b>Redakce</b><nav id="nav"></nav><span class="sp"></span><span id="who"></span><button id="out">Odhlásit</button></header>
+<main id="main">Načítám…</main>
+<dialog id="dlg"></dialog>
+<script>
+const V={home:'Přehled',cal:'Kalendář',task:'Úkoly',project:'Projekty',note:'Poznámky',minutes:'Zápisy',people:'Lidé a technika'};
+const T={task:'Úkol',project:'Projekt',note:'Poznámka',minutes:'Zápis ze schůzky',event:'Akce'};
+const S={todo:'K udělání',doing:'Rozpracováno',done:'Hotovo'};
+let D={items:[],users:[]},EV=[],evErr='',view='home',find='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cz=d=>d?new Date(d+'T12:00').toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'}):'';
+const today=new Date().toLocaleDateString('sv');
+async function api(op,body){
+  const r=await fetch('api.php?op='+op,body?{method:'POST',headers:{'X-Redakce':'1'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({error:'Server neodpověděl správně.'}));
+  if(r.status===401){location.replace('index.html');}
+  if(!r.ok||d.error)throw new Error(d.error);return d;
+}
+const names=ids=>D.users.filter(u=>ids.includes(+u.id)).map(u=>u.name).join(', ');
+function row(i){
+  const p=D.items.find(x=>x.id==i.project_id);
+  const meta=[T[i.type],cz(i.due),i.type==='task'||i.type==='project'?S[i.status]:'',p?.title,names(i.users)].filter(Boolean).join(', ');
+  const late=i.type==='task'&&i.status!=='done'&&i.due&&i.due<today;
+  return `<button class="row" data-id="${i.id}">${esc(i.title)}<small class="${late?'err':''}">${late?'Po termínu. ':''}${esc(meta)}</small></button>`;
+}
+const list=(a,empty)=>a.map(row).join('')||`<p>${empty}</p>`;
+function agenda(limit){
+  const own=D.items.filter(i=>i.type==='event');
+  const all=EV.map(e=>({...e,link:own.find(i=>i.event_ref===e.id)}))
+    .concat(own.filter(i=>!EV.some(e=>e.id===i.event_ref)).map(i=>({date:i.due||'',end:i.due||'',title:i.title,time:'',link:i})))
+    .filter(e=>e.end>=today&&(e.title||'').toLowerCase().includes(find)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,limit);
+  return (evErr?`<p class="err">${esc(evErr)}</p>`:'')+(all.map(e=>`<button class="row" ${e.link?`data-id="${e.link.id}"`:`data-ev="${esc(e.id)}"`}>${esc(e.title)}<small>${esc([cz(e.date),e.time,e.location,e.link?names(e.link.users):''].filter(Boolean).join(', '))}</small></button>`).join('')||'<p>Žádné nadcházející akce.</p>');
+}
+const gearName=id=>D.gear.find(g=>g.id==id)?.name||'';
+const gearOf=(item,u)=>D.loans.filter(l=>l.item_id==item&&l.user_id==u);
+function peopleView(){
+  const cards=D.users.filter(u=>u.name.toLowerCase().includes(find)).map(u=>{
+    const mine=D.items.filter(i=>i.users.includes(+u.id)&&(i.type==='event'?!i.due||i.due>=today:(i.type==='task'||i.type==='project')&&i.status!=='done'));
+    return `<section><h2>${esc(u.name)}</h2>${mine.map(i=>{const g=gearOf(i.id,u.id).map(l=>gearName(l.gear_id)).join(', ');
+      return `<button class="row" data-id="${i.id}">${esc(i.title)}<small>${esc([T[i.type],cz(i.due),g&&'Má: '+g].filter(Boolean).join(', '))}</small></button>`}).join('')||'<p>Nic nemá.</p>'}</section>`}).join('');
+  const gear=D.gear.map(g=>{const w=D.loans.filter(l=>l.gear_id==g.id).map(l=>({l,i:D.items.find(i=>i.id==l.item_id)})).filter(x=>x.i&&(!x.i.due||x.i.due>=today))
+      .map(x=>`${names([+x.l.user_id])} (${x.i.title}${x.i.due?', '+cz(x.i.due):''})`).join('; ');
+    return `<p><b>${esc(g.name)}</b>: ${esc(w||'volné')} ${D.me.chief?`<button data-gdel="${g.id}">Odebrat</button>`:''}</p>`}).join('')||'<p>Zatím žádná technika.</p>';
+  return `<div class="cols">${cards}</div><h2>Technika</h2>${gear}${D.me.chief?'<form id="gadd"><label>Nová technika (každý kus zvlášť)<input name="name" required maxlength="120" placeholder="Kamera 1"></label><button class="main">Přidat techniku</button></form>':''}`;
+}
+function crew(box,i){
+  if(!i.id){box.innerHTML='<button type="button" class="main">Přidat lidi a techniku</button>';return}
+  const it=D.items.find(x=>x.id==i.id),busy=D.loans.filter(l=>{const o=D.items.find(x=>x.id==l.item_id);return o&&(o.id==it.id||it.due&&o.due===it.due)}).map(l=>+l.gear_id);
+  const free=D.gear.filter(g=>!busy.includes(+g.id)),opts=a=>a.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  box.innerHTML=`<h2>Lidé a technika</h2>`+it.users.map(u=>`<p><b>${esc(names([u]))}</b> <button type="button" data-p="${u}">Odebrat</button><br>${gearOf(it.id,u).map(l=>`<button type="button" data-back="${l.gear_id}" data-u="${u}" title="Vrátit">${esc(gearName(l.gear_id))} ✕</button>`).join(' ')}
+    ${free.length?`<select data-take="${u}" aria-label="Přidat techniku"><option value="">+ vzít techniku</option>${opts(free)}</select>`:''}</p>`).join('')
+    +(it.users.includes(D.me.id)?'':'<p><button type="button" class="main" data-me>Přidat se</button></p>')
+    +`<select data-add aria-label="Přidat člověka"><option value="">+ přidat člověka</option>${opts(D.users.filter(u=>!it.users.includes(+u.id)))}</select>`;
+}
+function body(){
+  if(view==='people')return peopleView();
+  const of=t=>D.items.filter(i=>i.type===t&&(i.title+' '+i.body).toLowerCase().includes(find));
+  if(view==='home')return `<div class="cols"><section><h2>Moje úkoly a projekty</h2>${list(D.items.filter(i=>(i.type==='task'||i.type==='project')&&i.status!=='done'&&i.users.includes(D.me.id)),'Nic vám není přiřazeno.')}</section><section><h2>Nejbližší akce</h2>${agenda(8)}</section></div>`;
+  if(view==='cal')return agenda(500);
+  if(view==='task')return '<div class="cols">'+Object.entries(S).map(([k,n])=>`<section><h2>${n}</h2>${list(of('task').filter(i=>i.status===k),'Prázdné.')}</section>`).join('')+'</div>';
+  const a=of(view);if(view==='minutes')a.sort((x,y)=>(y.due||'').localeCompare(x.due||''));
+  return list(a,'Zatím tu nic není. Přidejte první záznam tlačítkem nahoře.');
+}
+function render(){
+  $('#nav').innerHTML=Object.entries(V).map(([k,n])=>`<button data-v="${k}" class="${k===view?'on':''}">${n}</button>`).join(' ');
+  const nt=view==='home'||view==='people'?'task':view==='cal'?'event':view;
+  $('#main').innerHTML=`<h1>${V[view]}</h1><p ${view==='people'?'hidden':''}><button class="main" data-new="${nt}">Přidat: ${T[nt].toLowerCase()}</button></p><input type="search" id="find" placeholder="Hledat" aria-label="Hledat" value="${esc(find)}"><div id="content">${body()}</div>`;
+  $('#find').oninput=e=>{find=e.target.value.toLowerCase();$('#content').innerHTML=body()};
+}
+function edit(i){
+  const d=$('#dlg'),opt=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${esc(n)}</option>`).join('');
+  const pr=Object.fromEntries(D.items.filter(x=>x.type==='project'&&x.id!=i.id).map(x=>[x.id,x.title]));
+  const hasStatus=i.type==='task'||i.type==='project';
+  d.innerHTML=`<form><h1>${T[i.type]}</h1>
+  <label>Název<input name="title" required maxlength="255" value="${esc(i.title)}"></label>
+  <label>${i.type==='minutes'||i.type==='event'?'Datum':'Termín'}<input type="date" name="due" value="${esc(i.due)}"></label>
+  ${hasStatus?`<label>Stav<select name="status">${opt(S,i.status||'todo')}</select></label>`:''}
+  ${i.type!=='project'?`<label>Projekt<select name="project_id"><option value="">Bez projektu</option>${opt(pr,i.project_id)}</select></label>`:''}
+  ${i.type==='event'?'<div id="crew"></div>':`<p>${i.type==='minutes'?'Přítomní':'Přiřazení lidé'}</p><div class="people">${D.users.map(u=>`<label><input type="checkbox" name="u" value="${u.id}" ${i.users.includes(+u.id)?'checked':''}> ${esc(u.name)}</label>`).join('')||'Uživatele přidá správce v administraci.'}</div>`}
+  <label>Text<textarea name="body" rows="10">${esc(i.body)}</textarea></label>
+  ${i.type==='project'&&i.id?`<h2>Součásti projektu</h2>${D.items.filter(x=>x.project_id==i.id).map(x=>`<p>${esc(T[x.type]+': '+x.title)}</p>`).join('')||'<p>Zatím žádné.</p>'}`:''}
+  <p class="err" role="alert"></p>
+  <button class="main">Uložit</button> <button type="button" data-close>Zavřít</button> ${i.id&&(D.me.chief||i.author_id==D.me.id)?'<button type="button" data-del>Smazat</button>':''}
+  ${i.author?`<p><small>Vytvořil(a) ${esc(i.author)}</small></p>`:''}</form>`;
+  const f=d.querySelector('form'),err=d.querySelector('.err');
+  const run=async(op,b)=>{try{await api(op,b);d.close();await load()}catch(e){err.textContent=e.message}};
+  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);run('save',{project_id:i.project_id,status:i.status,...Object.fromEntries(fd),id:i.id,ver:i.ver,type:i.type,event_ref:i.event_ref,users:fd.getAll('u')})};
+  const box=d.querySelector('#crew');
+  if(box){
+    crew(box,i);
+    const act=async(op,b)=>{err.textContent='';try{await api(op,{item_id:i.id,...b})}catch(e){err.textContent=e.message}await load();crew(box,i)};
+    box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+      if(!i.id){if(!f.reportValidity())return;try{const r=await api('save',{...Object.fromEntries(new FormData(f)),type:'event',event_ref:i.event_ref});await load();d.close();edit(D.items.find(z=>z.id==r.id))}catch(x){err.textContent=x.message}return}
+      if('me' in x)act('person_set',{user_id:D.me.id,on:true});
+      if(x.p)act('person_set',{user_id:x.p,on:false});
+      if(x.back)act('gear_set',{user_id:x.u,gear_id:x.back,on:false});};
+    box.onchange=e=>{const s=e.target;if(!s.value)return;
+      if('add' in s.dataset)act('person_set',{user_id:s.value,on:true});
+      else act('gear_set',{user_id:s.dataset.take,gear_id:s.value,on:true});};
+  }
+  d.querySelector('[data-close]').onclick=()=>d.close();
+  const del=d.querySelector('[data-del]');
+  if(del)del.onclick=()=>{if(del.dataset.sure)run('delete',{id:i.id});else{del.dataset.sure=1;del.textContent='Opravdu smazat?'}};
+  d.showModal();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const x=b.dataset,blank={users:[],title:'',body:''};
+  if(x.gdel){if(b.dataset.sure)api('gear_del',{id:x.gdel}).then(load);else{b.dataset.sure=1;b.textContent='Opravdu odebrat?'}}
+  if(x.v){view=x.v;find='';render()}
+  if(x.id)edit(D.items.find(i=>i.id==x.id));
+  if(x.ev){const v=EV.find(v=>v.id===x.ev);edit({...blank,type:'event',title:v.title,due:v.date,event_ref:v.id})}
+  if(x.new)edit({...blank,type:x.new,due:x.new==='minutes'?today:'',body:x.new==='minutes'?'Program:\n\n\nProjednáno:\n\n\nRozhodnutí:\n\n\nÚkoly:\n':''});
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='gadd')return;e.preventDefault();api('gear_add',{name:e.target.elements.name.value}).then(load).catch(x=>alert(x.message))});
+$('#out').onclick=async()=>{await api('logout',{});location.href='index.html'};
+async function load(){D=await api('state');$('#who').textContent=D.me.name;render()}
+load().then(()=>api('events').then(e=>{EV=e}).catch(e=>{evErr=e.message}).finally(()=>{if(!$('#dlg').open)render()}));
+setInterval(()=>{if(!$('#dlg').open&&!['INPUT','SELECT'].includes(document.activeElement.tagName))load().catch(()=>{})},60000);
+</script></body></html>
